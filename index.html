@@ -97,6 +97,68 @@
     </div>
   </header>
 
+  <!-- ==================== 1.5 بنر العروض المباشرة ==================== -->
+  <section id="promoSection" class="max-w-2xl mx-auto px-3 mt-3">
+    <div
+      id="promoBannerCard"
+      class="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white rounded-2xl p-3.5 sm:p-4 shadow-md border border-amber-300/60 flex items-center justify-between gap-3 transition"
+    >
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div
+          id="promoIcon"
+          class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/30 flex items-center justify-center text-2xl shrink-0"
+        >
+          🔥
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span
+              id="promoBadge"
+              class="bg-white text-amber-700 text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full"
+            >
+              عرض خاص
+            </span>
+            <span
+              id="promoTitle"
+              class="text-xs sm:text-sm font-black text-white truncate"
+            >
+              عرض اليوم من فروزن سمايل
+            </span>
+          </div>
+
+          <p
+            id="promoDescription"
+            class="text-xs sm:text-sm font-bold text-white/95 mt-1 leading-snug"
+          >
+            اكتب هنا تفاصيل العرض المباشر أو السعر الخاص لفترة محدودة
+          </p>
+        </div>
+      </div>
+
+      <!-- أزرار التنقل بين العروض (تظهر تلقائياً لو أضفت أكثر من عرض) -->
+      <div id="promoNavControls" class="hidden items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onclick="prevPromo()"
+          aria-label="العرض السابق"
+          class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 text-white font-black text-sm flex items-center justify-center border border-white/30 transition"
+        >
+          ›
+        </button>
+        <span id="promoCounter" class="text-[11px] font-black px-1 text-amber-100">1/1</span>
+        <button
+          type="button"
+          onclick="nextPromo()"
+          aria-label="العرض التالي"
+          class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 text-white font-black text-sm flex items-center justify-center border border-white/30 transition"
+        >
+          ‹
+        </button>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== 2. شريط البحث وأزرار التصنيفات المثبتة ==================== -->
   <div class="sticky top-0 z-30 bg-[#f1f5f9]/95 backdrop-blur-md pt-3 pb-2.5 border-b border-slate-200/80">
     <div class="max-w-2xl mx-auto px-3 space-y-3">
@@ -271,7 +333,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- زر إفراغ السلة مع تأكيد مدمج بدون alert/confirm -->
+          <!-- زر إفراغ السلة مع تأكيد مزدوج بدون alert/confirm -->
           <button
             type="button"
             id="clearCartBtn"
@@ -298,6 +360,26 @@
   <script>
     // رقم الواتساب بصيغة دولية
     const WHATSAPP_NUMBER = "201065759613";
+
+    // ==================== العروض المباشرة (عدّل أو أضف عروضك هنا) ====================
+    // لو تركت المصفوفة فارغة [] أو جعلت active: false سيختفي البنر تلقائياً
+    const PROMO_BANNERS = [
+      {
+        active: true,
+        badge: "عرض خاص",
+        icon: "🔥",
+        title: "باقة التوفير الأسبوعية",
+        description: "اطلب 3 أصناف مجمدات واحصل على صوص هدية لفترة محدودة"
+      }
+      // مثال لإضافة عرض ثانٍ:
+      // ,{
+      //   active: true,
+      //   badge: "لفترة محدودة",
+      //   icon: "⚡",
+      //   title: "خصم خاص على المخبوزات والصوصات",
+      //   description: "تواصل معنا عبر واتساب لمعرفة سعر الجملة اليومي"
+      // }
+    ];
 
     // مفاتيح التخزين الدائم في المتصفح (localStorage)
     const STORAGE_KEY_CART = "frozen_smile_cart";
@@ -500,6 +582,59 @@
     let searchQuery = "";
     let cart = {}; // { [productId]: qty }
     let clearConfirmTimeout = null;
+    let currentPromoIndex = 0;
+
+    // ==================== إدارة بنر العروض المباشرة ====================
+    function getActivePromos() {
+      return PROMO_BANNERS.filter((item) => item && item.active !== false);
+    }
+
+    function renderPromoBanner() {
+      const sectionEl = document.getElementById("promoSection");
+      if (!sectionEl) return;
+
+      const activePromos = getActivePromos();
+      if (activePromos.length === 0) {
+        sectionEl.classList.add("hidden");
+        return;
+      }
+
+      sectionEl.classList.remove("hidden");
+      if (currentPromoIndex >= activePromos.length) {
+        currentPromoIndex = 0;
+      }
+
+      const promo = activePromos[currentPromoIndex];
+      document.getElementById("promoBadge").textContent = promo.badge || "عرض خاص";
+      document.getElementById("promoIcon").textContent = promo.icon || "🔥";
+      document.getElementById("promoTitle").textContent = promo.title || "";
+      document.getElementById("promoDescription").textContent = promo.description || "";
+
+      const navControls = document.getElementById("promoNavControls");
+      const counterEl = document.getElementById("promoCounter");
+      if (activePromos.length > 1) {
+        navControls.classList.remove("hidden");
+        navControls.classList.add("flex");
+        counterEl.textContent = `${currentPromoIndex + 1}/${activePromos.length}`;
+      } else {
+        navControls.classList.add("hidden");
+        navControls.classList.remove("flex");
+      }
+    }
+
+    function nextPromo() {
+      const activePromos = getActivePromos();
+      if (activePromos.length <= 1) return;
+      currentPromoIndex = (currentPromoIndex + 1) % activePromos.length;
+      renderPromoBanner();
+    }
+
+    function prevPromo() {
+      const activePromos = getActivePromos();
+      if (activePromos.length <= 1) return;
+      currentPromoIndex = (currentPromoIndex - 1 + activePromos.length) % activePromos.length;
+      renderPromoBanner();
+    }
 
     // ==================== إدارة التخزين الدائم (localStorage) ====================
     function loadCartFromStorage() {
@@ -953,6 +1088,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       cart = loadCartFromStorage();
       loadCustomerFromStorage();
+      renderPromoBanner();
       renderCategoryTabs();
       renderProducts();
       updateCartUI();
