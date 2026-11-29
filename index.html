@@ -814,12 +814,14 @@
           };
           const qty = getItemQty(product.id);
 
-          // تجربة أكثر من صيغة تلقائياً بنفس رقم الصنف، ثم الرجوع لأيقونة القسم
+          // البدء بـ .jpeg كأولوية أولى، ثم jpg/png/webp، مع تحميل كسول والرجوع لأيقونة القسم
           const mediaHtml = `
             <img
-              src="${product.id}.jpg"
-              data-exts="jpeg,png,webp"
+              src="${product.id}.jpeg"
+              data-exts="jpg,png,webp"
               data-ext-idx="0"
+              loading="lazy"
+              decoding="async"
               alt="${product.name}"
               onerror="
                 const exts = (this.dataset.exts || '').split(',').filter(Boolean);
