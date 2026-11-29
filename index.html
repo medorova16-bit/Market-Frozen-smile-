@@ -123,7 +123,7 @@
               id="promoTitle"
               class="text-xs sm:text-sm font-black text-white truncate"
             >
-              عرض اليوم من فروزن سمايل
+              اسألونا على عرض اليوم
             </span>
           </div>
 
@@ -131,7 +131,7 @@
             id="promoDescription"
             class="text-xs sm:text-sm font-bold text-white/95 mt-1 leading-snug"
           >
-            اكتب هنا تفاصيل العرض المباشر أو السعر الخاص لفترة محدودة
+            اسألونا على عرض اليوم
           </p>
         </div>
       </div>
@@ -368,8 +368,8 @@
         active: true,
         badge: "عرض خاص",
         icon: "🔥",
-        title: "باقة التوفير الأسبوعية",
-        description: "اطلب 3 أصناف مجمدات واحصل على صوص هدية لفترة محدودة"
+        title: "اسألونا على عرض اليوم",
+        description: "اسألونا على عرض اليوم"
       }
       // مثال لإضافة عرض ثانٍ:
       // ,{
@@ -814,9 +814,28 @@
           };
           const qty = getItemQty(product.id);
 
-          // عرض صورة حقيقية إن وُجدت، مع الرجوع التلقائي لأيقونة القسم الأنيقة بدون رمز مكسور
-          const mediaHtml = `<img src="${product.id}.jpg" alt="${product.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover bg-slate-100 border border-slate-200 shrink-0" />
-            <div style="display:none" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${meta.bg} ${meta.border} border flex items-center justify-center text-2xl sm:text-3xl shrink-0">${meta.icon}</div>`;
+          // تجربة أكثر من صيغة تلقائياً بنفس رقم الصنف، ثم الرجوع لأيقونة القسم
+          const mediaHtml = `
+            <img
+              src="${product.id}.jpg"
+              data-exts="jpeg,png,webp"
+              data-ext-idx="0"
+              alt="${product.name}"
+              onerror="
+                const exts = (this.dataset.exts || '').split(',').filter(Boolean);
+                const idx = Number(this.dataset.extIdx || 0);
+                if (idx < exts.length) {
+                  this.dataset.extIdx = String(idx + 1);
+                  this.src = '${product.id}.' + exts[idx];
+                } else {
+                  this.style.display = 'none';
+                  this.nextElementSibling.style.display = 'flex';
+                }
+              "
+              class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover bg-slate-100 border border-slate-200 shrink-0"
+            />
+            <div style="display:none" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${meta.bg} ${meta.border} border flex items-center justify-center text-2xl sm:text-3xl shrink-0">${meta.icon}</div>
+          `;
 
           return `
             <article class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex items-center justify-between gap-3 transition hover:border-sky-300">
