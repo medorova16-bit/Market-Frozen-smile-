@@ -136,7 +136,7 @@
         </div>
       </div>
 
-      <!-- أزرار التنقل بين العروض (تظهر تلقائياً لو أضفت أكثر من عرض) -->
+      <!-- أزرار التنقل بين العروض -->
       <div id="promoNavControls" class="hidden items-center gap-1 shrink-0">
         <button
           type="button"
@@ -193,9 +193,14 @@
   <main class="max-w-2xl mx-auto px-3 pt-4">
     <!-- رأس القائمة -->
     <div class="flex items-center justify-between mb-3 px-1">
-      <h2 id="sectionHeading" class="text-base sm:text-lg font-extrabold text-slate-800">
-        جميع المنتجات (164)
-      </h2>
+      <div class="flex items-center gap-2">
+        <h2 id="sectionHeading" class="text-base sm:text-lg font-extrabold text-slate-800">
+          جميع المنتجات (164)
+        </h2>
+        <span id="syncIndicator" class="hidden text-[11px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
+          جاري تحديث الأسعار...
+        </span>
+      </div>
       <span class="text-xs text-slate-500 font-bold bg-white px-2.5 py-1 rounded-lg border border-slate-200/70">
         الأسعار بالجنيه المصري
       </span>
@@ -361,8 +366,11 @@
     // رقم الواتساب بصيغة دولية
     const WHATSAPP_NUMBER = "201065759613";
 
-    // ==================== العروض المباشرة (عدّل أو أضف عروضك هنا) ====================
-    // لو تركت المصفوفة فارغة [] أو جعلت active: false سيختفي البنر تلقائياً
+    // رابط شيت جوجل المباشر بصيغة CSV
+    const GOOGLE_SHEET_CSV_URL =
+      "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv";
+
+    // ==================== العروض المباشرة ====================
     const PROMO_BANNERS = [
       {
         active: true,
@@ -371,21 +379,14 @@
         title: "اسألونا على عرض اليوم",
         description: "اسألونا على عرض اليوم"
       }
-      // مثال لإضافة عرض ثانٍ:
-      // ,{
-      //   active: true,
-      //   badge: "لفترة محدودة",
-      //   icon: "⚡",
-      //   title: "خصم خاص على المخبوزات والصوصات",
-      //   description: "تواصل معنا عبر واتساب لمعرفة سعر الجملة اليومي"
-      // }
     ];
 
     // مفاتيح التخزين الدائم في المتصفح (localStorage)
     const STORAGE_KEY_CART = "frozen_smile_cart";
     const STORAGE_KEY_CUSTOMER = "frozen_smile_customer";
+    const STORAGE_KEY_PRODUCTS_CACHE = "frozen_smile_products_cache";
 
-    // أيقونات وألوان الأقسام الثمانية (الكل + 7 أقسام)
+    // أيقونات وألوان الأقسام
     const CATEGORY_META = {
       "الدواجن واللحوم": { icon: "🍗", bg: "bg-amber-50", border: "border-amber-100" },
       "الأسماك والسي فود": { icon: "🦐", bg: "bg-cyan-50", border: "border-cyan-100" },
@@ -396,193 +397,295 @@
       "البسكويت والحلويات": { icon: "🍫", bg: "bg-purple-50", border: "border-purple-100" }
     };
 
-    // قاعدة بيانات المنتجات الكاملة (164 صنفاً بأحدث الأسعار)
-    const PRODUCTS = [
-      // === 1. الدواجن واللحوم (35 صنف) ===
-      { id: 1, name: "استريس اطياب حار", price: 195, category: "الدواجن واللحوم" },
-      { id: 2, name: "استريس الحريف بارد", price: 205, category: "الدواجن واللحوم" },
-      { id: 3, name: "استريس بارد ولعتين", price: 305, category: "الدواجن واللحوم" },
-      { id: 4, name: "استريس بريسكيت بارد", price: 195, category: "الدواجن واللحوم" },
-      { id: 5, name: "استريس سوجود", price: 210, category: "الدواجن واللحوم" },
-      { id: 6, name: "استريس ميزة بارد", price: 190, category: "الدواجن واللحوم" },
-      { id: 7, name: "ستربس سوجود حار", price: 185, category: "الدواجن واللحوم" },
-      { id: 8, name: "بانية بارد علب شهد", price: 235, category: "الدواجن واللحوم" },
-      { id: 9, name: "برجر جامبو جاست فروزن", price: 250, category: "الدواجن واللحوم" },
-      { id: 10, name: "برجر جبنة جست", price: 265, category: "الدواجن واللحوم" },
-      { id: 11, name: "برجر ميتكو استيك", price: 260, category: "الدواجن واللحوم" },
-      { id: 12, name: "تكساس برجر ايلو", price: 85, category: "الدواجن واللحوم" },
-      { id: 13, name: "سجق سمارت", price: 265, category: "الدواجن واللحوم" },
-      { id: 14, name: "سمان العابد", price: 120, category: "الدواجن واللحوم" },
-      { id: 15, name: "سمبوسة فريش", price: 35, category: "الدواجن واللحوم" },
-      { id: 16, name: "شاورما فراخ سوجود", price: 125, category: "الدواجن واللحوم" },
-      { id: 17, name: "شرائح رومي مدخن 250 جرام", price: 80, category: "الدواجن واللحوم" },
-      { id: 18, name: "شيش بروست سوجود", price: 165, category: "الدواجن واللحوم" },
-      { id: 19, name: "طرب نص كيلو", price: 160, category: "الدواجن واللحوم" },
-      { id: 20, name: "عرض البيف", price: 80, category: "الدواجن واللحوم" },
-      { id: 21, name: "عرض فريش رباعي", price: 100, category: "الدواجن واللحوم" },
-      { id: 22, name: "فيجتار بارد كريسبي", price: 25, category: "الدواجن واللحوم" },
-      { id: 23, name: "كبدة ردة سوجود", price: 125, category: "الدواجن واللحوم" },
-      { id: 24, name: "كبدة متبلة سوجود", price: 105, category: "الدواجن واللحوم" },
-      { id: 25, name: "كفتة لحم نوريانو", price: 245, category: "الدواجن واللحوم" },
-      { id: 26, name: "كفتة جست", price: 250, category: "الدواجن واللحوم" },
-      { id: 27, name: "كفتة الجوارجي", price: 90, category: "الدواجن واللحوم" },
-      { id: 28, name: "كوردن بلو سمارت", price: 205, category: "الدواجن واللحوم" },
-      { id: 29, name: "مفروم الجورجي", price: 150, category: "الدواجن واللحوم" },
-      { id: 30, name: "ممبار محشي العابد", price: 120, category: "الدواجن واللحوم" },
-      { id: 31, name: "ميكس كباب جاست", price: 310, category: "الدواجن واللحوم" },
-      { id: 32, name: "ناجتس سمارت", price: 200, category: "الدواجن واللحوم" },
-      { id: 33, name: "هوت دوج سمارت", price: 205, category: "الدواجن واللحوم" },
-      { id: 34, name: "وجبة شهد بارد", price: 210, category: "الدواجن واللحوم" },
-      { id: 35, name: "ورق عنب فاكيوم", price: 50, category: "الدواجن واللحوم" },
-
-      // === 2. الأسماك والسي فود (9 أصناف) ===
-      { id: 36, name: "جمبري كيلو مع سي فود", price: 390, category: "الأسماك والسي فود" },
-      { id: 37, name: "جمبري متبل سوجود", price: 280, category: "الأسماك والسي فود" },
-      { id: 38, name: "جمبري نص مع سي فود", price: 260, category: "الأسماك والسي فود" },
-      { id: 39, name: "سما تيلا", price: 160, category: "الأسماك والسي فود" },
-      { id: 40, name: "سمك باسا احمر", price: 145, category: "الأسماك والسي فود" },
-      { id: 41, name: "سمك سوجود متبل", price: 250, category: "الأسماك والسي فود" },
-      { id: 42, name: "سمك فيليه الجزيرة", price: 165, category: "الأسماك والسي فود" },
-      { id: 43, name: "شوربة سي فود", price: 72, category: "الأسماك والسي فود" },
-      { id: 44, name: "ماكس تيلا", price: 150, category: "الأسماك والسي فود" },
-
-      // === 3. البطاطس والمخبوزات (25 صنف) ===
-      { id: 45, name: "اكسترا نص كيلو", price: 70, category: "البطاطس والمخبوزات" },
-      { id: 46, name: "باتيه بريداوي", price: 15, category: "البطاطس والمخبوزات" },
-      { id: 47, name: "بطاطس سيتي فارم بوم فريت", price: 155, category: "البطاطس والمخبوزات" },
-      { id: 48, name: "بطاطس شهد", price: 175, category: "البطاطس والمخبوزات" },
-      { id: 49, name: "بطاطس فريزليس", price: 175, category: "البطاطس والمخبوزات" },
-      { id: 50, name: "بطاطس كيرلي", price: 150, category: "البطاطس والمخبوزات" },
-      { id: 51, name: "بطاطس يوني فود كرينكل", price: 175, category: "البطاطس والمخبوزات" },
-      { id: 52, name: "بقسماط بريداوي", price: 35, category: "البطاطس والمخبوزات" },
-      { id: 53, name: "بيمبو الاصفر", price: 75, category: "البطاطس والمخبوزات" },
-      { id: 54, name: "تورتيلا بريداوي كبيرة", price: 65, category: "البطاطس والمخبوزات" },
-      { id: 55, name: "تورتيلا ريتش عادي", price: 65, category: "البطاطس والمخبوزات" },
-      { id: 56, name: "تورتيلا صغير بريداوي", price: 45, category: "البطاطس والمخبوزات" },
-      { id: 57, name: "توست متنوعة", price: 65, category: "البطاطس والمخبوزات" },
-      { id: 58, name: "جلاش الحريف", price: 25, category: "البطاطس والمخبوزات" },
-      { id: 59, name: "عيش بافلو بريداوي", price: 55, category: "البطاطس والمخبوزات" },
-      { id: 60, name: "عيش بافلو ريتش بيك", price: 55, category: "البطاطس والمخبوزات" },
-      { id: 61, name: "عيش سوري", price: 45, category: "البطاطس والمخبوزات" },
-      { id: 62, name: "عيش كريب", price: 50, category: "البطاطس والمخبوزات" },
-      { id: 63, name: "قواعد بيتزا", price: 50, category: "البطاطس والمخبوزات" },
-      { id: 64, name: "كب كيك قطعة", price: 7, category: "البطاطس والمخبوزات" },
-      { id: 65, name: "كونو اكسترا", price: 150, category: "البطاطس والمخبوزات" },
-      { id: 66, name: "كونو كريسبي", price: 60, category: "البطاطس والمخبوزات" },
-      { id: 67, name: "كيزر ميني", price: 5, category: "البطاطس والمخبوزات" },
-      { id: 68, name: "مقرمشات", price: 40, category: "البطاطس والمخبوزات" },
-      { id: 69, name: "مشكل سناكس", price: 65, category: "البطاطس والمخبوزات" },
-
-      // === 4. الأجبان والألبان (15 صنف) ===
-      { id: 70, name: "جبنة الطارق", price: 200, category: "الأجبان والألبان" },
-      { id: 71, name: "جبنة تحابيش", price: 50, category: "الأجبان والألبان" },
-      { id: 72, name: "جبنة كيري ساده فريش", price: 50, category: "الأجبان والألبان" },
-      { id: 73, name: "زبدة الشرقية", price: 200, category: "الأجبان والألبان" },
-      { id: 74, name: "قشطة بوك", price: 95, category: "الأجبان والألبان" },
-      { id: 75, name: "كريمة لباني", price: 75, category: "الأجبان والألبان" },
-      { id: 76, name: "موتزاريلا اكسترا كيلو", price: 160, category: "الأجبان والألبان" },
-      { id: 77, name: "موتزاريلا الاطباء كيلو", price: 220, category: "الأجبان والألبان" },
-      { id: 78, name: "موتزاريلا الحريف 500 جرام", price: 95, category: "الأجبان والألبان" },
-      { id: 79, name: "موتزاريلا الحريف كيلو", price: 215, category: "الأجبان والألبان" },
-      { id: 80, name: "موتزاريلا ايفو كيلو", price: 235, category: "الأجبان والألبان" },
-      { id: 81, name: "موتزاريلا ايفو نص كيلو", price: 135, category: "الأجبان والألبان" },
-      { id: 82, name: "موتزاريلا نيو احمر 200 جرام", price: 35, category: "الأجبان والألبان" },
-      { id: 83, name: "موتزاريلا نيو احمر كيلو", price: 135, category: "الأجبان والألبان" },
-      { id: 84, name: "ميكس مدخن فريش", price: 65, category: "الأجبان والألبان" },
-
-      // === 5. الصوصات والمخللات (40 صنف) ===
-      { id: 85, name: "باربيكيو ايلو", price: 50, category: "الصوصات والمخللات" },
-      { id: 86, name: "بصل مخلل كيلو", price: 65, category: "الصوصات والمخللات" },
-      { id: 87, name: "عرض تونة توليدو مفتت", price: 100, category: "الصوصات والمخللات" },
-      { id: 88, name: "دبس رمان", price: 50, category: "الصوصات والمخللات" },
-      { id: 89, name: "رانش ايلو", price: 65, category: "الصوصات والمخللات" },
-      { id: 90, name: "زيتون احمر شرائح", price: 80, category: "الصوصات والمخللات" },
-      { id: 91, name: "زيتون اخضر شرائح", price: 85, category: "الصوصات والمخللات" },
-      { id: 92, name: "زيتون اخضر نص كيلو", price: 25, category: "الصوصات والمخللات" },
-      { id: 93, name: "زيتون شرائح اخضر نص", price: 35, category: "الصوصات والمخللات" },
-      { id: 94, name: "زيتون كلاماتا كيلو", price: 150, category: "الصوصات والمخللات" },
-      { id: 95, name: "زيتون كلاماتا نص كيلو", price: 25, category: "الصوصات والمخللات" },
-      { id: 96, name: "زيتون مشوي نص كيلو", price: 85, category: "الصوصات والمخللات" },
-      { id: 97, name: "سويت شيلي ايلو", price: 55, category: "الصوصات والمخللات" },
-      { id: 98, name: "صلصة بيتزا", price: 50, category: "الصوصات والمخللات" },
-      { id: 99, name: "صوص الف جزيرة", price: 65, category: "الصوصات والمخللات" },
-      { id: 100, name: "صوص شيدر", price: 55, category: "الصوصات والمخللات" },
-      { id: 101, name: "صوص كوري ايلو", price: 75, category: "الصوصات والمخللات" },
-      { id: 102, name: "صويا صوص", price: 50, category: "الصوصات والمخللات" },
-      { id: 103, name: "طحينة سمسمة كيلو", price: 130, category: "الصوصات والمخللات" },
-      { id: 104, name: "طرشي بوليف كيلو", price: 80, category: "الصوصات والمخللات" },
-      { id: 105, name: "طرشي بوليف نص كيلو", price: 25, category: "الصوصات والمخللات" },
-      { id: 106, name: "عرض صوص الطيبات", price: 120, category: "الصوصات والمخللات" },
-      { id: 107, name: "عرض صوصات رباعي", price: 110, category: "الصوصات والمخللات" },
-      { id: 108, name: "عرض صوصات في اي بي", price: 45, category: "الصوصات والمخللات" },
-      { id: 109, name: "فلفل مكسيكي", price: 55, category: "الصوصات والمخللات" },
-      { id: 110, name: "فلفل هالبينو", price: 25, category: "الصوصات والمخللات" },
-      { id: 111, name: "قرنبيط مخلل", price: 60, category: "الصوصات والمخللات" },
-      { id: 112, name: "كاتشب فريش بارد نص", price: 35, category: "الصوصات والمخللات" },
-      { id: 113, name: "كاتشب فريش حار نص", price: 35, category: "الصوصات والمخللات" },
-      { id: 114, name: "كاتشب كيلو ياقوتين", price: 65, category: "الصوصات والمخللات" },
-      { id: 115, name: "كاتشب لافيستا حار كيلو", price: 65, category: "الصوصات والمخللات" },
-      { id: 116, name: "كراميل صوص", price: 65, category: "الصوصات والمخللات" },
-      { id: 117, name: "ليمون مخلل", price: 55, category: "الصوصات والمخللات" },
-      { id: 118, name: "مايونيز ساندوتش", price: 55, category: "الصوصات والمخللات" },
-      { id: 119, name: "مايونيز ساندوتش صغير", price: 35, category: "الصوصات والمخللات" },
-      { id: 120, name: "مايونيز مدخن ايلو", price: 65, category: "الصوصات والمخللات" },
-      { id: 121, name: "مشروم توليدو", price: 55, category: "الصوصات والمخللات" },
-      { id: 122, name: "هريسة شطة", price: 65, category: "الصوصات والمخللات" },
-      { id: 123, name: "هوت صوص", price: 55, category: "الصوصات والمخللات" },
-      { id: 124, name: "هيكوري ايلو", price: 55, category: "الصوصات والمخللات" },
-
-      // === 6. السلع الجافة والتوابل (14 صنف) ===
-      { id: 125, name: "ارز بسمتي", price: 85, category: "السلع الجافة والتوابل" },
-      { id: 126, name: "بلح القصيم", price: 140, category: "السلع الجافة والتوابل" },
-      { id: 127, name: "بيكنج بودر", price: 90, category: "السلع الجافة والتوابل" },
-      { id: 128, name: "توابل بطاطس", price: 20, category: "السلع الجافة والتوابل" },
-      { id: 129, name: "سوداني مملح", price: 55, category: "السلع الجافة والتوابل" },
-      { id: 130, name: "عرض توابل", price: 130, category: "السلع الجافة والتوابل" },
-      { id: 131, name: "عرض ثلاثي ناشونال", price: 140, category: "السلع الجافة والتوابل" },
-      { id: 132, name: "عرض عسل", price: 100, category: "السلع الجافة والتوابل" },
-      { id: 133, name: "عرض مربى ميرو", price: 85, category: "السلع الجافة والتوابل" },
-      { id: 134, name: "عسل جلكوز", price: 35, category: "السلع الجافة والتوابل" },
-      { id: 135, name: "عسل مكسرات نص كيلو", price: 95, category: "السلع الجافة والتوابل" },
-      { id: 136, name: "فواكه مجففة", price: 240, category: "السلع الجافة والتوابل" },
-      { id: 137, name: "لب مقشر", price: 65, category: "السلع الجافة والتوابل" },
-      { id: 138, name: "مرقة فريش", price: 20, category: "السلع الجافة والتوابل" },
-
-      // === 7. البسكويت والحلويات (26 صنف) ===
-      { id: 139, name: "اوريو محشي فانيليا", price: 37.5, category: "البسكويت والحلويات" },
-      { id: 140, name: "ايليت شوكولاته", price: 80, category: "البسكويت والحلويات" },
-      { id: 141, name: "برانش شوكولاته", price: 15, category: "البسكويت والحلويات" },
-      { id: 142, name: "بسكويت باير ساده", price: 20, category: "البسكويت والحلويات" },
-      { id: 143, name: "بسكويت باير اشكال", price: 21, category: "البسكويت والحلويات" },
-      { id: 144, name: "بسكويت ريتش", price: 10, category: "البسكويت والحلويات" },
-      { id: 145, name: "بسكويت كسر شاتوه", price: 55, category: "البسكويت والحلويات" },
-      { id: 146, name: "بولا الازرق", price: 80, category: "البسكويت والحلويات" },
-      { id: 147, name: "بولبويف", price: 75, category: "البسكويت والحلويات" },
-      { id: 148, name: "حلاوة طحينية مكسرات", price: 120, category: "البسكويت والحلويات" },
-      { id: 149, name: "حلاوة طحينية ساده", price: 80, category: "البسكويت والحلويات" },
-      { id: 150, name: "حلاوة طحينية شيكولاته", price: 95, category: "البسكويت والحلويات" },
-      { id: 151, name: "شيكرول", price: 75, category: "البسكويت والحلويات" },
-      { id: 152, name: "شيكولاته سما قالب", price: 45, category: "البسكويت والحلويات" },
-      { id: 153, name: "شيكولاته صولو", price: 65, category: "البسكويت والحلويات" },
-      { id: 154, name: "شوكلاته بوم", price: 90, category: "البسكويت والحلويات" },
-      { id: 155, name: "شوكولاته شيبس جركن", price: 50, category: "البسكويت والحلويات" },
-      { id: 156, name: "فول شوكولاته", price: 65, category: "البسكويت والحلويات" },
-      { id: 157, name: "كوجك العبد", price: 45, category: "البسكويت والحلويات" },
-      { id: 158, name: "كيت كات فلت", price: 90, category: "البسكويت والحلويات" },
-      { id: 159, name: "كاندي جيلي مشكل", price: 85, category: "البسكويت والحلويات" },
-      { id: 160, name: "ميجا اوريو", price: 75, category: "البسكويت والحلويات" },
-      { id: 161, name: "ميجا جيرسي", price: 85, category: "البسكويت والحلويات" },
-      { id: 162, name: "ميجا مشكل", price: 85, category: "البسكويت والحلويات" },
-      { id: 163, name: "واو جوزهند", price: 90, category: "البسكويت والحلويات" },
-      { id: 164, name: "ويفر اوريو", price: 50, category: "البسكويت والحلويات" }
+    // قاعدة البيانات الاحتياطية (تعمل فوراً لحين اكتمال جلب الشيت أو في حال ضعف الإنترنت)
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: "استريس اطياب حار", price: 195, category: "الدواجن واللحوم", available: true },
+      { id: 2, name: "استريس الحريف بارد", price: 205, category: "الدواجن واللحوم", available: true },
+      { id: 3, name: "استريس بارد ولعتين", price: 305, category: "الدواجن واللحوم", available: true },
+      { id: 4, name: "استريس بريسكيت بارد", price: 195, category: "الدواجن واللحوم", available: true },
+      { id: 5, name: "استريس سوجود", price: 210, category: "الدواجن واللحوم", available: true },
+      { id: 6, name: "استريس ميزة بارد", price: 190, category: "الدواجن واللحوم", available: true },
+      { id: 7, name: "ستربس سوجود حار", price: 185, category: "الدواجن واللحوم", available: true },
+      { id: 8, name: "بانية بارد علب شهد", price: 235, category: "الدواجن واللحوم", available: true },
+      { id: 9, name: "برجر جامبو جاست فروزن", price: 250, category: "الدواجن واللحوم", available: true },
+      { id: 10, name: "برجر جبنة جست", price: 265, category: "الدواجن واللحوم", available: true },
+      { id: 11, name: "برجر ميتكو استيك", price: 260, category: "الدواجن واللحوم", available: true },
+      { id: 12, name: "تكساس برجر ايلو", price: 85, category: "الدواجن واللحوم", available: true },
+      { id: 13, name: "سجق سمارت", price: 265, category: "الدواجن واللحوم", available: true },
+      { id: 14, name: "سمان العابد", price: 120, category: "الدواجن واللحوم", available: true },
+      { id: 15, name: "سمبوسة فريش", price: 35, category: "الدواجن واللحوم", available: true },
+      { id: 16, name: "شاورما فراخ سوجود", price: 125, category: "الدواجن واللحوم", available: true },
+      { id: 17, name: "شرائح رومي مدخن 250 جرام", price: 80, category: "الدواجن واللحوم", available: true },
+      { id: 18, name: "شيش بروست سوجود", price: 165, category: "الدواجن واللحوم", available: true },
+      { id: 19, name: "طرب نص كيلو", price: 160, category: "الدواجن واللحوم", available: true },
+      { id: 20, name: "عرض البيف", price: 80, category: "الدواجن واللحوم", available: true },
+      { id: 21, name: "عرض فريش رباعي", price: 100, category: "الدواجن واللحوم", available: true },
+      { id: 22, name: "فيجتار بارد كريسبي", price: 25, category: "الدواجن واللحوم", available: true },
+      { id: 23, name: "كبدة ردة سوجود", price: 125, category: "الدواجن واللحوم", available: true },
+      { id: 24, name: "كبدة متبلة سوجود", price: 105, category: "الدواجن واللحوم", available: true },
+      { id: 25, name: "كفتة لحم نوريانو", price: 245, category: "الدواجن واللحوم", available: true },
+      { id: 26, name: "كفتة جست", price: 250, category: "الدواجن واللحوم", available: true },
+      { id: 27, name: "كفتة الجوارجي", price: 90, category: "الدواجن واللحوم", available: true },
+      { id: 28, name: "كوردن بلو سمارت", price: 205, category: "الدواجن واللحوم", available: true },
+      { id: 29, name: "مفروم الجورجي", price: 150, category: "الدواجن واللحوم", available: true },
+      { id: 30, name: "ممبار محشي العابد", price: 120, category: "الدواجن واللحوم", available: true },
+      { id: 31, name: "ميكس كباب جاست", price: 310, category: "الدواجن واللحوم", available: true },
+      { id: 32, name: "ناجتس سمارت", price: 200, category: "الدواجن واللحوم", available: true },
+      { id: 33, name: "هوت دوج سمارت", price: 205, category: "الدواجن واللحوم", available: true },
+      { id: 34, name: "وجبة شهد بارد", price: 210, category: "الدواجن واللحوم", available: true },
+      { id: 35, name: "ورق عنب فاكيوم", price: 50, category: "الدواجن واللحوم", available: true },
+      { id: 36, name: "جمبري كيلو مع سي فود", price: 390, category: "الأسماك والسي فود", available: true },
+      { id: 37, name: "جمبري متبل سوجود", price: 280, category: "الأسماك والسي فود", available: true },
+      { id: 38, name: "جمبري نص مع سي فود", price: 260, category: "الأسماك والسي فود", available: true },
+      { id: 39, name: "سما تيلا", price: 160, category: "الأسماك والسي فود", available: true },
+      { id: 40, name: "سمك باسا احمر", price: 145, category: "الأسماك والسي فود", available: true },
+      { id: 41, name: "سمك سوجود متبل", price: 250, category: "الأسماك والسي فود", available: true },
+      { id: 42, name: "سمك فيليه الجزيرة", price: 165, category: "الأسماك والسي فود", available: true },
+      { id: 43, name: "شوربة سي فود", price: 72, category: "الأسماك والسي فود", available: true },
+      { id: 44, name: "ماكس تيلا", price: 150, category: "الأسماك والسي فود", available: true },
+      { id: 45, name: "اكسترا نص كيلو", price: 70, category: "البطاطس والمخبوزات", available: true },
+      { id: 46, name: "باتيه بريداوي", price: 15, category: "البطاطس والمخبوزات", available: true },
+      { id: 47, name: "بطاطس سيتي فارم بوم فريت", price: 155, category: "البطاطس والمخبوزات", available: true },
+      { id: 48, name: "بطاطس شهد", price: 175, category: "البطاطس والمخبوزات", available: true },
+      { id: 49, name: "بطاطس فريزليس", price: 175, category: "البطاطس والمخبوزات", available: true },
+      { id: 50, name: "بطاطس كيرلي", price: 150, category: "البطاطس والمخبوزات", available: true },
+      { id: 51, name: "بطاطس يوني فود كرينكل", price: 175, category: "البطاطس والمخبوزات", available: true },
+      { id: 52, name: "بقسماط بريداوي", price: 35, category: "البطاطس والمخبوزات", available: true },
+      { id: 53, name: "بيمبو الاصفر", price: 75, category: "البطاطس والمخبوزات", available: true },
+      { id: 54, name: "تورتيلا بريداوي كبيرة", price: 65, category: "البطاطس والمخبوزات", available: true },
+      { id: 55, name: "تورتيلا ريتش عادي", price: 65, category: "البطاطس والمخبوزات", available: true },
+      { id: 56, name: "تورتيلا صغير بريداوي", price: 45, category: "البطاطس والمخبوزات", available: true },
+      { id: 57, name: "توست متنوعة", price: 65, category: "البطاطس والمخبوزات", available: true },
+      { id: 58, name: "جلاش الحريف", price: 25, category: "البطاطس والمخبوزات", available: true },
+      { id: 59, name: "عيش بافلو بريداوي", price: 55, category: "البطاطس والمخبوزات", available: true },
+      { id: 60, name: "عيش بافلو ريتش بيك", price: 55, category: "البطاطس والمخبوزات", available: true },
+      { id: 61, name: "عيش سوري", price: 45, category: "البطاطس والمخبوزات", available: true },
+      { id: 62, name: "عيش كريب", price: 50, category: "البطاطس والمخبوزات", available: true },
+      { id: 63, name: "قواعد بيتزا", price: 50, category: "البطاطس والمخبوزات", available: true },
+      { id: 64, name: "كب كيك قطعة", price: 7, category: "البطاطس والمخبوزات", available: true },
+      { id: 65, name: "كونو اكسترا", price: 150, category: "البطاطس والمخبوزات", available: true },
+      { id: 66, name: "كونو كريسبي", price: 60, category: "البطاطس والمخبوزات", available: true },
+      { id: 67, name: "كيزر ميني", price: 5, category: "البطاطس والمخبوزات", available: true },
+      { id: 68, name: "مقرمشات", price: 40, category: "البطاطس والمخبوزات", available: true },
+      { id: 69, name: "مشكل سناكس", price: 65, category: "البطاطس والمخبوزات", available: true },
+      { id: 70, name: "جبنة الطارق", price: 200, category: "الأجبان والألبان", available: true },
+      { id: 71, name: "جبنة تحابيش", price: 50, category: "الأجبان والألبان", available: true },
+      { id: 72, name: "جبنة كيري ساده فريش", price: 50, category: "الأجبان والألبان", available: true },
+      { id: 73, name: "زبدة الشرقية", price: 200, category: "الأجبان والألبان", available: true },
+      { id: 74, name: "قشطة بوك", price: 95, category: "الأجبان والألبان", available: true },
+      { id: 75, name: "كريمة لباني", price: 75, category: "الأجبان والألبان", available: true },
+      { id: 76, name: "موتزاريلا اكسترا كيلو", price: 160, category: "الأجبان والألبان", available: true },
+      { id: 77, name: "موتزاريلا الاطباء كيلو", price: 220, category: "الأجبان والألبان", available: true },
+      { id: 78, name: "موتزاريلا الحريف 500 جرام", price: 95, category: "الأجبان والألبان", available: true },
+      { id: 79, name: "موتزاريلا الحريف كيلو", price: 215, category: "الأجبان والألبان", available: true },
+      { id: 80, name: "موتزاريلا ايفو كيلو", price: 235, category: "الأجبان والألبان", available: true },
+      { id: 81, name: "موتزاريلا ايفو نص كيلو", price: 135, category: "الأجبان والألبان", available: true },
+      { id: 82, name: "موتزاريلا نيو احمر 200 جرام", price: 35, category: "الأجبان والألبان", available: true },
+      { id: 83, name: "موتزاريلا نيو احمر كيلو", price: 135, category: "الأجبان والألبان", available: true },
+      { id: 84, name: "ميكس مدخن فريش", price: 65, category: "الأجبان والألبان", available: true },
+      { id: 85, name: "باربيكيو ايلو", price: 50, category: "الصوصات والمخللات", available: true },
+      { id: 86, name: "بصل مخلل كيلو", price: 65, category: "الصوصات والمخللات", available: true },
+      { id: 87, name: "عرض تونة توليدو مفتت", price: 100, category: "الصوصات والمخللات", available: true },
+      { id: 88, name: "دبس رمان", price: 50, category: "الصوصات والمخللات", available: true },
+      { id: 89, name: "رانش ايلو", price: 65, category: "الصوصات والمخللات", available: true },
+      { id: 90, name: "زيتون احمر شرائح", price: 80, category: "الصوصات والمخللات", available: true },
+      { id: 91, name: "زيتون اخضر شرائح", price: 85, category: "الصوصات والمخللات", available: true },
+      { id: 92, name: "زيتون اخضر نص كيلو", price: 25, category: "الصوصات والمخللات", available: true },
+      { id: 93, name: "زيتون شرائح اخضر نص", price: 35, category: "الصوصات والمخللات", available: true },
+      { id: 94, name: "زيتون كلاماتا كيلو", price: 150, category: "الصوصات والمخللات", available: true },
+      { id: 95, name: "زيتون كلاماتا نص كيلو", price: 25, category: "الصوصات والمخللات", available: true },
+      { id: 96, name: "زيتون مشوي نص كيلو", price: 85, category: "الصوصات والمخللات", available: true },
+      { id: 97, name: "سويت شيلي ايلو", price: 55, category: "الصوصات والمخللات", available: true },
+      { id: 98, name: "صلصة بيتزا", price: 50, category: "الصوصات والمخللات", available: true },
+      { id: 99, name: "صوص الف جزيرة", price: 65, category: "الصوصات والمخللات", available: true },
+      { id: 100, name: "صوص شيدر", price: 55, category: "الصوصات والمخللات", available: true },
+      { id: 101, name: "صوص كوري ايلو", price: 75, category: "الصوصات والمخللات", available: true },
+      { id: 102, name: "صويا صوص", price: 50, category: "الصوصات والمخللات", available: true },
+      { id: 103, name: "طحينة سمسمة كيلو", price: 130, category: "الصوصات والمخللات", available: true },
+      { id: 104, name: "طرشي بوليف كيلو", price: 80, category: "الصوصات والمخللات", available: true },
+      { id: 105, name: "طرشي بوليف نص كيلو", price: 25, category: "الصوصات والمخللات", available: true },
+      { id: 106, name: "عرض صوص الطيبات", price: 120, category: "الصوصات والمخللات", available: true },
+      { id: 107, name: "عرض صوصات رباعي", price: 110, category: "الصوصات والمخللات", available: true },
+      { id: 108, name: "عرض صوصات في اي بي", price: 45, category: "الصوصات والمخللات", available: true },
+      { id: 109, name: "فلفل مكسيكي", price: 55, category: "الصوصات والمخللات", available: true },
+      { id: 110, name: "فلفل هالبينو", price: 25, category: "الصوصات والمخللات", available: true },
+      { id: 111, name: "قرنبيط مخلل", price: 60, category: "الصوصات والمخللات", available: true },
+      { id: 112, name: "كاتشب فريش بارد نص", price: 35, category: "الصوصات والمخللات", available: true },
+      { id: 113, name: "كاتشب فريش حار نص", price: 35, category: "الصوصات والمخللات", available: true },
+      { id: 114, name: "كاتشب كيلو ياقوتين", price: 65, category: "الصوصات والمخللات", available: true },
+      { id: 115, name: "كاتشب لافيستا حار كيلو", price: 65, category: "الصوصات والمخللات", available: true },
+      { id: 116, name: "كراميل صوص", price: 65, category: "الصوصات والمخللات", available: true },
+      { id: 117, name: "ليمون مخلل", price: 55, category: "الصوصات والمخللات", available: true },
+      { id: 118, name: "مايونيز ساندوتش", price: 55, category: "الصوصات والمخللات", available: true },
+      { id: 119, name: "مايونيز ساندوتش صغير", price: 35, category: "الصوصات والمخللات", available: true },
+      { id: 120, name: "مايونيز مدخن ايلو", price: 65, category: "الصوصات والمخللات", available: true },
+      { id: 121, name: "مشروم توليدو", price: 55, category: "الصوصات والمخللات", available: true },
+      { id: 122, name: "هريسة شطة", price: 65, category: "الصوصات والمخللات", available: true },
+      { id: 123, name: "هوت صوص", price: 55, category: "الصوصات والمخللات", available: true },
+      { id: 124, name: "هيكوري ايلو", price: 55, category: "الصوصات والمخللات", available: true },
+      { id: 125, name: "ارز بسمتي", price: 85, category: "السلع الجافة والتوابل", available: true },
+      { id: 126, name: "بلح القصيم", price: 140, category: "السلع الجافة والتوابل", available: true },
+      { id: 127, name: "بيكنج بودر", price: 90, category: "السلع الجافة والتوابل", available: true },
+      { id: 128, name: "توابل بطاطس", price: 20, category: "السلع الجافة والتوابل", available: true },
+      { id: 129, name: "سوداني مملح", price: 55, category: "السلع الجافة والتوابل", available: true },
+      { id: 130, name: "عرض توابل", price: 130, category: "السلع الجافة والتوابل", available: true },
+      { id: 131, name: "عرض ثلاثي ناشونال", price: 140, category: "السلع الجافة والتوابل", available: true },
+      { id: 132, name: "عرض عسل", price: 100, category: "السلع الجافة والتوابل", available: true },
+      { id: 133, name: "عرض مربى ميرو", price: 85, category: "السلع الجافة والتوابل", available: true },
+      { id: 134, name: "عسل جلكوز", price: 35, category: "السلع الجافة والتوابل", available: true },
+      { id: 135, name: "عسل مكسرات نص كيلو", price: 95, category: "السلع الجافة والتوابل", available: true },
+      { id: 136, name: "فواكه مجففة", price: 240, category: "السلع الجافة والتوابل", available: true },
+      { id: 137, name: "لب مقشر", price: 65, category: "السلع الجافة والتوابل", available: true },
+      { id: 138, name: "مرقة فريش", price: 20, category: "السلع الجافة والتوابل", available: true },
+      { id: 139, name: "اوريو محشي فانيليا", price: 37.5, category: "البسكويت والحلويات", available: true },
+      { id: 140, name: "ايليت شوكولاته", price: 80, category: "البسكويت والحلويات", available: true },
+      { id: 141, name: "برانش شوكولاته", price: 15, category: "البسكويت والحلويات", available: true },
+      { id: 142, name: "بسكويت باير ساده", price: 20, category: "البسكويت والحلويات", available: true },
+      { id: 143, name: "بسكويت باير اشكال", price: 21, category: "البسكويت والحلويات", available: true },
+      { id: 144, name: "بسكويت ريتش", price: 10, category: "البسكويت والحلويات", available: true },
+      { id: 145, name: "بسكويت كسر شاتوه", price: 55, category: "البسكويت والحلويات", available: true },
+      { id: 146, name: "بولا الازرق", price: 80, category: "البسكويت والحلويات", available: true },
+      { id: 147, name: "بولبويف", price: 75, category: "البسكويت والحلويات", available: true },
+      { id: 148, name: "حلاوة طحينية مكسرات", price: 120, category: "البسكويت والحلويات", available: true },
+      { id: 149, name: "حلاوة طحينية ساده", price: 80, category: "البسكويت والحلويات", available: true },
+      { id: 150, name: "حلاوة طحينية شيكولاته", price: 95, category: "البسكويت والحلويات", available: true },
+      { id: 151, name: "شيكرول", price: 75, category: "البسكويت والحلويات", available: true },
+      { id: 152, name: "شيكولاته سما قالب", price: 45, category: "البسكويت والحلويات", available: true },
+      { id: 153, name: "شيكولاته صولو", price: 65, category: "البسكويت والحلويات", available: true },
+      { id: 154, name: "شوكلاته بوم", price: 90, category: "البسكويت والحلويات", available: true },
+      { id: 155, name: "شوكولاته شيبس جركن", price: 50, category: "البسكويت والحلويات", available: true },
+      { id: 156, name: "فول شوكولاته", price: 65, category: "البسكويت والحلويات", available: true },
+      { id: 157, name: "كوجك العبد", price: 45, category: "البسكويت والحلويات", available: true },
+      { id: 158, name: "كيت كات فلت", price: 90, category: "البسكويت والحلويات", available: true },
+      { id: 159, name: "كاندي جيلي مشكل", price: 85, category: "البسكويت والحلويات", available: true },
+      { id: 160, name: "ميجا اوريو", price: 75, category: "البسكويت والحلويات", available: true },
+      { id: 161, name: "ميجا جيرسي", price: 85, category: "البسكويت والحلويات", available: true },
+      { id: 162, name: "ميجا مشكل", price: 85, category: "البسكويت والحلويات", available: true },
+      { id: 163, name: "واو جوزهند", price: 90, category: "البسكويت والحلويات", available: true },
+      { id: 164, name: "ويفر اوريو", price: 50, category: "البسكويت والحلويات", available: true }
     ];
+
+    // المنتجات النشطة (تُحمّل من الكاش أو الافتراضي ثم تتحدث من Google Sheets)
+    let PRODUCTS = loadCachedProducts() || [...DEFAULT_PRODUCTS];
 
     // حالة التطبيق
     let activeCategory = "الكل";
     let searchQuery = "";
-    let cart = {}; // { [productId]: qty }
+    let cart = {};
     let clearConfirmTimeout = null;
     let currentPromoIndex = 0;
+
+    // ==================== جلب وتحديث البيانات من Google Sheets ====================
+    function loadCachedProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS_CACHE);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveCachedProducts(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_PRODUCTS_CACHE, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseSheetCSV(csvText) {
+      const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) return null;
+
+      const headers = parseCSVLine(lines[0]).map((h) => h.toLowerCase());
+      const idIdx = headers.indexOf("id");
+      const nameIdx = headers.indexOf("name");
+      const priceIdx = headers.indexOf("price");
+      const catIdx = headers.indexOf("category");
+      const availIdx = headers.indexOf("available");
+
+      if (idIdx === -1 || nameIdx === -1 || priceIdx === -1 || catIdx === -1) {
+        return null;
+      }
+
+      const items = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i]);
+        const id = Number(cols[idIdx]);
+        const name = (cols[nameIdx] || "").trim();
+        const price = parseFloat((cols[priceIdx] || "0").replace(/,/g, ""));
+        const category = (cols[catIdx] || "").trim();
+        const availRaw = availIdx !== -1 ? (cols[availIdx] || "TRUE").trim().toUpperCase() : "TRUE";
+        const available = availRaw !== "FALSE" && availRaw !== "0" && availRaw !== "NO" && availRaw !== "لا";
+
+        if (!id || !name || isNaN(price) || !category) continue;
+        items.push({ id, name, price, category, available });
+      }
+
+      return items.length > 0 ? items : null;
+    }
+
+    async function syncProductsFromGoogleSheet() {
+      const indicator = document.getElementById("syncIndicator");
+      if (indicator) indicator.classList.remove("hidden");
+
+      try {
+        const urlWithCacheBust = `${GOOGLE_SHEET_CSV_URL}&t=${Date.now()}`;
+        const response = await fetch(urlWithCacheBust, { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const csvText = await response.text();
+        const freshProducts = parseSheetCSV(csvText);
+
+        if (freshProducts && freshProducts.length > 0) {
+          PRODUCTS = freshProducts;
+          saveCachedProducts(freshProducts);
+
+          // إزالة الأصناف غير المتوفرة من السلة إن وجدت
+          let cartChanged = false;
+          const productMap = new Map(PRODUCTS.map((p) => [String(p.id), p]));
+          for (const id of Object.keys(cart)) {
+            const p = productMap.get(String(id));
+            if (!p || p.available === false) {
+              delete cart[id];
+              cartChanged = true;
+            }
+          }
+          if (cartChanged) saveCartToStorage();
+
+          renderCategoryTabs();
+          renderProducts();
+          updateCartUI();
+        }
+      } catch (err) {
+        console.warn("تعذر جلب التحديث من Google Sheets، يتم استخدام النسخة المحفوظة:", err);
+      } finally {
+        if (indicator) indicator.classList.add("hidden");
+      }
+    }
 
     // ==================== إدارة بنر العروض المباشرة ====================
     function getActivePromos() {
@@ -643,7 +746,7 @@
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
-          const validIds = new Set(PRODUCTS.map((p) => String(p.id)));
+          const validIds = new Set(PRODUCTS.filter((p) => p.available !== false).map((p) => String(p.id)));
           const cleaned = {};
           for (const [id, qty] of Object.entries(parsed)) {
             if (validIds.has(String(id)) && Number(qty) > 0) {
@@ -713,7 +816,12 @@
     // ==================== عرض التصنيفات والمنتجات ====================
     function renderCategoryTabs() {
       const container = document.getElementById("categoryTabs");
-      const categories = ["الكل", ...Object.keys(CATEGORY_META)];
+      const dynamicCats = [...new Set(PRODUCTS.map((p) => p.category))];
+      const orderedCats = [
+        ...Object.keys(CATEGORY_META).filter((c) => dynamicCats.includes(c)),
+        ...dynamicCats.filter((c) => !CATEGORY_META[c])
+      ];
+      const categories = ["الكل", ...orderedCats];
 
       container.innerHTML = categories
         .map((cat) => {
@@ -730,7 +838,7 @@
           return `
             <button
               type="button"
-              onclick="selectCategory('${cat}')"
+              onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
               class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition active:scale-95 ${activeClasses}"
             >
               ${cat} (${count})
@@ -762,6 +870,9 @@
     }
 
     function updateCartQty(productId, delta) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (delta > 0 && (!product || product.available === false)) return;
+
       const currentQty = getItemQty(productId);
       const nextQty = currentQty + delta;
 
@@ -813,8 +924,8 @@
             border: "border-sky-100"
           };
           const qty = getItemQty(product.id);
+          const isAvailable = product.available !== false;
 
-          // البدء بـ .jpeg كأولوية أولى، ثم jpg/png/webp، مع تحميل كسول والرجوع لأيقونة القسم
           const mediaHtml = `
             <img
               src="${product.id}.jpeg"
@@ -834,34 +945,48 @@
                   this.nextElementSibling.style.display = 'flex';
                 }
               "
-              class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover bg-slate-100 border border-slate-200 shrink-0"
+              class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover bg-slate-100 border border-slate-200 shrink-0 ${isAvailable ? "" : "grayscale opacity-60"}"
             />
-            <div style="display:none" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${meta.bg} ${meta.border} border flex items-center justify-center text-2xl sm:text-3xl shrink-0">${meta.icon}</div>
+            <div style="display:none" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${meta.bg} ${meta.border} border flex items-center justify-center text-2xl sm:text-3xl shrink-0 ${isAvailable ? "" : "opacity-60"}">${meta.icon}</div>
           `;
 
           return `
-            <article class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex items-center justify-between gap-3 transition hover:border-sky-300">
+            <article class="bg-white rounded-2xl p-3.5 shadow-xs border ${isAvailable ? "border-slate-200/80 hover:border-sky-300" : "border-slate-200/60 bg-slate-50/70"} flex items-center justify-between gap-3 transition">
               <!-- الجانب الأيمن: الأيقونة واسم الصنف والقسم -->
               <div class="flex items-center gap-3 min-w-0 flex-1">
                 ${mediaHtml}
                 <div class="min-w-0 flex-1">
-                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug break-words">
+                  <h3 class="text-sm sm:text-base font-extrabold ${isAvailable ? "text-slate-900" : "text-slate-500"} leading-snug break-words">
                     ${product.name}
                   </h3>
-                  <p class="text-[11px] sm:text-xs font-semibold text-slate-400 mt-0.5 truncate">
-                    ${product.category}
-                  </p>
+                  <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <p class="text-[11px] sm:text-xs font-semibold text-slate-400 truncate">
+                      ${product.category}
+                    </p>
+                    ${
+                      !isAvailable
+                        ? `<span class="text-[10px] font-extrabold bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full">نفذت الكمية</span>`
+                        : ""
+                    }
+                  </div>
                 </div>
               </div>
 
               <!-- الجانب الأيسر: شارة السعر وأزرار التحكم بالكمية -->
               <div class="flex items-center gap-2 shrink-0">
-                <span class="bg-sky-50 text-[#0369a1] text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-1.5 rounded-xl border border-sky-200/80 whitespace-nowrap">
+                <span class="${isAvailable ? "bg-sky-50 text-[#0369a1] border-sky-200/80" : "bg-slate-100 text-slate-500 border-slate-200"} text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-1.5 rounded-xl border whitespace-nowrap">
                   السعر: ${formatPrice(product.price)} ج
                 </span>
 
                 ${
-                  qty === 0
+                  !isAvailable
+                    ? `<button
+                        type="button"
+                        disabled
+                        aria-label="غير متوفر حالياً"
+                        class="w-10 h-10 rounded-xl bg-slate-200 text-slate-400 font-black text-base flex items-center justify-center cursor-not-allowed"
+                      >✕</button>`
+                    : qty === 0
                     ? `<button
                         type="button"
                         onclick="updateCartQty(${product.id}, 1)"
@@ -900,7 +1025,7 @@
 
       for (const [idStr, qty] of entries) {
         const product = PRODUCTS.find((p) => p.id === Number(idStr));
-        if (!product || qty <= 0) continue;
+        if (!product || product.available === false || qty <= 0) continue;
 
         const subtotal = product.price * qty;
         uniqueItems += 1;
@@ -994,7 +1119,6 @@
         .join("");
     }
 
-    // تأكيد مزدوج لزر إفراغ السلة بدون استخدام confirm() أو alert()
     function resetClearBtnState() {
       const btn = document.getElementById("clearCartBtn");
       if (!btn) return;
@@ -1100,12 +1224,10 @@
       searchInputEl.focus();
     });
 
-    // حفظ بيانات العميل تلقائياً أثناء الكتابة
     ["customerName", "customerPhone", "customerAddress", "customerNotes"].forEach((fieldId) => {
       document.getElementById(fieldId).addEventListener("input", saveCustomerToStorage);
     });
 
-    // استرجاع البيانات وتشغيل الواجهة عند الفتح
     window.addEventListener("DOMContentLoaded", () => {
       cart = loadCartFromStorage();
       loadCustomerFromStorage();
@@ -1113,6 +1235,8 @@
       renderCategoryTabs();
       renderProducts();
       updateCartUI();
+      // جلب أحدث الأسعار وحالة التوفر من Google Sheets
+      syncProductsFromGoogleSheet();
     });
   </script>
 </body>
