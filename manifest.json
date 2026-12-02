@@ -1,24 +1,24 @@
 {
-  "name": "Frozen smile - فروزن سمايل",
-  "short_name": "Frozen smile",
-  "description": "لتجارة المجمدات والصوصات - قائمة الأسعار والطلبات",
+  "name": "FROZEN SMILE | فروزن سمايل",
+  "short_name": "FROZEN SMILE",
+  "description": "قائمة الأسعار والطلبات لمتجر FROZEN SMILE | فروزن سمايل",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1f5f9",
-  "theme_color": "#0284c7",
+  "background_color": "#023e8a",
+  "theme_color": "#023e8a",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
