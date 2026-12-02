@@ -1517,12 +1517,8 @@
         } else if (ch === "," && !inQuotes) {
           row.push(cell.trim());
           cell = "";
-        } else if ((ch === "
-" || ch === "
-") && !inQuotes) {
-          if (ch === "
-" && next === "
-") i++;
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
           if (row.length > 0 || cell.trim() !== "") {
             row.push(cell.trim());
             rows.push(row);
@@ -2391,8 +2387,7 @@
 
       lines.push("────────────────────");
       lines.push(`💰 *الإجمالي النهائي:* ${formatPrice(total)} ج`);
-      return lines.join("
-");
+      return lines.join("\n");
     }
 
     async function copyOrderText() {
