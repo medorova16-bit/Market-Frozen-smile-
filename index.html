@@ -2503,10 +2503,26 @@
       }
     }
 
-    applySupportWhatsappNumber();
-    applyUiSettings();
-    loadCustomerData();
-    loadProducts();
+    function bootApp() {
+      try {
+        applySupportWhatsappNumber();
+        applyUiSettings();
+        loadCustomerData();
+        loadProducts();
+      } catch (err) {
+        console.error("Boot error:", err);
+        const listEl = document.getElementById("productsList");
+        if (listEl) {
+          listEl.innerHTML = '<div class="status-msg">حدث خطأ أثناء تشغيل القائمة. <button type="button" onclick="location.reload()" style="margin-top:8px;padding:6px 14px;border-radius:8px;border:none;background:#1a67c3;color:#fff;font-weight:800;cursor:pointer;">إعادة المحاولة</button></div>';
+        }
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootApp, { once: true });
+    } else {
+      bootApp();
+    }
   </script>
 </body>
 </html>
