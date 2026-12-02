@@ -1,4 +1,4 @@
-const CACHE_NAME = "frozen-smile-v2";
+const CACHE_NAME = "frozen-smile-cache-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,10 +8,12 @@ const CORE_ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
-  );
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(CORE_ASSETS).catch(() => {});
+    })
+  );
 });
 
 self.addEventListener("activate", (event) => {
@@ -27,48 +29,49 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
 
-  const url = new URL(req.url);
-
-  // لا نكاش طلبات Google Sheets CSV عشان تكون دايماً حية ومباشرة
+  // Never cache Google Sheets CSV or API calls so prices/stock stay fresh
   if (url.hostname.includes("docs.google.com") || url.hostname.includes("googleusercontent.com")) {
-    event.respondWith(fetch(req, { cache: "no-store" }));
-    return;
-  }
-
-  // لصفحة المتجر الرئيسية (HTML): نحاول دائماً من الشبكة أولاً ثم الكاش عند انقطاع النت
-  const isHtmlRequest =
-    req.mode === "navigate" ||
-    url.pathname.endsWith("/") ||
-    url.pathname.endsWith("/index.html");
-
-  if (isHtmlRequest) {
     event.respondWith(
-      fetch(new Request(req, { cache: "no-store" }))
-        .then((networkRes) => {
-          if (networkRes && networkRes.ok) {
-            const copy = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy)).catch(() => {});
-          }
-          return networkRes;
-        })
-        .catch(() => caches.match("./index.html"))
+      fetch(event.request).catch(() => caches.match(event.request))
     );
     return;
   }
 
-  // لباقي الملفات والأيقونات: شبكة أولاً مع التحديث في الكاش، والرجوع للكاش عند عدم وجود نت
+  // Network-first for HTML/manifest/sw so updates appear immediately
+  if (
+    event.request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("manifest.json") ||
+    url.pathname.endsWith("sw.js")
+  ) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Cache-first for static assets (images/icons)
   event.respondWith(
-    fetch(req)
-      .then((networkRes) => {
-        if (networkRes && networkRes.ok && url.origin === self.location.origin) {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return networkRes;
-      })
-      .catch(() => caches.match(req))
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200 && url.origin === self.location.origin) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => cached);
+    })
   );
 });
