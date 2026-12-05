@@ -1296,61 +1296,12 @@
       color: #072838;
     }
 
-    .saved-customer-card {
-      background: #ffffff;
-      border: 1px solid #ccebf2;
-      border-radius: 18px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      box-shadow: 0 2px 8px rgba(8, 37, 52, 0.04);
-    }
-
-    .saved-customer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .saved-customer-heading {
-      font-size: 12px;
-      font-weight: 800;
-      color: #072838;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .edit-profile-btn {
-      background: #eaf7fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      border-radius: 10px;
-      padding: 3px 10px;
-      font-size: 10.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
     .saved-customer-summary {
       font-size: 11.5px;
       font-weight: 700;
       color: #334155;
       line-height: 1.5;
       word-break: break-word;
-    }
-
-    .saved-customer-loc {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #059669;
-    }
-
-    .saved-customer-loc.warn {
-      color: #b45309;
     }
 
     .form-group {
@@ -1848,18 +1799,6 @@
         <div id="cartItemsContainer" class="cart-items-container"></div>
 
         <div id="step1InfoAndTypeBlock">
-          <div class="saved-customer-card" id="cartCustomerSummaryCard">
-            <div class="saved-customer-top">
-              <div class="saved-customer-heading">
-                <span>👤</span>
-                <span>بيانات العميل المحفوظة</span>
-              </div>
-              <button type="button" class="edit-profile-btn" onclick="openProfileEditorModal()">تعديل</button>
-            </div>
-            <div class="saved-customer-summary" id="cartCustomerSummaryText"></div>
-            <div class="saved-customer-loc" id="cartCustomerLocText"></div>
-          </div>
-
           <div class="checkout-card">
             <div class="checkout-card-title">
               <span>🚚 حدد نوع الطلب</span>
@@ -1897,7 +1836,7 @@
 
         <div class="cart-bottom-cta-row">
           <button class="copy-order-btn" type="button" onclick="copyOrderText()">نسخ</button>
-          <button class="whatsapp-send-btn" type="button" onclick="goToCheckoutStep(2)">
+          <button class="whatsapp-send-btn" type="button" onclick="goToCheckoutStep(2, true)">
             <span>متابعة لتأكيد الطلب</span>
             <span id="cartBtnTotalInline">• 0 ج ←</span>
           </button>
@@ -1910,7 +1849,7 @@
             <span class="checkout-step-num">1</span>
             <span>المعلومات والنوع</span>
           </button>
-          <button type="button" class="checkout-step-tab active" id="stepTab2" onclick="goToCheckoutStep(2)">
+          <button type="button" class="checkout-step-tab active" id="stepTab2" onclick="goToCheckoutStep(2, false)">
             <span class="checkout-step-num">2</span>
             <span>تأكيد الطلب</span>
           </button>
@@ -1937,7 +1876,7 @@
         </div>
 
         <div class="cart-bottom-cta-row">
-          <button class="copy-order-btn" type="button" onclick="goToCheckoutStep(1)">→ تعديل</button>
+          <button class="copy-order-btn" type="button" onclick="goToCheckoutStep(1, false)">→ تعديل</button>
           <button class="whatsapp-send-btn" type="button" id="cartSubmitWhatsappBtn" onclick="sendOrderToWhatsApp()">
             <span>تأكيد الطلب عبر واتساب</span>
             <span>📲</span>
@@ -2101,6 +2040,41 @@
     let currentCheckoutStep = 1;
     let availableOnly = false;
     let lockedScrollY = 0;
+    let step2HistoryPushed = false;
+    let ignoringPopState = false;
+
+    function pushStep2HistoryState() {
+      if (step2HistoryPushed) return;
+      try {
+        history.pushState({ frozenSmileStep2: true }, "", window.location.href);
+        step2HistoryPushed = true;
+      } catch (_) {}
+    }
+
+    function popStep2HistoryStateIfNeeded() {
+      if (!step2HistoryPushed) return;
+      step2HistoryPushed = false;
+      ignoringPopState = true;
+      try {
+        history.back();
+      } catch (_) {
+        ignoringPopState = false;
+      }
+      setTimeout(() => { ignoringPopState = false; }, 120);
+    }
+
+    window.addEventListener("popstate", () => {
+      if (ignoringPopState) {
+        ignoringPopState = false;
+        return;
+      }
+      if (step2HistoryPushed) {
+        step2HistoryPushed = false;
+        if (document.getElementById("cartModal")?.classList.contains("open") && currentCheckoutStep === 2) {
+          applyCheckoutStepUI(1);
+        }
+      }
+    });
 
     function syncBodyScrollLock() {
       const hasOpenOverlay = Boolean(
@@ -2192,7 +2166,7 @@
       renderProducts();
       updateBottomCartBar();
       renderCartItems();
-      goToCheckoutStep(1);
+      goToCheckoutStep(1, false);
     }
 
     function openPastOrdersModal() {
@@ -2321,18 +2295,11 @@
 
     function handleStep1TabClick() {
       if (currentCheckoutStep === 2) {
-        openProfileEditorModal();
-        return;
+        goToCheckoutStep(1, true);
       }
-      goToCheckoutStep(1);
     }
 
-    function goToCheckoutStep(step) {
-      const items = Object.values(cart);
-      if (step === 2 && items.length === 0) {
-        alert("من فضلك أضف أصنافاً إلى السلة أولاً.");
-        return;
-      }
+    function applyCheckoutStepUI(step) {
       currentCheckoutStep = step === 2 ? 2 : 1;
 
       document.getElementById("checkoutStep1Panel")?.classList.toggle("active", currentCheckoutStep === 1);
@@ -2353,16 +2320,40 @@
       }
     }
 
+    function goToCheckoutStep(step, fromButton = true) {
+      const items = Object.values(cart);
+      if (step === 2 && items.length === 0) {
+        alert("من فضلك أضف أصنافاً إلى السلة أولاً.");
+        return;
+      }
+
+      if (step === 2) {
+        applyCheckoutStepUI(2);
+        if (fromButton) {
+          pushStep2HistoryState();
+        }
+      } else {
+        applyCheckoutStepUI(1);
+        if (fromButton && step2HistoryPushed) {
+          popStep2HistoryStateIfNeeded();
+        }
+      }
+    }
+
     function renderCheckoutConfirmationSummary() {
       const profile = getCustomerProfile();
-      const name = (profile.name || "").trim() || "بدون اسم";
-      const phone = (profile.phone || "").trim() || "بدون رقم";
-      const address = (profile.address || "").trim() || "بدون عنوان";
+      const name = (profile.name || "").trim();
+      const phone = (profile.phone || "").trim();
+      const address = (profile.address || "").trim();
       const notes = (profile.notes || "").trim();
       const custBox = document.getElementById("step2CustomerText");
       if (custBox) {
-        const notesPart = notes ? ` • 📝 ${notes}` : "";
-        custBox.textContent = `👤 ${name} • 📱 ${phone}${selectedOrderType === "delivery" ? ` • 📍 ${address}` : " • 🏪 استلام من الفرع"}${notesPart}`;
+        const parts = [`📦 ${getOrderTypeLabel(selectedOrderType)}`];
+        if (name) parts.push(`👤 ${name}`);
+        if (phone) parts.push(`📱 ${phone}`);
+        if (selectedOrderType === "delivery" && address) parts.push(`📍 ${address}`);
+        if (notes) parts.push(`📝 ${notes}`);
+        custBox.textContent = parts.join(" • ");
       }
 
       const listEl = document.getElementById("step2ItemsList");
@@ -2956,7 +2947,7 @@
       if (document.getElementById("cartModal")?.classList.contains("open")) {
         renderCartItems();
         if (currentCheckoutStep === 2) {
-          if (Object.keys(cart).length === 0) goToCheckoutStep(1);
+          if (Object.keys(cart).length === 0) goToCheckoutStep(1, false);
           else renderCheckoutConfirmationSummary();
         }
       }
@@ -2986,8 +2977,7 @@
     function openCartModal() {
       const saved = getCustomerProfile();
       selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
-      goToCheckoutStep(1);
-      renderCartCustomerSummary();
+      goToCheckoutStep(1, false);
       const notesInput = document.getElementById("custNotes");
       if (notesInput) notesInput.value = saved.notes || "";
       renderCartItems();
@@ -3003,7 +2993,10 @@
 
     function closeCartModal() {
       document.getElementById("cartModal")?.classList.remove("open");
-      goToCheckoutStep(1);
+      if (step2HistoryPushed) {
+        step2HistoryPushed = false;
+      }
+      applyCheckoutStepUI(1);
       syncBodyScrollLock();
     }
 
@@ -3165,7 +3158,7 @@
         const prod = allProducts.find((p) => String(p.id) === String(id));
         if (prod) renderProducts();
       });
-      goToCheckoutStep(1);
+      goToCheckoutStep(1, false);
       renderCartItems();
       updateBottomCartBar();
     }
@@ -3187,7 +3180,6 @@
       };
       customerLocationUrl = next.locationUrl || "";
       localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(next));
-      renderCartCustomerSummary();
       return next;
     }
 
@@ -3268,33 +3260,6 @@
         customerLocationUrl = data.locationUrl;
         updateLocationStatusUI("تم تحديد الموقع", false, data.locationUrl);
       }
-      renderCartCustomerSummary();
-    }
-
-    function renderCartCustomerSummary() {
-      const data = getCustomerProfile();
-      const summaryEl = document.getElementById("cartCustomerSummaryText");
-      const locEl = document.getElementById("cartCustomerLocText");
-      if (!summaryEl || !locEl) return;
-
-      const name = (data.name || "").trim();
-      const phone = (data.phone || "").trim();
-      const address = (data.address || "").trim();
-      const loc = (data.locationUrl || customerLocationUrl || "").trim();
-
-      if (!name && !phone && !address) {
-        summaryEl.textContent = "لم يتم تسجيل بيانات العميل بعد. اضغط (تعديل) لإضافتها مرة واحدة.";
-      } else {
-        summaryEl.textContent = `${name || "بدون اسم"} • ${phone || "بدون رقم"} — ${address || "بدون عنوان"}`;
-      }
-
-      if (loc) {
-        locEl.className = "saved-customer-loc";
-        locEl.innerHTML = `📍 الموقع الجغرافي محفوظ (<a href="${loc}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">عرض الخريطة</a>)`;
-      } else {
-        locEl.className = "saved-customer-loc warn";
-        locEl.textContent = "📍 لم يتم إرفاق موقع GPS بعد (اختياري)";
-      }
     }
 
     function selectDeliveryZone(zoneName, btnEl) {
@@ -3362,7 +3327,7 @@
       if (custNotesEl) custNotesEl.value = notes;
       closeProfileModal();
       if (document.getElementById("cartModal")?.classList.contains("open")) {
-        goToCheckoutStep(2);
+        goToCheckoutStep(2, false);
         renderCheckoutConfirmationSummary();
       }
     }
