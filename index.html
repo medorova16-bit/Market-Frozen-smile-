@@ -19,6 +19,7 @@
       --primary: #0f9d76;
       --primary-dark: #076652;
       --header-grad: linear-gradient(180deg, #062a3a 0%, #0a5870 55%, #0c7b73 100%);
+      --page-bg: radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.24), transparent 40%), radial-gradient(circle at 85% 18%, rgba(45, 212, 191, 0.22), transparent 42%), linear-gradient(180deg, #062838 0%, #093a4d 45%, #052230 100%);
       --bg-page: #072938;
       --card-bg: #eef9fa;
       --text-main: #082534;
@@ -37,17 +38,75 @@
     }
 
     body {
-      background:
-        radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.24), transparent 40%),
-        radial-gradient(circle at 85% 18%, rgba(45, 212, 191, 0.22), transparent 42%),
-        linear-gradient(180deg, #062838 0%, #093a4d 45%, #052230 100%);
+      background: var(--page-bg);
       color: #ffffff;
       padding-bottom: 112px;
       min-height: 100vh;
+      transition: background 0.25s ease;
     }
 
     body.modal-lock-scroll {
       overflow: hidden !important;
+    }
+
+    .order-confirm-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      width: calc(100% - 28px);
+      max-width: 520px;
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      color: #ffffff;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      z-index: 320;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .order-confirm-toast.show {
+      display: flex;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .order-confirm-toast-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: right;
+    }
+
+    .order-confirm-toast-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ecfdf5;
+    }
+
+    .order-confirm-toast-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+
+    .order-confirm-toast-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.6);
+      border-radius: 11px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .login-screen-overlay {
@@ -137,7 +196,7 @@
 
     .auth-tab-btn.active {
       background: #ffffff;
-      color: #0369a1;
+      color: var(--primary);
       box-shadow: 0 2px 6px rgba(6, 40, 56, 0.12);
     }
 
@@ -379,7 +438,7 @@
 
     .marquee-strip {
       margin-top: 10px;
-      background: linear-gradient(135deg, #041d29 0%, #0b525b 100%);
+      background: var(--footer-bg);
       color: #ffffff;
       border-radius: 13px;
       padding: 8px 12px;
@@ -427,9 +486,9 @@
     .cat-icon-card {
       min-width: 86px;
       min-height: 68px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 246, 249, 0.94) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, var(--card-bg) 100%);
       color: #0b2d3e;
-      border: 1px solid rgba(154, 216, 223, 0.85);
+      border: 1px solid var(--border-light);
       border-radius: 17px;
       padding: 8px 7px;
       display: flex;
@@ -445,7 +504,7 @@
 
     .cat-icon-card:hover {
       transform: translateY(-1px);
-      border-color: #7dd3fc;
+      border-color: var(--primary);
     }
 
     .cat-icon-card:active {
@@ -456,7 +515,7 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: linear-gradient(180deg, #56ccf2 0%, #1d8ec9 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -484,13 +543,13 @@
 
     .cat-icon-card.active {
       background: linear-gradient(180deg, #f0fdf9 0%, #c8f5e6 100%);
-      border-color: #34d399;
+      border-color: var(--primary);
       color: #064e3b;
       box-shadow: 0 0 0 1.5px rgba(52, 211, 153, 0.35), 0 6px 14px rgba(4, 29, 41, 0.2);
     }
 
     .cat-icon-card.active .cat-icon-bubble {
-      background: linear-gradient(180deg, #22c55e 0%, #0d9488 100%);
+      background: linear-gradient(180deg, #22c55e 0%, var(--primary-dark) 100%);
     }
 
     .controls-toolbar {
@@ -503,9 +562,9 @@
     }
 
     .sort-select {
-      background: #e6f6f8;
-      color: #082534;
-      border: 1px solid #8ad4de;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
       border-radius: 11px;
       padding: 5px 10px;
       font-size: 11px;
@@ -515,9 +574,9 @@
     }
 
     .avail-only-chip {
-      background: #e6f6f8;
-      color: #082534;
-      border: 1px solid #8ad4de;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
       border-radius: 11px;
       padding: 5px 10px;
       font-size: 11px;
@@ -529,7 +588,7 @@
     }
 
     .avail-only-chip.active {
-      background: #10b981;
+      background: var(--primary);
       border-color: #a7f3d0;
       color: #ffffff;
     }
@@ -567,7 +626,7 @@
     }
 
     .product-card {
-      background: linear-gradient(180deg, #ffffff 0%, #edf9fa 100%);
+      background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
       border-radius: 22px;
       padding: 10px;
       height: 100%;
@@ -576,7 +635,7 @@
       justify-content: space-between;
       gap: 8px;
       box-shadow: 0 7px 18px rgba(4, 29, 41, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-      border: 1.5px solid rgba(154, 216, 223, 0.9);
+      border: 1.5px solid var(--border-light);
       color: var(--text-main);
       text-align: center;
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
@@ -584,7 +643,7 @@
 
     .product-card:hover {
       transform: translateY(-1.5px);
-      border-color: #7dd3fc;
+      border-color: var(--primary);
       box-shadow: 0 9px 22px rgba(4, 29, 41, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.96);
     }
 
@@ -705,7 +764,7 @@
     }
 
     .unit-option-box.unit-piece .unit-option-price {
-      background: linear-gradient(180deg, #1ea3e6 0%, #0b78b5 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       box-shadow: 0 2px 5px rgba(11, 120, 181, 0.22);
     }
 
@@ -724,7 +783,7 @@
     }
 
     .unit-option-box.unit-piece .unit-option-label {
-      color: #0a5f8c;
+      color: var(--primary-dark);
     }
 
     .unit-option-box.unit-carton .unit-option-label {
@@ -753,7 +812,7 @@
     }
 
     .unit-option-box.unit-piece .unit-add-btn {
-      background: linear-gradient(180deg, #1698dc 0%, #0b6ca3 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       box-shadow: 0 2px 6px rgba(11, 108, 163, 0.26);
     }
 
@@ -784,7 +843,7 @@
       height: 20px;
       border-radius: 7px;
       border: none;
-      background: #0ea5e9;
+      background: var(--primary);
       color: #fff;
       font-size: 12px;
       font-weight: 800;
@@ -842,7 +901,7 @@
       right: 10px;
       max-width: 660px;
       margin: 0 auto;
-      background: linear-gradient(180deg, #0b4f6c 0%, #052636 100%);
+      background: linear-gradient(180deg, var(--primary-dark) 0%, var(--footer-bg) 100%);
       color: #fff;
       border-radius: 22px;
       border: 1.5px solid rgba(165, 243, 252, 0.45);
@@ -928,7 +987,7 @@
       width: 82%;
       max-width: 320px;
       height: 100%;
-      background: #e9f7f9;
+      background: var(--card-bg);
       color: var(--text-main);
       padding: 18px 14px 24px;
       overflow-y: auto;
@@ -953,7 +1012,7 @@
       align-items: center;
       justify-content: space-between;
       padding-bottom: 12px;
-      border-bottom: 1px solid #9ad8df;
+      border-bottom: 1px solid var(--border-light);
     }
 
     .drawer-brand-title {
@@ -964,7 +1023,7 @@
 
     .drawer-customer-card {
       background: #ffffff;
-      border: 1px solid #bae6fd;
+      border: 1px solid var(--border-light);
       border-radius: 14px;
       padding: 10px 12px;
       font-size: 11.5px;
@@ -976,7 +1035,7 @@
     }
 
     .drawer-customer-code {
-      color: #0284c7;
+      color: var(--primary);
       font-size: 11px;
     }
 
@@ -990,7 +1049,7 @@
       width: 100%;
       background: #ffffff;
       color: #082534;
-      border: 1px solid #9ad8df;
+      border: 1px solid var(--border-light);
       border-radius: 14px;
       padding: 11px 13px;
       font-size: 13px;
@@ -1017,7 +1076,7 @@
 
     .drawer-badge {
       background: #e0f2fe;
-      color: #0369a1;
+      color: var(--primary-dark);
       border: 1px solid #bae6fd;
       border-radius: 999px;
       padding: 1px 8px;
@@ -1058,7 +1117,7 @@
     }
 
     .modal-sheet {
-      background: linear-gradient(180deg, #f5fcfd 0%, #e7f6f8 100%);
+      background: linear-gradient(180deg, #f5fcfd 0%, var(--card-bg) 100%);
       color: var(--text-main);
       width: 100%;
       max-width: 600px;
@@ -1069,7 +1128,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      border-top: 1.5px solid rgba(186, 230, 253, 0.9);
+      border-top: 1.5px solid var(--border-light);
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28);
       transform: translateZ(0);
       will-change: transform;
@@ -1105,7 +1164,7 @@
 
     .cart-count-pill {
       background: #e0f2fe;
-      color: #0369a1;
+      color: var(--primary-dark);
       border: 1px solid #bae6fd;
       font-size: 10.5px;
       font-weight: 800;
@@ -1282,7 +1341,7 @@
 
     .qty-btn.plus {
       background: #e0f2fe;
-      color: #0369a1;
+      color: var(--primary-dark);
     }
 
     .qty-btn.minus {
@@ -1362,7 +1421,7 @@
     }
 
     .order-type-btn.active.pickup {
-      background: linear-gradient(180deg, #1ea3e6 0%, #0b78b5 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       border-color: #bae6fd;
       color: #ffffff;
       box-shadow: 0 5px 14px rgba(11, 120, 181, 0.22);
@@ -1399,7 +1458,7 @@
     }
 
     .form-group input:focus {
-      border-color: #38bdf8;
+      border-color: var(--primary);
     }
 
     .zones-row {
@@ -1421,16 +1480,16 @@
     }
 
     .zone-chip.active {
-      background: #0ea5e9;
+      background: var(--primary);
       color: #ffffff;
-      border-color: #0ea5e9;
+      border-color: var(--primary);
     }
 
     .loc-btn {
       width: 100%;
       background: #eaf7fe;
-      color: #0369a1;
-      border: 1px dashed #38bdf8;
+      color: var(--primary-dark);
+      border: 1px dashed var(--primary);
       border-radius: 12px;
       padding: 8px 10px;
       font-size: 11.5px;
@@ -1528,7 +1587,7 @@
 
     .auth-verify-btn {
       width: 100%;
-      background: linear-gradient(180deg, #1ea3e6 0%, #0b78b5 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff;
       border: none;
       padding: 11px;
@@ -1583,7 +1642,7 @@
     }
 
     .theme-chip.active {
-      border-color: #0ea5e9;
+      border-color: var(--primary);
       background: #eaf7fe;
     }
 
@@ -1596,7 +1655,7 @@
     .repeat-order-banner {
       background: #eaf7fe;
       border: 1px solid #bae6fd;
-      color: #0369a1;
+      color: var(--primary-dark);
       border-radius: 14px;
       padding: 10px 12px;
       margin-bottom: 10px;
@@ -1609,7 +1668,7 @@
     }
 
     .repeat-order-btn {
-      background: #0ea5e9;
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 9px;
@@ -1674,6 +1733,14 @@
   </style>
 </head>
 <body>
+
+  <div class="order-confirm-toast" id="orderConfirmToast" role="status" aria-live="polite">
+    <div class="order-confirm-toast-text">
+      <div class="order-confirm-toast-title" id="orderConfirmToastTitle">✅ تم تأكيد طلبك وفتح واتساب</div>
+      <div class="order-confirm-toast-sub" id="orderConfirmToastSub">تم حفظ الطلب في «الطلبات السابقة» وتفريغ السلة.</div>
+    </div>
+    <button type="button" class="order-confirm-toast-btn" onclick="openPastOrdersFromToast()">الطلبات السابقة</button>
+  </div>
 
   <div class="login-screen-overlay" id="loginScreenOverlay">
     <div class="login-card">
@@ -2136,15 +2203,21 @@
         primary: "#0284c7",
         primaryDark: "#062838",
         headerGrad: "linear-gradient(180deg, #062a3a 0%, #0a5870 55%, #0c7b73 100%)",
+        pageBg: "radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.24), transparent 40%), radial-gradient(circle at 85% 18%, rgba(45, 212, 191, 0.22), transparent 42%), linear-gradient(180deg, #062838 0%, #093a4d 45%, #052230 100%)",
+        cardBg: "#eef9fa",
+        borderLight: "#9ad8df",
         footerBg: "#041d29",
         themeColor: "#063b4d"
       },
       "frozen-emerald": {
         primary: "#0d9488",
         primaryDark: "#065f46",
-        headerGrad: "linear-gradient(165deg, #06283d 0%, #0d5c75 52%, #0b7a6e 100%)",
-        footerBg: "#052333",
-        themeColor: "#084c61"
+        headerGrad: "linear-gradient(165deg, #042f2e 0%, #065f46 52%, #0f766e 100%)",
+        pageBg: "radial-gradient(circle at 18% 8%, rgba(45, 212, 191, 0.24), transparent 40%), radial-gradient(circle at 85% 18%, rgba(16, 185, 129, 0.22), transparent 42%), linear-gradient(180deg, #042f2e 0%, #064e3b 48%, #022c22 100%)",
+        cardBg: "#ecfdf5",
+        borderLight: "#99f6e4",
+        footerBg: "#022c22",
+        themeColor: "#065f46"
       }
     };
 
@@ -2158,12 +2231,40 @@
     let currentHeaderSlideIdx = 0;
     let headerSliderTimer = null;
     let drawerToastTimer = null;
+    let orderConfirmToastTimer = null;
     let customerLocationUrl = "";
     let loginCapturedLocationUrl = "";
     let selectedOrderType = "delivery";
     let availableOnly = false;
     let navHistoryDepth = 0;
     let ignoringPopState = false;
+
+    function showOrderConfirmToast(totalAmount, orderTypeText) {
+      const toast = document.getElementById("orderConfirmToast");
+      const titleEl = document.getElementById("orderConfirmToastTitle");
+      const subEl = document.getElementById("orderConfirmToastSub");
+      if (!toast) return;
+
+      if (titleEl) {
+        titleEl.textContent = `✅ تم تأكيد طلبك (${formatPrice(totalAmount)} ج • ${orderTypeText})`;
+      }
+      if (subEl) {
+        subEl.textContent = "تم فتح واتساب وحفظ الطلب في «الطلبات السابقة» وتفريغ السلة.";
+      }
+
+      toast.classList.add("show");
+      if (orderConfirmToastTimer) clearTimeout(orderConfirmToastTimer);
+      orderConfirmToastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 6000);
+    }
+
+    function openPastOrdersFromToast() {
+      const toast = document.getElementById("orderConfirmToast");
+      if (toast) toast.classList.remove("show");
+      if (orderConfirmToastTimer) clearTimeout(orderConfirmToastTimer);
+      openPastOrdersModal();
+    }
 
     function ensureAppBaseHistoryTrap() {
       try {
@@ -2220,6 +2321,10 @@
       if (document.getElementById("sideDrawerOverlay")?.classList.contains("open")) {
         document.getElementById("sideDrawerOverlay").classList.remove("open");
         document.getElementById("drawerPriceUpdatedMsg")?.classList.remove("show");
+        syncBodyScrollLock();
+        return true;
+      }
+      if (document.getElementById("loginScreenOverlay")?.classList.contains("open")) {
         syncBodyScrollLock();
         return true;
       }
@@ -3840,6 +3945,7 @@
       recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes);
       clearCartAndSelectionsAfterOrder();
       closeCartModal(true);
+      showOrderConfirmToast(built.total, built.orderTypeLabel);
       window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(built.text)}`, "_blank", "noopener,noreferrer");
     }
 
@@ -3873,6 +3979,9 @@
       rootStyle.setProperty("--primary", themeCfg.primary);
       rootStyle.setProperty("--primary-dark", themeCfg.primaryDark);
       rootStyle.setProperty("--header-grad", themeCfg.headerGrad);
+      rootStyle.setProperty("--page-bg", themeCfg.pageBg);
+      rootStyle.setProperty("--card-bg", themeCfg.cardBg);
+      rootStyle.setProperty("--border-light", themeCfg.borderLight);
       rootStyle.setProperty("--footer-bg", themeCfg.footerBg);
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
