@@ -50,7 +50,6 @@
       overflow: hidden !important;
     }
 
-    /* شاشة تسجيل الدخول والتسجيل الجديد */
     .login-screen-overlay {
       position: fixed;
       inset: 0;
@@ -1676,7 +1675,6 @@
 </head>
 <body>
 
-  <!-- شاشة تسجيل حساب جديد / تسجيل الدخول المتصلة بالشيت الجديد -->
   <div class="login-screen-overlay" id="loginScreenOverlay">
     <div class="login-card">
       <div class="login-brand-head">
@@ -1690,7 +1688,6 @@
         <button type="button" class="auth-tab-btn" id="authTabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
       </div>
 
-      <!-- فورم حساب جديد -->
       <form id="retailRegisterForm" onsubmit="handleRetailRegisterSubmit(event)">
         <div class="form-group">
           <label for="regCustName">الاسم بالكامل *</label>
@@ -1739,7 +1736,6 @@
         </button>
       </form>
 
-      <!-- فورم تسجيل دخول عميل حالي -->
       <form id="retailLoginForm" class="hidden-form" onsubmit="handleRetailLoginSubmit(event)">
         <div class="form-group">
           <label for="loginCustPhone">رقم الفون المسجل *</label>
@@ -1950,7 +1946,6 @@
     </button>
   </div>
 
-  <!-- نافذة السلة المباشرة مع تأكيد الطلب على طول -->
   <div class="modal-overlay" id="cartModal" onclick="closeModalOnBg(event)">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -2118,7 +2113,7 @@
 
   <script>
     const CONFIG = {
-      CUSTOMERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwJ0_JySBrm6ORdHaREEpCh5Q_33p5SSt8f_TDAXoYMkkxiXsK_5Us9OCsG137rYJUKrQ/exec",
+      CUSTOMERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzqPUf9ksYp53KgBfYI61mYI-ZW5FPWbC6WTyujNMEwoIIjLNqyvWM60J6hM3LITlU/exec",
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv",
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
@@ -2260,7 +2255,6 @@
       document.body.classList.toggle("modal-lock-scroll", hasOpenOverlay);
     }
 
-    /* التبديل بين تبويب حساب جديد وتبويب تسجيل الدخول */
     function switchAuthTab(mode) {
       const regForm = document.getElementById("retailRegisterForm");
       const logForm = document.getElementById("retailLoginForm");
@@ -2292,7 +2286,6 @@
       }
     }
 
-    /* وظائف شاشة التسجيل والدخول والربط المباشر بالاسكربت الجديد */
     function openLoginScreen() {
       const saved = getCustomerProfile();
       if (saved.name) document.getElementById("regCustName").value = saved.name;
@@ -2566,7 +2559,6 @@
       }
     }
 
-    /* حفظ الطلبات المؤكدة على واتساب فقط */
     function getPastOrders() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.PAST_ORDERS);
