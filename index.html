@@ -48,7 +48,6 @@
 
     body.modal-lock-scroll {
       overflow: hidden !important;
-      touch-action: none;
     }
 
     /* شاشة تسجيل الدخول */
@@ -887,7 +886,6 @@
       justify-content: flex-start;
       z-index: 120;
       overscroll-behavior: contain;
-      touch-action: none;
     }
 
     .side-drawer-overlay.open {
@@ -902,18 +900,20 @@
       color: var(--text-main);
       padding: 18px 14px 24px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      touch-action: pan-y;
       box-shadow: 10px 0 30px rgba(0, 0, 0, 0.4);
       display: flex;
       flex-direction: column;
       gap: 10px;
-      animation: slideRightIn 0.22s ease-out;
+      transform: translateZ(0);
+      will-change: transform;
+      animation: slideRightIn 0.2s ease-out;
     }
 
     @keyframes slideRightIn {
-      from { transform: translateX(100%); }
-      to { transform: translateX(0); }
+      from { transform: translate3d(100%, 0, 0); }
+      to { transform: translate3d(0, 0, 0); }
     }
 
     .drawer-top-bar {
@@ -953,6 +953,12 @@
       cursor: pointer;
     }
 
+    .drawer-menu-item.logout-item {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
     .drawer-item-left {
       display: inline-flex;
       align-items: center;
@@ -990,13 +996,11 @@
       position: fixed;
       inset: 0;
       background: rgba(4, 21, 30, 0.62);
-      backdrop-filter: blur(2px);
       display: none;
       align-items: flex-end;
       justify-content: center;
       z-index: 150;
       overscroll-behavior: contain;
-      touch-action: none;
     }
 
     .modal-overlay.open {
@@ -1015,15 +1019,16 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      touch-action: pan-y;
       border-top: 1.5px solid rgba(186, 230, 253, 0.9);
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28);
-      animation: slideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateZ(0);
+      will-change: transform;
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+      from { transform: translate3d(0, 100%, 0); }
+      to { transform: translate3d(0, 0, 0); }
     }
 
     .modal-header {
@@ -1757,18 +1762,10 @@
     <div class="side-drawer-panel" role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
       <div class="drawer-top-bar">
         <div class="drawer-brand-title">FROZEN SMILE قطاعي</div>
-        <button type="button" class="close-modal" onclick="closeSideDrawer()" title="إغلاق">✕</button>
+        <button type="button" class="close-modal" onclick="closeSideDrawer(true)" title="إغلاق">✕</button>
       </div>
 
       <div class="drawer-menu-list">
-        <button type="button" class="drawer-menu-item" onclick="reopenLoginScreenFromDrawer()">
-          <span class="drawer-item-left">
-            <span>🔐</span>
-            <span>تعديل بيانات الدخول</span>
-          </span>
-          <span>←</span>
-        </button>
-
         <button type="button" class="drawer-menu-item" onclick="openProfileEditorModal()">
           <span class="drawer-item-left">
             <span>👤</span>
@@ -1804,7 +1801,7 @@
 
         <div class="drawer-inline-toast" id="drawerPriceUpdatedMsg">تم تحديث السعر</div>
 
-        <a class="drawer-menu-item" id="supportWhatsappBtn" href="https://wa.me/201288336007?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer" onclick="closeSideDrawer();">
+        <a class="drawer-menu-item" id="supportWhatsappBtn" href="https://wa.me/201288336007?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer" onclick="closeSideDrawer(false);">
           <span class="drawer-item-left">
             <span>💬</span>
             <span>تواصل معنا</span>
@@ -1812,7 +1809,7 @@
           <span>←</span>
         </a>
 
-        <button type="button" class="drawer-menu-item" onclick="closeSideDrawer(); triggerInstallApp();">
+        <button type="button" class="drawer-menu-item" onclick="closeSideDrawer(false); triggerInstallApp();">
           <span class="drawer-item-left">
             <span>📲</span>
             <span>تثبيت التطبيق</span>
@@ -1820,10 +1817,18 @@
           <span>←</span>
         </button>
 
-        <button type="button" class="drawer-menu-item" onclick="closeSideDrawer(); shareCatalogLink();">
+        <button type="button" class="drawer-menu-item" onclick="closeSideDrawer(false); shareCatalogLink();">
           <span class="drawer-item-left">
             <span>📤</span>
             <span>مشاركة التطبيق</span>
+          </span>
+          <span>←</span>
+        </button>
+
+        <button type="button" class="drawer-menu-item logout-item" onclick="logoutCustomerSession()">
+          <span class="drawer-item-left">
+            <span>🚪</span>
+            <span>تسجيل خروج</span>
           </span>
           <span>←</span>
         </button>
@@ -1946,7 +1951,7 @@
         </div>
         <div class="modal-header-right">
           <button class="header-clear-btn" id="cartHeaderClearBtn" type="button" onclick="clearCart()">🗑 حذف الكل</button>
-          <button class="close-modal" type="button" onclick="closeCartModal()">✕</button>
+          <button class="close-modal" type="button" onclick="closeCartModal(true)">✕</button>
         </div>
       </div>
 
@@ -2031,7 +2036,7 @@
         </div>
 
         <div class="cart-bottom-cta-row">
-          <button class="copy-order-btn" type="button" onclick="goToCheckoutStep(1, false)">→ تعديل</button>
+          <button class="copy-order-btn" type="button" onclick="goToCheckoutStep(1, true)">→ تعديل</button>
           <button class="whatsapp-send-btn" type="button" id="cartSubmitWhatsappBtn" onclick="sendOrderToWhatsApp()">
             <span>تأكيد الطلب عبر واتساب</span>
             <span>📲</span>
@@ -2045,12 +2050,12 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-header-right">
-          <div class="modal-title">🧾 الطلبات السابقة</div>
+          <div class="modal-title">🧾 الطلبات السابقة (المؤكدة على واتساب)</div>
           <span class="cart-count-pill" id="pastOrdersCountBadge">0</span>
         </div>
         <div class="modal-header-right">
           <button class="header-clear-btn" type="button" onclick="clearPastOrdersHistory()">🗑 مسح السجل</button>
-          <button class="close-modal" type="button" onclick="closePastOrdersModal()">✕</button>
+          <button class="close-modal" type="button" onclick="closePastOrdersModal(true)">✕</button>
         </div>
       </div>
 
@@ -2062,7 +2067,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">بيانات العميل وعنوان التوصيل</div>
-        <button class="close-modal" type="button" onclick="closeProfileModal()">✕</button>
+        <button class="close-modal" type="button" onclick="closeProfileModal(true)">✕</button>
       </div>
 
       <div class="settings-section">
@@ -2124,7 +2129,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">تغيير الثيمات</div>
-        <button class="close-modal" type="button" onclick="closeSettingsModal()">✕</button>
+        <button class="close-modal" type="button" onclick="closeSettingsModal(true)">✕</button>
       </div>
 
       <div class="settings-section">
@@ -2160,8 +2165,7 @@
       CUSTOMER: "frozen_smile_customer_v1",
       PRODUCTS_CACHE: "frozen_smile_retail_products_cache_v1",
       UI_SETTINGS: "frozen_smile_ui_settings_v1",
-      LAST_ORDER: "frozen_smile_retail_last_order_v1",
-      PAST_ORDERS: "frozen_smile_retail_past_orders_v1"
+      PAST_ORDERS: "frozen_smile_retail_whatsapp_confirmed_orders_v1"
     };
 
     const THEMES = {
@@ -2196,21 +2200,31 @@
     let selectedOrderType = "delivery";
     let currentCheckoutStep = 1;
     let availableOnly = false;
-    let lockedScrollY = 0;
-    let step2HistoryPushed = false;
+    let navHistoryDepth = 0;
     let ignoringPopState = false;
 
-    function pushStep2HistoryState() {
-      if (step2HistoryPushed) return;
+    function ensureAppBaseHistoryTrap() {
       try {
-        history.pushState({ frozenSmileStep2: true }, "", window.location.href);
-        step2HistoryPushed = true;
+        if (!history.state || !history.state.frozenSmileRoot) {
+          history.replaceState({ frozenSmileRoot: true, depth: 0 }, "", window.location.href);
+        }
+        if (navHistoryDepth === 0) {
+          history.pushState({ frozenSmileGuard: true, depth: 1 }, "", window.location.href);
+          navHistoryDepth = 1;
+        }
       } catch (_) {}
     }
 
-    function popStep2HistoryStateIfNeeded() {
-      if (!step2HistoryPushed) return;
-      step2HistoryPushed = false;
+    function pushOverlayHistoryState() {
+      try {
+        navHistoryDepth += 1;
+        history.pushState({ frozenSmileModal: true, depth: navHistoryDepth }, "", window.location.href);
+      } catch (_) {}
+    }
+
+    function popOverlayHistoryStateIfNeeded(fromUserAction) {
+      if (!fromUserAction || navHistoryDepth <= 1) return;
+      navHistoryDepth -= 1;
       ignoringPopState = true;
       try {
         history.back();
@@ -2220,16 +2234,55 @@
       setTimeout(() => { ignoringPopState = false; }, 120);
     }
 
+    function closeTopmostOpenOverlayFromBack() {
+      if (document.getElementById("profileModal")?.classList.contains("open")) {
+        document.getElementById("profileModal").classList.remove("open");
+        syncBodyScrollLock();
+        return true;
+      }
+      if (document.getElementById("pastOrdersModal")?.classList.contains("open")) {
+        document.getElementById("pastOrdersModal").classList.remove("open");
+        syncBodyScrollLock();
+        return true;
+      }
+      if (document.getElementById("settingsModal")?.classList.contains("open")) {
+        document.getElementById("settingsModal").classList.remove("open");
+        syncBodyScrollLock();
+        return true;
+      }
+      if (document.getElementById("cartModal")?.classList.contains("open")) {
+        if (currentCheckoutStep === 2) {
+          applyCheckoutStepUI(1);
+          return true;
+        }
+        document.getElementById("cartModal").classList.remove("open");
+        applyCheckoutStepUI(1);
+        syncBodyScrollLock();
+        return true;
+      }
+      if (document.getElementById("sideDrawerOverlay")?.classList.contains("open")) {
+        document.getElementById("sideDrawerOverlay").classList.remove("open");
+        document.getElementById("drawerPriceUpdatedMsg")?.classList.remove("show");
+        syncBodyScrollLock();
+        return true;
+      }
+      return false;
+    }
+
     window.addEventListener("popstate", () => {
       if (ignoringPopState) {
         ignoringPopState = false;
         return;
       }
-      if (step2HistoryPushed) {
-        step2HistoryPushed = false;
-        if (document.getElementById("cartModal")?.classList.contains("open") && currentCheckoutStep === 2) {
-          applyCheckoutStepUI(1);
-        }
+      if (navHistoryDepth > 1) {
+        navHistoryDepth -= 1;
+      }
+      const closedOverlay = closeTopmostOpenOverlayFromBack();
+      if (!closedOverlay) {
+        navHistoryDepth = 1;
+        try {
+          history.pushState({ frozenSmileGuard: true, depth: 1 }, "", window.location.href);
+        } catch (_) {}
       }
     });
 
@@ -2242,24 +2295,7 @@
         document.getElementById("pastOrdersModal")?.classList.contains("open") ||
         document.getElementById("sideDrawerOverlay")?.classList.contains("open")
       );
-
-      if (hasOpenOverlay && !document.body.classList.contains("modal-lock-scroll")) {
-        lockedScrollY = window.scrollY || window.pageYOffset || 0;
-        document.body.classList.add("modal-lock-scroll");
-        document.body.style.position = "fixed";
-        document.body.style.top = `-${lockedScrollY}px`;
-        document.body.style.left = "0";
-        document.body.style.right = "0";
-        document.body.style.width = "100%";
-      } else if (!hasOpenOverlay && document.body.classList.contains("modal-lock-scroll")) {
-        document.body.classList.remove("modal-lock-scroll");
-        document.body.style.position = "";
-        document.body.style.top = "";
-        document.body.style.left = "";
-        document.body.style.right = "";
-        document.body.style.width = "";
-        window.scrollTo(0, lockedScrollY);
-      }
+      document.body.classList.toggle("modal-lock-scroll", hasOpenOverlay);
     }
 
     /* وظائف شاشة تسجيل الدخول والربط بالاسكربت */
@@ -2291,8 +2327,12 @@
       syncBodyScrollLock();
     }
 
-    function reopenLoginScreenFromDrawer() {
-      closeSideDrawer();
+    function logoutCustomerSession() {
+      closeSideDrawer(false);
+      saveCustomerProfile({ loggedIn: false });
+      document.getElementById("retailLoginForm")?.reset();
+      loginCapturedLocationUrl = "";
+      setLoginLocationStatusUI("", false, "");
       openLoginScreen();
     }
 
@@ -2426,19 +2466,24 @@
       hideLoginScreen();
     }
 
+    /* حفظ الطلبات المؤكدة على واتساب فقط */
     function getPastOrders() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.PAST_ORDERS);
         const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter((o) => o && o.confirmedOnWhatsapp === true);
       } catch (_) {
         return [];
       }
     }
 
     function savePastOrders(list) {
+      const confirmedOnly = Array.isArray(list)
+        ? list.filter((o) => o && o.confirmedOnWhatsapp === true)
+        : [];
       try {
-        localStorage.setItem(STORAGE_KEYS.PAST_ORDERS, JSON.stringify(list));
+        localStorage.setItem(STORAGE_KEYS.PAST_ORDERS, JSON.stringify(confirmedOnly));
       } catch (_) {}
       updatePastOrdersBadge();
     }
@@ -2451,7 +2496,8 @@
       if (modalBadge) modalBadge.textContent = String(orders.length);
     }
 
-    function recordConfirmedOrder(items, total, orderTypeLabel, notes) {
+    function recordConfirmedWhatsappOrder(items, total, orderTypeLabel, notes) {
+      if (!Array.isArray(items) || items.length === 0) return;
       const now = new Date();
       const dateStr = now.toLocaleString("ar-EG", {
         year: "numeric",
@@ -2462,6 +2508,7 @@
       });
       const entry = {
         id: String(Date.now()),
+        confirmedOnWhatsapp: true,
         createdAt: dateStr,
         orderType: orderTypeLabel,
         notes: notes || "",
@@ -2471,9 +2518,6 @@
       const existing = getPastOrders();
       existing.unshift(entry);
       savePastOrders(existing.slice(0, 30));
-      try {
-        localStorage.setItem(STORAGE_KEYS.LAST_ORDER, JSON.stringify(items));
-      } catch (_) {}
     }
 
     function clearCartAndSelectionsAfterOrder() {
@@ -2492,24 +2536,28 @@
     }
 
     function openPastOrdersModal() {
-      closeSideDrawer();
+      closeSideDrawer(false);
       renderPastOrdersModal();
       const modalEl = document.getElementById("pastOrdersModal");
       if (modalEl) {
         modalEl.classList.add("open");
         const sheet = modalEl.querySelector(".modal-sheet");
         if (sheet) sheet.scrollTop = 0;
+        pushOverlayHistoryState();
       }
       syncBodyScrollLock();
     }
 
-    function closePastOrdersModal() {
-      document.getElementById("pastOrdersModal")?.classList.remove("open");
+    function closePastOrdersModal(fromUserAction = true) {
+      const el = document.getElementById("pastOrdersModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
       syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
     }
 
     function closePastOrdersModalOnBg(e) {
-      if (e.target.id === "pastOrdersModal") closePastOrdersModal();
+      if (e.target.id === "pastOrdersModal") closePastOrdersModal(true);
     }
 
     function renderPastOrdersModal() {
@@ -2519,7 +2567,7 @@
       const orders = getPastOrders();
 
       if (orders.length === 0) {
-        container.innerHTML = '<div class="status-msg" style="color:#475569;">لا توجد طلبات سابقة بعد.</div>';
+        container.innerHTML = '<div class="status-msg" style="color:#475569;">لا توجد طلبات مؤكدة على واتساب حتى الآن.</div>';
         return;
       }
 
@@ -2530,7 +2578,7 @@
 
         const head = document.createElement("div");
         head.className = "past-order-head";
-        head.innerHTML = `<span class="past-order-date">🕒 ${ord.createdAt} • ${ord.orderType || "توصيل"}</span><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
+        head.innerHTML = `<span class="past-order-date">✅ واتساب • ${ord.createdAt} • ${ord.orderType || "توصيل"}</span><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
 
         const itemsText = (ord.items || [])
           .map((it) => `• ${it.name}${it.unitLabel ? ` (${cleanUnitLabel(it.unitLabel)})` : ""} × ${it.qty}`)
@@ -2575,7 +2623,7 @@
       localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
       renderProducts();
       updateBottomCartBar();
-      closePastOrdersModal();
+      closePastOrdersModal(false);
       openCartModal();
     }
 
@@ -2652,12 +2700,12 @@
       if (step === 2) {
         applyCheckoutStepUI(2);
         if (fromButton) {
-          pushStep2HistoryState();
+          pushOverlayHistoryState();
         }
       } else {
         applyCheckoutStepUI(1);
-        if (fromButton && step2HistoryPushed) {
-          popStep2HistoryStateIfNeeded();
+        if (fromButton) {
+          popOverlayHistoryStateIfNeeded(true);
         }
       }
     }
@@ -2721,24 +2769,33 @@
 
     function openSideDrawer() {
       updatePastOrdersBadge();
-      document.getElementById("sideDrawerOverlay")?.classList.add("open");
+      const overlay = document.getElementById("sideDrawerOverlay");
+      if (!overlay || overlay.classList.contains("open")) return;
+      overlay.classList.add("open");
+      pushOverlayHistoryState();
       syncBodyScrollLock();
     }
 
-    function closeSideDrawer() {
-      document.getElementById("sideDrawerOverlay")?.classList.remove("open");
+    function closeSideDrawer(fromUserAction = true) {
+      const overlay = document.getElementById("sideDrawerOverlay");
+      if (!overlay || !overlay.classList.contains("open")) return;
+      overlay.classList.remove("open");
       document.getElementById("drawerPriceUpdatedMsg")?.classList.remove("show");
       syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
     }
 
     function closeSideDrawerOnBg(e) {
-      if (e.target.id === "sideDrawerOverlay") closeSideDrawer();
+      if (e.target.id === "sideDrawerOverlay") closeSideDrawer(true);
     }
 
     function openThemesModal() {
-      closeSideDrawer();
+      closeSideDrawer(false);
       applyUiSettings();
-      document.getElementById("settingsModal")?.classList.add("open");
+      const modal = document.getElementById("settingsModal");
+      if (!modal || modal.classList.contains("open")) return;
+      modal.classList.add("open");
+      pushOverlayHistoryState();
       syncBodyScrollLock();
     }
 
@@ -3305,25 +3362,26 @@
       renderCartItems();
       updateBottomCartBar();
       const modalEl = document.getElementById("cartModal");
-      if (modalEl) {
+      if (modalEl && !modalEl.classList.contains("open")) {
         modalEl.classList.add("open");
         const sheet = modalEl.querySelector(".modal-sheet");
         if (sheet) sheet.scrollTop = 0;
+        pushOverlayHistoryState();
       }
       syncBodyScrollLock();
     }
 
-    function closeCartModal() {
-      document.getElementById("cartModal")?.classList.remove("open");
-      if (step2HistoryPushed) {
-        step2HistoryPushed = false;
-      }
+    function closeCartModal(fromUserAction = true) {
+      const el = document.getElementById("cartModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
       applyCheckoutStepUI(1);
       syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
     }
 
     function closeModalOnBg(e) {
-      if (e.target.id === "cartModal") closeCartModal();
+      if (e.target.id === "cartModal") closeCartModal(true);
     }
 
     function resolveCartItemImageUrl(item) {
@@ -3603,7 +3661,7 @@
     }
 
     function openProfileEditorModal() {
-      closeSideDrawer();
+      closeSideDrawer(false);
       const data = getCustomerProfile();
       document.getElementById("editCustName").value = data.name || "";
       document.getElementById("editCustPhone").value = data.phone || "";
@@ -3616,21 +3674,25 @@
         updateLocationStatusUI("تم تحديد الموقع", false, data.locationUrl || customerLocationUrl);
       }
       const profileModalEl = document.getElementById("profileModal");
-      if (profileModalEl) {
+      if (profileModalEl && !profileModalEl.classList.contains("open")) {
         profileModalEl.classList.add("open");
         const sheet = profileModalEl.querySelector(".modal-sheet");
         if (sheet) sheet.scrollTop = 0;
+        pushOverlayHistoryState();
       }
       syncBodyScrollLock();
     }
 
-    function closeProfileModal() {
-      document.getElementById("profileModal")?.classList.remove("open");
+    function closeProfileModal(fromUserAction = true) {
+      const el = document.getElementById("profileModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
       syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
     }
 
     function closeProfileModalOnBg(e) {
-      if (e.target.id === "profileModal") closeProfileModal();
+      if (e.target.id === "profileModal") closeProfileModal(true);
     }
 
     async function saveProfileFromModal() {
@@ -3665,7 +3727,7 @@
         });
       } catch (_) {}
 
-      closeProfileModal();
+      closeProfileModal(true);
       if (document.getElementById("cartModal")?.classList.contains("open")) {
         goToCheckoutStep(2, false);
         renderCheckoutConfirmationSummary();
@@ -3759,9 +3821,9 @@
     function sendOrderToWhatsApp() {
       const built = buildOrderMessage();
       if (!built) return;
-      recordConfirmedOrder(built.items, built.total, built.orderTypeLabel, built.notes);
+      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes);
       clearCartAndSelectionsAfterOrder();
-      closeCartModal();
+      closeCartModal(true);
       window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(built.text)}`, "_blank", "noopener,noreferrer");
     }
 
@@ -3826,17 +3888,21 @@
       showDrawerPriceToast("تم تحديث السعر");
     }
 
-    function closeSettingsModal() {
-      document.getElementById("settingsModal")?.classList.remove("open");
+    function closeSettingsModal(fromUserAction = true) {
+      const el = document.getElementById("settingsModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
       syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
     }
 
     function closeSettingsModalOnBg(e) {
-      if (e.target.id === "settingsModal") closeSettingsModal();
+      if (e.target.id === "settingsModal") closeSettingsModal(true);
     }
 
     function bootApp() {
       try {
+        ensureAppBaseHistoryTrap();
         applySupportWhatsappNumber();
         applyUiSettings();
         updatePastOrdersBadge();
