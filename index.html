@@ -50,7 +50,7 @@
       overflow: hidden !important;
     }
 
-    /* شاشة تسجيل الدخول */
+    /* شاشة تسجيل الدخول والتسجيل الجديد */
     .login-screen-overlay {
       position: fixed;
       inset: 0;
@@ -84,8 +84,8 @@
 
     .login-brand-head {
       text-align: center;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px dashed #cbe9f0;
     }
 
@@ -112,6 +112,38 @@
       font-size: 12px;
       font-weight: 700;
       color: #475569;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #dbeff4;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab-btn.active {
+      background: #ffffff;
+      color: #0369a1;
+      box-shadow: 0 2px 6px rgba(6, 40, 56, 0.12);
+    }
+
+    .hidden-form {
+      display: none;
     }
 
     .login-submit-btn {
@@ -144,6 +176,7 @@
       text-align: center;
       min-height: 18px;
       color: #047857;
+      line-height: 1.45;
     }
 
     .login-status-msg.err {
@@ -930,6 +963,24 @@
       color: #062838;
     }
 
+    .drawer-customer-card {
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #072838;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .drawer-customer-code {
+      color: #0284c7;
+      font-size: 11px;
+    }
+
     .drawer-menu-list {
       display: flex;
       flex-direction: column;
@@ -1625,53 +1676,89 @@
 </head>
 <body>
 
-  <!-- شاشة تسجيل الدخول المتصلة بالاسكربت -->
+  <!-- شاشة تسجيل حساب جديد / تسجيل الدخول المتصلة بالشيت الجديد -->
   <div class="login-screen-overlay" id="loginScreenOverlay">
-    <form class="login-card" id="retailLoginForm" onsubmit="handleRetailLoginSubmit(event)">
+    <div class="login-card">
       <div class="login-brand-head">
         <div class="login-brand-badge">FROZEN SMILE • قطاعي</div>
-        <h1 class="login-title">تسجيل الدخول</h1>
-        <p class="login-subtitle">أدخل بياناتك ليتم حفظها في قائمة العملاء</p>
+        <h1 class="login-title" id="authScreenTitle">تسجيل عميل جديد</h1>
+        <p class="login-subtitle" id="authScreenSubtitle">أدخل بياناتك ليتم حفظها في قائمة العملاء</p>
       </div>
 
-      <div class="form-group">
-        <label for="loginCustName">الاسم *</label>
-        <input type="text" id="loginCustName" placeholder="اكتب اسمك الكامل" required />
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="authTabRegister" onclick="switchAuthTab('register')">حساب جديد</button>
+        <button type="button" class="auth-tab-btn" id="authTabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
       </div>
 
-      <div class="form-group">
-        <label for="loginCustPhone">رقم الفون *</label>
-        <input type="tel" id="loginCustPhone" placeholder="مثال: 010xxxxxxxx" required />
-      </div>
-
-      <div class="form-group">
-        <label for="loginCustPlace">المكان *</label>
-        <input type="text" id="loginCustPlace" placeholder="البلد / القرية / العنوان بالتفصيل" required />
-        <div class="zones-row" id="loginZonesRow">
-          <button type="button" class="zone-chip" onclick="selectLoginZone('الكشح', this)">الكشح</button>
-          <button type="button" class="zone-chip" onclick="selectLoginZone('دير النغاميش', this)">دير النغاميش</button>
-          <button type="button" class="zone-chip" onclick="selectLoginZone('الخيام', this)">الخيام</button>
-          <button type="button" class="zone-chip" onclick="selectLoginZone('دار السلام', this)">دار السلام</button>
-          <button type="button" class="zone-chip" onclick="selectLoginZone('النغاميش', this)">النغاميش</button>
+      <!-- فورم حساب جديد -->
+      <form id="retailRegisterForm" onsubmit="handleRetailRegisterSubmit(event)">
+        <div class="form-group">
+          <label for="regCustName">الاسم بالكامل *</label>
+          <input type="text" id="regCustName" placeholder="اكتب اسمك الكامل" required />
         </div>
-      </div>
 
-      <div class="form-group">
-        <label>تحديد الموقع (اختياري)</label>
-        <button type="button" class="loc-btn" id="loginLocationBtn" onclick="captureLoginLocation()">
-          <span>📍</span>
-          <span>تحديد موقعي الحالي (اختياري)</span>
+        <div class="form-group">
+          <label for="regCustPhone">رقم الفون (واتساب) *</label>
+          <input type="tel" id="regCustPhone" placeholder="مثال: 010xxxxxxxx" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regCustVillage">البلدة / القرية *</label>
+          <input type="text" id="regCustVillage" placeholder="اختر أو اكتب اسم البلدة" required />
+          <div class="zones-row" id="loginZonesRow">
+            <button type="button" class="zone-chip" onclick="selectLoginZone('الكشح', this)">الكشح</button>
+            <button type="button" class="zone-chip" onclick="selectLoginZone('دير النغاميش', this)">دير النغاميش</button>
+            <button type="button" class="zone-chip" onclick="selectLoginZone('الخيام', this)">الخيام</button>
+            <button type="button" class="zone-chip" onclick="selectLoginZone('دار السلام', this)">دار السلام</button>
+            <button type="button" class="zone-chip" onclick="selectLoginZone('النغاميش', this)">النغاميش</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="regCustAddress">العنوان بالتفصيل</label>
+          <input type="text" id="regCustAddress" placeholder="اسم الشارع أو أقرب علامة مميزة" />
+        </div>
+
+        <div class="form-group">
+          <label for="regCustPassword">كلمة المرور / كود الدخول *</label>
+          <input type="text" id="regCustPassword" placeholder="اختر كلمة مرور سهلة التذكر (4 أرقام أو أكثر)" minlength="4" required />
+        </div>
+
+        <div class="form-group">
+          <label>تحديد الموقع (اختياري)</label>
+          <button type="button" class="loc-btn" id="loginLocationBtn" onclick="captureLoginLocation()">
+            <span>📍</span>
+            <span>تحديد موقعي الحالي (اختياري)</span>
+          </button>
+          <div class="loc-status" id="loginLocationStatus" style="display:none;"></div>
+        </div>
+
+        <button type="submit" class="login-submit-btn" id="registerSubmitBtn">
+          <span>إنشاء الحساب والدخول</span>
+          <span>←</span>
         </button>
-        <div class="loc-status" id="loginLocationStatus" style="display:none;"></div>
-      </div>
+      </form>
 
-      <button type="submit" class="login-submit-btn" id="loginSubmitBtn">
-        <span>تسجيل الدخول</span>
-        <span>←</span>
-      </button>
+      <!-- فورم تسجيل دخول عميل حالي -->
+      <form id="retailLoginForm" class="hidden-form" onsubmit="handleRetailLoginSubmit(event)">
+        <div class="form-group">
+          <label for="loginCustPhone">رقم الفون المسجل *</label>
+          <input type="tel" id="loginCustPhone" placeholder="مثال: 010xxxxxxxx" required />
+        </div>
+
+        <div class="form-group">
+          <label for="loginCustPassword">كلمة المرور / كود الدخول *</label>
+          <input type="password" id="loginCustPassword" placeholder="أدخل كلمة المرور" required />
+        </div>
+
+        <button type="submit" class="login-submit-btn" id="loginSubmitBtn">
+          <span>دخول المتجر</span>
+          <span>←</span>
+        </button>
+      </form>
 
       <div class="login-status-msg" id="loginStatusMsg"></div>
-    </form>
+    </div>
   </div>
 
   <div class="side-drawer-overlay" id="sideDrawerOverlay" onclick="closeSideDrawerOnBg(event)">
@@ -1679,6 +1766,11 @@
       <div class="drawer-top-bar">
         <div class="drawer-brand-title">FROZEN SMILE قطاعي</div>
         <button type="button" class="close-modal" onclick="closeSideDrawer(true)" title="إغلاق">✕</button>
+      </div>
+
+      <div class="drawer-customer-card" id="drawerCustomerInfoCard" style="display:none;">
+        <div id="drawerCustNameText"></div>
+        <div class="drawer-customer-code" id="drawerCustCodeText"></div>
       </div>
 
       <div class="drawer-menu-list">
@@ -2026,7 +2118,7 @@
 
   <script>
     const CONFIG = {
-      LOGIN_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz5ilBF9eTjEaMg3OcNwM7mBInyGX4UrxAvms8Q-IJVBlq7H40LlOwhvjbW80zs--SnpQ/exec",
+      CUSTOMERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwJ0_JySBrm6ORdHaREEpCh5Q_33p5SSt8f_TDAXoYMkkxiXsK_5Us9OCsG137rYJUKrQ/exec",
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv",
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
@@ -2038,7 +2130,7 @@
 
     const STORAGE_KEYS = {
       CART: "frozen_smile_retail_cart_v1",
-      CUSTOMER: "frozen_smile_customer_v1",
+      CUSTOMER: "frozen_smile_retail_customer_v2",
       PRODUCTS_CACHE: "frozen_smile_retail_products_cache_v1",
       UI_SETTINGS: "frozen_smile_ui_settings_v1",
       PAST_ORDERS: "frozen_smile_retail_whatsapp_confirmed_orders_v1"
@@ -2168,14 +2260,49 @@
       document.body.classList.toggle("modal-lock-scroll", hasOpenOverlay);
     }
 
-    /* وظائف شاشة تسجيل الدخول والربط بالاسكربت */
+    /* التبديل بين تبويب حساب جديد وتبويب تسجيل الدخول */
+    function switchAuthTab(mode) {
+      const regForm = document.getElementById("retailRegisterForm");
+      const logForm = document.getElementById("retailLoginForm");
+      const tabReg = document.getElementById("authTabRegister");
+      const tabLog = document.getElementById("authTabLogin");
+      const titleEl = document.getElementById("authScreenTitle");
+      const subEl = document.getElementById("authScreenSubtitle");
+      const statusEl = document.getElementById("loginStatusMsg");
+
+      if (statusEl) {
+        statusEl.className = "login-status-msg";
+        statusEl.textContent = "";
+      }
+
+      if (mode === "login") {
+        regForm?.classList.add("hidden-form");
+        logForm?.classList.remove("hidden-form");
+        tabReg?.classList.remove("active");
+        tabLog?.classList.add("active");
+        if (titleEl) titleEl.textContent = "تسجيل الدخول";
+        if (subEl) subEl.textContent = "أدخل رقم الفون وكلمة المرور المسجلة";
+      } else {
+        regForm?.classList.remove("hidden-form");
+        logForm?.classList.add("hidden-form");
+        tabReg?.classList.add("active");
+        tabLog?.classList.remove("active");
+        if (titleEl) titleEl.textContent = "تسجيل عميل جديد";
+        if (subEl) subEl.textContent = "أدخل بياناتك ليتم حفظها في قائمة العملاء";
+      }
+    }
+
+    /* وظائف شاشة التسجيل والدخول والربط المباشر بالاسكربت الجديد */
     function openLoginScreen() {
       const saved = getCustomerProfile();
-      if (saved.name) document.getElementById("loginCustName").value = saved.name;
-      if (saved.phone) document.getElementById("loginCustPhone").value = saved.phone;
-      if (saved.address || saved.place) {
-        document.getElementById("loginCustPlace").value = saved.address || saved.place;
+      if (saved.name) document.getElementById("regCustName").value = saved.name;
+      if (saved.phone) {
+        document.getElementById("regCustPhone").value = saved.phone;
+        document.getElementById("loginCustPhone").value = saved.phone;
       }
+      if (saved.village) document.getElementById("regCustVillage").value = saved.village;
+      if (saved.address) document.getElementById("regCustAddress").value = saved.address;
+
       const locLink = saved.locationUrl || customerLocationUrl || "";
       if (locLink) {
         loginCapturedLocationUrl = locLink;
@@ -2183,41 +2310,31 @@
       } else {
         setLoginLocationStatusUI("", false, "");
       }
-      const statusEl = document.getElementById("loginStatusMsg");
-      if (statusEl) {
-        statusEl.className = "login-status-msg";
-        statusEl.textContent = "";
-      }
+
+      switchAuthTab("register");
       document.getElementById("loginScreenOverlay")?.classList.add("open");
       syncBodyScrollLock();
     }
 
     function hideLoginScreen() {
       document.getElementById("loginScreenOverlay")?.classList.remove("open");
+      updateDrawerCustomerCard();
       syncBodyScrollLock();
     }
 
     function logoutCustomerSession() {
       closeSideDrawer(false);
       saveCustomerProfile({ loggedIn: false });
-      document.getElementById("retailLoginForm")?.reset();
-      loginCapturedLocationUrl = "";
-      setLoginLocationStatusUI("", false, "");
       openLoginScreen();
     }
 
     function selectLoginZone(zoneName, btnEl) {
-      const inp = document.getElementById("loginCustPlace");
+      const inp = document.getElementById("regCustVillage");
       if (!inp) return;
-      const current = inp.value.trim();
-      if (!current) {
-        inp.value = `${zoneName} - `;
-      } else if (!current.includes(zoneName)) {
-        inp.value = `${zoneName}، ${current}`;
-      }
+      inp.value = zoneName;
       document.querySelectorAll("#loginZonesRow .zone-chip").forEach((c) => c.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
-      inp.focus();
+      document.getElementById("regCustAddress")?.focus();
     }
 
     function setLoginLocationStatusUI(text, isError = false, linkUrl = "") {
@@ -2272,68 +2389,181 @@
       );
     }
 
-    async function sendCustomerLoginToScript(payload) {
-      if (!CONFIG.LOGIN_SCRIPT_URL) return;
-      await fetch(CONFIG.LOGIN_SCRIPT_URL, {
+    async function postToCustomersScript(payload) {
+      const res = await fetch(CONFIG.CUSTOMERS_SCRIPT_URL, {
         method: "POST",
-        mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) {
+        throw new Error("فشل الاتصال بالسيرفر");
+      }
+      return await res.json();
     }
 
-    async function handleRetailLoginSubmit(e) {
+    async function handleRetailRegisterSubmit(e) {
       e.preventDefault();
-      const name = (document.getElementById("loginCustName")?.value || "").trim();
-      const phone = (document.getElementById("loginCustPhone")?.value || "").trim();
-      const place = (document.getElementById("loginCustPlace")?.value || "").trim();
+      const fullName = (document.getElementById("regCustName")?.value || "").trim();
+      const phone = (document.getElementById("regCustPhone")?.value || "").trim();
+      const village = (document.getElementById("regCustVillage")?.value || "").trim();
+      const address = (document.getElementById("regCustAddress")?.value || "").trim();
+      const password = (document.getElementById("regCustPassword")?.value || "").trim();
       const statusEl = document.getElementById("loginStatusMsg");
-      const submitBtn = document.getElementById("loginSubmitBtn");
+      const submitBtn = document.getElementById("registerSubmitBtn");
 
-      if (!name || !phone || !place) {
+      if (!fullName || !phone || !village || !password) {
         if (statusEl) {
           statusEl.className = "login-status-msg err";
-          statusEl.textContent = "من فضلك أدخل الاسم ورقم الفون والمكان.";
+          statusEl.textContent = "من فضلك أدخل الاسم ورقم الفون والبلدة وكلمة المرور.";
         }
         return;
       }
 
       const finalLocation = (loginCapturedLocationUrl || customerLocationUrl || "").trim();
+      const fullAddressText = address ? `${village} - ${address}` : village;
 
-      saveCustomerProfile({
-        name,
-        phone,
-        address: place,
-        place,
-        locationUrl: finalLocation,
-        loggedIn: true
-      });
+      if (submitBtn) submitBtn.disabled = true;
+      if (statusEl) {
+        statusEl.className = "login-status-msg";
+        statusEl.textContent = "جاري حفظ بياناتك في قائمة العملاء...";
+      }
 
-      if (finalLocation) {
-        updateLocationStatusUI("تم تحديد الموقع", false, finalLocation);
+      try {
+        const result = await postToCustomersScript({
+          action: "register",
+          fullName: fullName,
+          phone: phone,
+          village: village,
+          address: address,
+          password: password,
+          notes: finalLocation ? `موقع GPS: ${finalLocation}` : ""
+        });
+
+        if (result && result.status === "success") {
+          const custCode = result.customer?.code || "";
+          saveCustomerProfile({
+            code: custCode,
+            name: fullName,
+            phone: result.customer?.phone || phone,
+            village: village,
+            address: fullAddressText,
+            place: fullAddressText,
+            locationUrl: finalLocation,
+            loggedIn: true
+          });
+
+          if (finalLocation) {
+            updateLocationStatusUI("تم تحديد الموقع", false, finalLocation);
+          }
+
+          if (statusEl) {
+            statusEl.className = "login-status-msg";
+            statusEl.textContent = `✅ تم التسجيل بنجاح! كود العميل: ${custCode}`;
+          }
+
+          setTimeout(() => {
+            if (statusEl) statusEl.textContent = "";
+            hideLoginScreen();
+          }, 900);
+        } else {
+          if (statusEl) {
+            statusEl.className = "login-status-msg err";
+            statusEl.textContent = "⚠️ " + (result?.message || "تعذر إتمام التسجيل، حاول مرة أخرى.");
+          }
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = "login-status-msg err";
+          statusEl.textContent = "❌ خطأ في الاتصال بالإنترنت أو السيرفر، حاول مرة أخرى.";
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    async function handleRetailLoginSubmit(e) {
+      e.preventDefault();
+      const phone = (document.getElementById("loginCustPhone")?.value || "").trim();
+      const password = (document.getElementById("loginCustPassword")?.value || "").trim();
+      const statusEl = document.getElementById("loginStatusMsg");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+
+      if (!phone || !password) {
+        if (statusEl) {
+          statusEl.className = "login-status-msg err";
+          statusEl.textContent = "من فضلك أدخل رقم الفون وكلمة المرور.";
+        }
+        return;
       }
 
       if (submitBtn) submitBtn.disabled = true;
       if (statusEl) {
         statusEl.className = "login-status-msg";
-        statusEl.textContent = "جاري تسجيل الدخول...";
+        statusEl.textContent = "جاري التحقق من بيانات الحساب...";
       }
 
       try {
-        await sendCustomerLoginToScript({
-          name,
-          phone,
-          place,
-          address: place,
-          location: finalLocation,
-          locationUrl: finalLocation,
-          source: "قطاعي - شاشة الدخول"
+        const result = await postToCustomersScript({
+          action: "login",
+          phone: phone,
+          password: password
         });
-      } catch (_) {}
 
-      if (submitBtn) submitBtn.disabled = false;
-      if (statusEl) statusEl.textContent = "";
-      hideLoginScreen();
+        if (result && result.status === "success" && result.customer) {
+          const c = result.customer;
+          const fullAddressText = c.address
+            ? (c.village && !c.address.includes(c.village) ? `${c.village} - ${c.address}` : c.address)
+            : (c.village || "");
+
+          saveCustomerProfile({
+            code: c.code || "",
+            name: c.fullName || "",
+            phone: c.phone || phone,
+            village: c.village || "",
+            address: fullAddressText,
+            place: fullAddressText,
+            loggedIn: true
+          });
+
+          if (statusEl) {
+            statusEl.className = "login-status-msg";
+            statusEl.textContent = `✅ أهلاً بك يا ${c.fullName} (${c.code})`;
+          }
+
+          setTimeout(() => {
+            if (statusEl) statusEl.textContent = "";
+            hideLoginScreen();
+          }, 700);
+        } else {
+          if (statusEl) {
+            statusEl.className = "login-status-msg err";
+            statusEl.textContent = "⚠️ " + (result?.message || "رقم الفون أو كلمة المرور غير صحيحة.");
+          }
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = "login-status-msg err";
+          statusEl.textContent = "❌ تعذر الاتصال بالسيرفر، تأكد من الإنترنت وحاول مرة أخرى.";
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    function updateDrawerCustomerCard() {
+      const card = document.getElementById("drawerCustomerInfoCard");
+      const nameEl = document.getElementById("drawerCustNameText");
+      const codeEl = document.getElementById("drawerCustCodeText");
+      if (!card || !nameEl || !codeEl) return;
+
+      const cust = getCustomerProfile();
+      if (cust.loggedIn && cust.name) {
+        card.style.display = "flex";
+        nameEl.textContent = `👤 ${cust.name}`;
+        codeEl.textContent = cust.code ? `كود العميل: ${cust.code} • ${cust.phone || ""}` : (cust.phone || "");
+      } else {
+        card.style.display = "none";
+      }
     }
 
     /* حفظ الطلبات المؤكدة على واتساب فقط */
@@ -2556,6 +2786,7 @@
     }
 
     function openSideDrawer() {
+      updateDrawerCustomerCard();
       updatePastOrdersBadge();
       const overlay = document.getElementById("sideDrawerOverlay");
       if (!overlay || overlay.classList.contains("open")) return;
@@ -2589,7 +2820,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=3").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
       });
     }
 
@@ -3342,6 +3573,7 @@
       };
       customerLocationUrl = next.locationUrl || "";
       localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(next));
+      updateDrawerCustomerCard();
       return next;
     }
 
@@ -3423,6 +3655,7 @@
         loginCapturedLocationUrl = data.locationUrl;
         updateLocationStatusUI("تم تحديد الموقع", false, data.locationUrl);
       }
+      updateDrawerCustomerCard();
     }
 
     function selectDeliveryZone(zoneName, btnEl) {
@@ -3474,7 +3707,7 @@
       if (e.target.id === "profileModal") closeProfileModal(true);
     }
 
-    async function saveProfileFromModal() {
+    function saveProfileFromModal() {
       const name = (document.getElementById("editCustName")?.value || "").trim();
       const phone = (document.getElementById("editCustPhone")?.value || "").trim();
       const address = (document.getElementById("editCustAddress")?.value || "").trim();
@@ -3489,22 +3722,9 @@
         return;
       }
 
-      const locLink = (getCustomerProfile().locationUrl || customerLocationUrl || "").trim();
       saveCustomerProfile({ name, phone, address, place: address, notes, orderType: selectedOrderType, loggedIn: true });
       const custNotesEl = document.getElementById("custNotes");
       if (custNotesEl) custNotesEl.value = notes;
-
-      try {
-        await sendCustomerLoginToScript({
-          name,
-          phone,
-          place: address,
-          address,
-          location: locLink,
-          locationUrl: locLink,
-          source: "قطاعي - تحديث البيانات"
-        });
-      } catch (_) {}
 
       closeProfileModal(true);
     }
@@ -3541,6 +3761,7 @@
       if (items.length === 0) { alert("من فضلك أضف أصنافاً إلى السلة أولاً."); return null; }
 
       const profile = getCustomerProfile();
+      const code = (profile.code || "").trim();
       const name = (profile.name || "").trim();
       const phone = (profile.phone || "").trim();
       const address = (profile.address || profile.place || "").trim();
@@ -3562,10 +3783,10 @@
       const lines = [
         "*طلب جديد (قطاعي) - FROZEN SMILE | فروزن سمايل*",
         "────────────────────",
-        `📦 *نوع الطلب:* ${orderTypeText}`,
-        `👤 *الاسم:* ${name}`,
-        `📱 *الموبايل:* ${phone}`
+        `📦 *نوع الطلب:* ${orderTypeText}`
       ];
+      if (code) lines.push(`🆔 *كود العميل:* ${code}`);
+      lines.push(`👤 *الاسم:* ${name}`, `📱 *الموبايل:* ${phone}`);
       if (address) lines.push(`📍 *العنوان:* ${address}`);
       if (notes) lines.push(`📝 *ملاحظات:* ${notes}`);
       if (selectedOrderType === "delivery" && locUrl) lines.push(`📍 *رابط الموقع:* ${locUrl}`);
