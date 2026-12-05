@@ -1117,6 +1117,171 @@
       display: flex;
     }
 
+    .confirm-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 21, 30, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 220;
+    }
+
+    .confirm-modal-overlay.open {
+      display: flex;
+    }
+
+    .confirm-dialog-card {
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-light);
+      border-radius: 24px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+      animation: popInDialog 0.18s ease-out;
+    }
+
+    @keyframes popInDialog {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .confirm-dialog-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+    }
+
+    .confirm-dialog-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .confirm-dialog-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .confirm-dialog-summary {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 15px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .confirm-dialog-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .confirm-dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .confirm-cancel-btn {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      padding: 11px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .confirm-proceed-btn {
+      background: linear-gradient(180deg, #16b386 0%, #0d946e 100%);
+      color: #ffffff;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(13, 148, 110, 0.25);
+    }
+
+    .delivery-info-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 2px 8px rgba(8, 37, 52, 0.04);
+    }
+
+    .delivery-info-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .delivery-info-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .delivery-edit-btn {
+      background: var(--card-bg);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .delivery-info-details {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.55;
+      text-align: right;
+      word-break: break-word;
+    }
+
     .modal-sheet {
       background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
       color: var(--text-main);
@@ -2033,6 +2198,17 @@
 
       <div id="cartItemsContainer" class="cart-items-container"></div>
 
+      <div class="delivery-info-box" id="cartDeliveryInfoBox">
+        <div class="delivery-info-head">
+          <span class="delivery-info-title">📍 بيانات التوصيل</span>
+          <button type="button" class="delivery-edit-btn" onclick="openProfileEditorModal()">
+            <span>✏️</span>
+            <span>تعديل البيانات</span>
+          </button>
+        </div>
+        <div class="delivery-info-details" id="cartDeliveryInfoText">جاري تحميل بيانات التوصيل...</div>
+      </div>
+
       <div class="checkout-card">
         <div class="checkout-card-title">
           <span>🚚 نوع الطلب</span>
@@ -2073,10 +2249,23 @@
 
       <div class="cart-bottom-cta-row">
         <button class="copy-order-btn" type="button" onclick="copyOrderText()">نسخ</button>
-        <button class="whatsapp-send-btn" type="button" id="cartSubmitWhatsappBtn" onclick="sendOrderToWhatsApp()">
-          <span>تأكيد الطلب عبر واتساب</span>
-          <span id="cartBtnTotalInline">• 0 ج 📲</span>
+        <button class="whatsapp-send-btn" type="button" id="cartSubmitWhatsappBtn" onclick="openOrderPrepareConfirmModal()">
+          <span>تأكيد الطلب</span>
+          <span id="cartBtnTotalInline">• 0 ج</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-modal-overlay" id="orderPrepareConfirmModal" onclick="closeOrderPrepareConfirmOnBg(event)">
+    <div class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="confirmPrepareTitle">
+      <div class="confirm-dialog-icon">📦</div>
+      <div class="confirm-dialog-title" id="confirmPrepareTitle">هل أنت متأكد من إرسال الطلب لتجهيزه؟</div>
+      <div class="confirm-dialog-sub">سيتم تسجيل الطلب في «الطلبات السابقة» وتفريغ السلة وإرساله للتجهيز.</div>
+      <div class="confirm-dialog-summary" id="confirmPrepareSummary"></div>
+      <div class="confirm-dialog-actions">
+        <button type="button" class="confirm-cancel-btn" onclick="closeOrderPrepareConfirmModal(true)">مراجعة / تراجع</button>
+        <button type="button" class="confirm-proceed-btn" id="confirmSendPrepareBtn" onclick="confirmAndDispatchOrder()">نعم، إرسال للتجهيز</button>
       </div>
     </div>
   </div>
@@ -2285,6 +2474,97 @@
     let availableOnly = false;
     let navHistoryDepth = 0;
     let ignoringPopState = false;
+    let pendingOrderPayload = null;
+
+    function refreshCartDeliveryInfoBox() {
+      const boxEl = document.getElementById("cartDeliveryInfoBox");
+      const textEl = document.getElementById("cartDeliveryInfoText");
+      if (!boxEl || !textEl) return;
+
+      const profile = getCustomerProfile();
+      const name = (profile.name || "").trim();
+      const phone = (profile.phone || "").trim();
+      const address = (profile.address || profile.place || "").trim();
+
+      if (selectedOrderType === "pickup") {
+        boxEl.style.display = "none";
+        return;
+      }
+
+      boxEl.style.display = "flex";
+      const parts = [];
+      if (name) parts.push(`<strong>الاسم:</strong> ${name}`);
+      if (phone) parts.push(`<strong>الموبايل:</strong> ${phone}`);
+      if (address) {
+        parts.push(`<strong>العنوان:</strong> ${address}`);
+      } else {
+        parts.push(`<span style="color:#dc2626;font-weight:800;">⚠️ لم يتم تحديد عنوان التوصيل بعد — اضغط «تعديل البيانات»</span>`);
+      }
+      textEl.innerHTML = parts.join(" • ");
+    }
+
+    function openOrderPrepareConfirmModal() {
+      const built = buildOrderMessage();
+      if (!built) return;
+      pendingOrderPayload = built;
+
+      const summaryEl = document.getElementById("confirmPrepareSummary");
+      const profile = getCustomerProfile();
+      const addr = (profile.address || profile.place || "").trim();
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="confirm-dialog-summary-row"><span>نوع الطلب:</span><span>${built.orderTypeLabel}</span></div>
+          <div class="confirm-dialog-summary-row"><span>عدد الأصناف:</span><span>${built.items.length} صنف</span></div>
+          ${selectedOrderType === "delivery" && addr ? `<div class="confirm-dialog-summary-row"><span>العنوان:</span><span>${addr}</span></div>` : ""}
+          <div class="confirm-dialog-summary-row" style="color:#059669;font-size:13px;"><span>الإجمالي:</span><span>${formatPrice(built.total)} ج</span></div>
+        `;
+      }
+
+      const modal = document.getElementById("orderPrepareConfirmModal");
+      if (modal && !modal.classList.contains("open")) {
+        modal.classList.add("open");
+        pushOverlayHistoryState();
+      }
+      syncBodyScrollLock();
+    }
+
+    function closeOrderPrepareConfirmModal(fromUserAction = true) {
+      const el = document.getElementById("orderPrepareConfirmModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
+      pendingOrderPayload = null;
+      syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
+    }
+
+    function closeOrderPrepareConfirmOnBg(e) {
+      if (e.target.id === "orderPrepareConfirmModal") closeOrderPrepareConfirmModal(true);
+    }
+
+    function confirmAndDispatchOrder() {
+      const built = pendingOrderPayload || buildOrderMessage();
+      if (!built) {
+        closeOrderPrepareConfirmModal(true);
+        return;
+      }
+
+      const confirmModalEl = document.getElementById("orderPrepareConfirmModal");
+      if (confirmModalEl) confirmModalEl.classList.remove("open");
+      pendingOrderPayload = null;
+      if (navHistoryDepth > 1) {
+        navHistoryDepth -= 1;
+        ignoringPopState = true;
+        try { history.back(); } catch (_) { ignoringPopState = false; }
+        setTimeout(() => { ignoringPopState = false; }, 120);
+      }
+
+      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes);
+      clearCartAndSelectionsAfterOrder();
+      closeCartModal(false);
+      syncBodyScrollLock();
+      showOrderConfirmToast(built.total, built.orderTypeLabel);
+      window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(built.text)}`, "_blank", "noopener,noreferrer");
+    }
 
     function showOrderConfirmToast(totalAmount, orderTypeText) {
       const toast = document.getElementById("orderConfirmToast");
@@ -2293,7 +2573,7 @@
       if (!toast) return;
 
       if (titleEl) {
-        titleEl.textContent = `✅ تم تأكيد طلبك (${formatPrice(totalAmount)} ج • ${orderTypeText})`;
+        titleEl.textContent = `✅ تم إرسال طلبك للتجهيز (${formatPrice(totalAmount)} ج • ${orderTypeText})`;
       }
       if (subEl) {
         subEl.textContent = "تم حفظ الطلب في «الطلبات السابقة» وتفريغ السلة.";
@@ -2345,6 +2625,12 @@
     }
 
     function closeTopmostOpenOverlayFromBack() {
+      if (document.getElementById("orderPrepareConfirmModal")?.classList.contains("open")) {
+        document.getElementById("orderPrepareConfirmModal").classList.remove("open");
+        pendingOrderPayload = null;
+        syncBodyScrollLock();
+        return true;
+      }
       if (document.getElementById("profileModal")?.classList.contains("open")) {
         document.getElementById("profileModal").classList.remove("open");
         syncBodyScrollLock();
@@ -2398,6 +2684,7 @@
     function syncBodyScrollLock() {
       const hasOpenOverlay = Boolean(
         document.getElementById("loginScreenOverlay")?.classList.contains("open") ||
+        document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
         document.getElementById("profileModal")?.classList.contains("open") ||
         document.getElementById("settingsModal")?.classList.contains("open") ||
@@ -2487,6 +2774,7 @@
     function hideLoginScreen() {
       document.getElementById("loginScreenOverlay")?.classList.remove("open");
       updateDrawerCustomerCard();
+      refreshCartDeliveryInfoBox();
       syncBodyScrollLock();
     }
 
@@ -2498,6 +2786,7 @@
         localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
       } catch (_) {}
       updateDrawerCustomerCard();
+      refreshCartDeliveryInfoBox();
       openLoginScreen(true, "login");
     }
 
@@ -2927,6 +3216,7 @@
       const lblEl = document.getElementById("cartOrderTypeLabel");
       if (lblEl) lblEl.textContent = getOrderTypeLabel();
       saveCustomerProfile({ orderType: selectedOrderType });
+      refreshCartDeliveryInfoBox();
     }
 
     function getCategoryIcon(catName) {
@@ -3535,12 +3825,13 @@
       if (modalEl) modalEl.textContent = formattedTotal;
       if (badgeEl) badgeEl.textContent = String(items.length);
       if (linesEl) linesEl.textContent = `${items.length} صنف`;
-      if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal} 📲`;
+      if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal}`;
     }
 
     function openCartModal() {
       const saved = getCustomerProfile();
       selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
+      refreshCartDeliveryInfoBox();
       const notesInput = document.getElementById("custNotes");
       if (notesInput) notesInput.value = saved.notes || "";
       renderCartItems();
@@ -3746,6 +4037,7 @@
       customerLocationUrl = next.locationUrl || "";
       localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(next));
       updateDrawerCustomerCard();
+      refreshCartDeliveryInfoBox();
       return next;
     }
 
@@ -3828,6 +4120,7 @@
         updateLocationStatusUI("تم تحديد الموقع", false, data.locationUrl);
       }
       updateDrawerCustomerCard();
+      refreshCartDeliveryInfoBox();
     }
 
     function selectDeliveryZone(zoneName, btnEl) {
@@ -3987,13 +4280,7 @@
     }
 
     function sendOrderToWhatsApp() {
-      const built = buildOrderMessage();
-      if (!built) return;
-      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes);
-      clearCartAndSelectionsAfterOrder();
-      closeCartModal(true);
-      showOrderConfirmToast(built.total, built.orderTypeLabel);
-      window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(built.text)}`, "_blank", "noopener,noreferrer");
+      openOrderPrepareConfirmModal();
     }
 
     function applySupportWhatsappNumber() {
