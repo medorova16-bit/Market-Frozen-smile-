@@ -51,6 +51,106 @@
       touch-action: none;
     }
 
+    /* شاشة تسجيل الدخول */
+    .login-screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(56, 189, 248, 0.26), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.22), transparent 42%),
+        linear-gradient(180deg, #052332 0%, #093d52 55%, #041c28 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .login-screen-overlay.open {
+      display: flex;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #f6fcfd 0%, #e7f6f8 100%);
+      color: var(--text-main);
+      border-radius: 26px;
+      padding: 20px 18px 22px;
+      border: 1.5px solid rgba(186, 230, 253, 0.95);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48);
+    }
+
+    .login-brand-head {
+      text-align: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #cbe9f0;
+    }
+
+    .login-brand-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .login-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #062838;
+      margin-bottom: 3px;
+    }
+
+    .login-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .login-submit-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #16b386 0%, #0d946e 100%);
+      color: #ffffff;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(13, 148, 110, 0.28);
+      margin-top: 6px;
+    }
+
+    .login-submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .login-status-msg {
+      margin-top: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      min-height: 18px;
+      color: #047857;
+    }
+
+    .login-status-msg.err {
+      color: #dc2626;
+    }
+
     .top-header {
       background: var(--header-grad);
       color: #fff;
@@ -280,7 +380,6 @@
       100% { transform: translateX(50%); }
     }
 
-    /* شريط التصنيفات الناعم */
     .categories-bar {
       display: flex;
       gap: 9px;
@@ -429,7 +528,6 @@
       white-space: nowrap;
     }
 
-    /* كروت المنتجات الناعمة */
     .products-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -905,7 +1003,6 @@
       display: flex;
     }
 
-    /* شاشة السلة وإتمام الطلب الناعمة */
     .modal-sheet {
       background: linear-gradient(180deg, #f5fcfd 0%, #e7f6f8 100%);
       color: var(--text-main);
@@ -1326,6 +1423,7 @@
       font-weight: 700;
       outline: none;
       background: #ffffff;
+      color: #072838;
       transition: border-color 0.18s ease;
     }
 
@@ -1606,6 +1704,55 @@
 </head>
 <body>
 
+  <!-- شاشة تسجيل الدخول المتصلة بالاسكربت -->
+  <div class="login-screen-overlay" id="loginScreenOverlay">
+    <form class="login-card" id="retailLoginForm" onsubmit="handleRetailLoginSubmit(event)">
+      <div class="login-brand-head">
+        <div class="login-brand-badge">FROZEN SMILE • قطاعي</div>
+        <h1 class="login-title">تسجيل الدخول</h1>
+        <p class="login-subtitle">أدخل بياناتك ليتم حفظها في قائمة العملاء</p>
+      </div>
+
+      <div class="form-group">
+        <label for="loginCustName">الاسم *</label>
+        <input type="text" id="loginCustName" placeholder="اكتب اسمك الكامل" required />
+      </div>
+
+      <div class="form-group">
+        <label for="loginCustPhone">رقم الفون *</label>
+        <input type="tel" id="loginCustPhone" placeholder="مثال: 010xxxxxxxx" required />
+      </div>
+
+      <div class="form-group">
+        <label for="loginCustPlace">المكان *</label>
+        <input type="text" id="loginCustPlace" placeholder="البلد / القرية / العنوان بالتفصيل" required />
+        <div class="zones-row" id="loginZonesRow">
+          <button type="button" class="zone-chip" onclick="selectLoginZone('الكشح', this)">الكشح</button>
+          <button type="button" class="zone-chip" onclick="selectLoginZone('دير النغاميش', this)">دير النغاميش</button>
+          <button type="button" class="zone-chip" onclick="selectLoginZone('الخيام', this)">الخيام</button>
+          <button type="button" class="zone-chip" onclick="selectLoginZone('دار السلام', this)">دار السلام</button>
+          <button type="button" class="zone-chip" onclick="selectLoginZone('النغاميش', this)">النغاميش</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>تحديد الموقع (اختياري)</label>
+        <button type="button" class="loc-btn" id="loginLocationBtn" onclick="captureLoginLocation()">
+          <span>📍</span>
+          <span>تحديد موقعي الحالي (اختياري)</span>
+        </button>
+        <div class="loc-status" id="loginLocationStatus" style="display:none;"></div>
+      </div>
+
+      <button type="submit" class="login-submit-btn" id="loginSubmitBtn">
+        <span>تسجيل الدخول</span>
+        <span>←</span>
+      </button>
+
+      <div class="login-status-msg" id="loginStatusMsg"></div>
+    </form>
+  </div>
+
   <div class="side-drawer-overlay" id="sideDrawerOverlay" onclick="closeSideDrawerOnBg(event)">
     <div class="side-drawer-panel" role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
       <div class="drawer-top-bar">
@@ -1614,6 +1761,14 @@
       </div>
 
       <div class="drawer-menu-list">
+        <button type="button" class="drawer-menu-item" onclick="reopenLoginScreenFromDrawer()">
+          <span class="drawer-item-left">
+            <span>🔐</span>
+            <span>تعديل بيانات الدخول</span>
+          </span>
+          <span>←</span>
+        </button>
+
         <button type="button" class="drawer-menu-item" onclick="openProfileEditorModal()">
           <span class="drawer-item-left">
             <span>👤</span>
@@ -1990,6 +2145,7 @@
 
   <script>
     const CONFIG = {
+      LOGIN_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyk2DJPw7hZ4IvK_NrQ_7NkCs-HinAal0Pxf4SnpR9zu-xMvOENRLr5-LF7MOaAOoeXDA/exec",
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv",
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
@@ -2036,6 +2192,7 @@
     let headerSliderTimer = null;
     let drawerToastTimer = null;
     let customerLocationUrl = "";
+    let loginCapturedLocationUrl = "";
     let selectedOrderType = "delivery";
     let currentCheckoutStep = 1;
     let availableOnly = false;
@@ -2078,6 +2235,7 @@
 
     function syncBodyScrollLock() {
       const hasOpenOverlay = Boolean(
+        document.getElementById("loginScreenOverlay")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
         document.getElementById("profileModal")?.classList.contains("open") ||
         document.getElementById("settingsModal")?.classList.contains("open") ||
@@ -2102,6 +2260,170 @@
         document.body.style.width = "";
         window.scrollTo(0, lockedScrollY);
       }
+    }
+
+    /* وظائف شاشة تسجيل الدخول والربط بالاسكربت */
+    function openLoginScreen() {
+      const saved = getCustomerProfile();
+      if (saved.name) document.getElementById("loginCustName").value = saved.name;
+      if (saved.phone) document.getElementById("loginCustPhone").value = saved.phone;
+      if (saved.address || saved.place) {
+        document.getElementById("loginCustPlace").value = saved.address || saved.place;
+      }
+      const locLink = saved.locationUrl || customerLocationUrl || "";
+      if (locLink) {
+        loginCapturedLocationUrl = locLink;
+        setLoginLocationStatusUI("تم تحديد الموقع", false, locLink);
+      } else {
+        setLoginLocationStatusUI("", false, "");
+      }
+      const statusEl = document.getElementById("loginStatusMsg");
+      if (statusEl) {
+        statusEl.className = "login-status-msg";
+        statusEl.textContent = "";
+      }
+      document.getElementById("loginScreenOverlay")?.classList.add("open");
+      syncBodyScrollLock();
+    }
+
+    function hideLoginScreen() {
+      document.getElementById("loginScreenOverlay")?.classList.remove("open");
+      syncBodyScrollLock();
+    }
+
+    function reopenLoginScreenFromDrawer() {
+      closeSideDrawer();
+      openLoginScreen();
+    }
+
+    function selectLoginZone(zoneName, btnEl) {
+      const inp = document.getElementById("loginCustPlace");
+      if (!inp) return;
+      const current = inp.value.trim();
+      if (!current) {
+        inp.value = `${zoneName} - `;
+      } else if (!current.includes(zoneName)) {
+        inp.value = `${zoneName}، ${current}`;
+      }
+      document.querySelectorAll("#loginZonesRow .zone-chip").forEach((c) => c.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      inp.focus();
+    }
+
+    function setLoginLocationStatusUI(text, isError = false, linkUrl = "") {
+      const el = document.getElementById("loginLocationStatus");
+      if (!el) return;
+      el.style.display = text ? "block" : "none";
+      el.className = "loc-status" + (isError ? " err" : "");
+      if (!text) {
+        el.textContent = "";
+        return;
+      }
+      if (linkUrl) {
+        el.innerHTML = `✅ ${text}: <a href="${linkUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">فتح على الخريطة</a>`;
+      } else {
+        el.textContent = text;
+      }
+    }
+
+    function captureLoginLocation() {
+      if (!navigator.geolocation) {
+        setLoginLocationStatusUI("المتصفح الحالي لا يدعم تحديد الموقع الجغرافي.", true);
+        return;
+      }
+      const btn = document.getElementById("loginLocationBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = "<span>⏳</span><span>جاري تحديد موقعك...</span>";
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+          loginCapturedLocationUrl = mapsUrl;
+          setLoginLocationStatusUI("تم تحديد الموقع", false, mapsUrl);
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = "<span>📍</span><span>تحديث موقعي الحالي (اختياري)</span>";
+          }
+        },
+        (err) => {
+          const msg = err && err.code === 1
+            ? "لم يتم منح إذن الموقع (اختياري - يمكنك المتابعة)."
+            : "تعذر تحديد الموقع الآن (اختياري - يمكنك المتابعة).";
+          setLoginLocationStatusUI(msg, true);
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = "<span>📍</span><span>تحديد موقعي الحالي (اختياري)</span>";
+          }
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+      );
+    }
+
+    async function sendCustomerLoginToScript(payload) {
+      if (!CONFIG.LOGIN_SCRIPT_URL) return;
+      await fetch(CONFIG.LOGIN_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function handleRetailLoginSubmit(e) {
+      e.preventDefault();
+      const name = (document.getElementById("loginCustName")?.value || "").trim();
+      const phone = (document.getElementById("loginCustPhone")?.value || "").trim();
+      const place = (document.getElementById("loginCustPlace")?.value || "").trim();
+      const statusEl = document.getElementById("loginStatusMsg");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+
+      if (!name || !phone || !place) {
+        if (statusEl) {
+          statusEl.className = "login-status-msg err";
+          statusEl.textContent = "من فضلك أدخل الاسم ورقم الفون والمكان.";
+        }
+        return;
+      }
+
+      const finalLocation = (loginCapturedLocationUrl || customerLocationUrl || "").trim();
+
+      saveCustomerProfile({
+        name,
+        phone,
+        address: place,
+        place,
+        locationUrl: finalLocation,
+        loggedIn: true
+      });
+
+      if (finalLocation) {
+        updateLocationStatusUI("تم تحديد الموقع", false, finalLocation);
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (statusEl) {
+        statusEl.className = "login-status-msg";
+        statusEl.textContent = "جاري تسجيل الدخول...";
+      }
+
+      try {
+        await sendCustomerLoginToScript({
+          name,
+          phone,
+          place,
+          address: place,
+          location: finalLocation,
+          locationUrl: finalLocation,
+          source: "قطاعي - شاشة الدخول"
+        });
+      } catch (_) {}
+
+      if (submitBtn) submitBtn.disabled = false;
+      if (statusEl) statusEl.textContent = "";
+      hideLoginScreen();
     }
 
     function getPastOrders() {
@@ -2344,7 +2666,7 @@
       const profile = getCustomerProfile();
       const name = (profile.name || "").trim();
       const phone = (profile.phone || "").trim();
-      const address = (profile.address || "").trim();
+      const address = (profile.address || profile.place || "").trim();
       const notes = (profile.notes || "").trim();
       const custBox = document.getElementById("step2CustomerText");
       if (custBox) {
@@ -3173,9 +3495,12 @@
 
     function saveCustomerProfile(partial) {
       const prev = getCustomerProfile();
+      const nextAddress = partial.address !== undefined ? partial.address : (partial.place !== undefined ? partial.place : prev.address);
       const next = {
         ...prev,
         ...partial,
+        address: nextAddress || "",
+        place: nextAddress || "",
         locationUrl: partial.locationUrl !== undefined ? partial.locationUrl : (prev.locationUrl || customerLocationUrl || "")
       };
       customerLocationUrl = next.locationUrl || "";
@@ -3258,6 +3583,7 @@
       }
       if (data.locationUrl) {
         customerLocationUrl = data.locationUrl;
+        loginCapturedLocationUrl = data.locationUrl;
         updateLocationStatusUI("تم تحديد الموقع", false, data.locationUrl);
       }
     }
@@ -3271,7 +3597,7 @@
       } else if (!current.includes(zoneName)) {
         addrInput.value = `${zoneName}، ${current}`;
       }
-      document.querySelectorAll(".zone-chip").forEach((c) => c.classList.remove("active"));
+      document.querySelectorAll("#deliveryZonesRow .zone-chip").forEach((c) => c.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
       addrInput.focus();
     }
@@ -3281,7 +3607,7 @@
       const data = getCustomerProfile();
       document.getElementById("editCustName").value = data.name || "";
       document.getElementById("editCustPhone").value = data.phone || "";
-      document.getElementById("editCustAddress").value = data.address || "";
+      document.getElementById("editCustAddress").value = data.address || data.place || "";
       const notesVal = document.getElementById("custNotes")?.value || data.notes || "";
       const profileNotesEl = document.getElementById("profileCustNotes");
       if (profileNotesEl) profileNotesEl.value = notesVal;
@@ -3307,7 +3633,7 @@
       if (e.target.id === "profileModal") closeProfileModal();
     }
 
-    function saveProfileFromModal() {
+    async function saveProfileFromModal() {
       const name = (document.getElementById("editCustName")?.value || "").trim();
       const phone = (document.getElementById("editCustPhone")?.value || "").trim();
       const address = (document.getElementById("editCustAddress")?.value || "").trim();
@@ -3322,9 +3648,23 @@
         return;
       }
 
-      saveCustomerProfile({ name, phone, address, notes, orderType: selectedOrderType });
+      const locLink = (getCustomerProfile().locationUrl || customerLocationUrl || "").trim();
+      saveCustomerProfile({ name, phone, address, place: address, notes, orderType: selectedOrderType, loggedIn: true });
       const custNotesEl = document.getElementById("custNotes");
       if (custNotesEl) custNotesEl.value = notes;
+
+      try {
+        await sendCustomerLoginToScript({
+          name,
+          phone,
+          place: address,
+          address,
+          location: locLink,
+          locationUrl: locLink,
+          source: "قطاعي - تحديث البيانات"
+        });
+      } catch (_) {}
+
       closeProfileModal();
       if (document.getElementById("cartModal")?.classList.contains("open")) {
         goToCheckoutStep(2, false);
@@ -3366,7 +3706,7 @@
       const profile = getCustomerProfile();
       const name = (profile.name || "").trim();
       const phone = (profile.phone || "").trim();
-      const address = (profile.address || "").trim();
+      const address = (profile.address || profile.place || "").trim();
       const locUrl = (profile.locationUrl || customerLocationUrl || "").trim();
       const notes = (document.getElementById("custNotes")?.value || profile.notes || "").trim();
       const orderTypeText = getOrderTypeLabel(selectedOrderType);
@@ -3503,6 +3843,12 @@
         loadCustomerData();
         loadProducts();
         startHeaderSlider();
+
+        const cust = getCustomerProfile();
+        const savedPlace = (cust.address || cust.place || "").trim();
+        if (!cust.loggedIn || !(cust.name || "").trim() || !(cust.phone || "").trim() || !savedPlace) {
+          openLoginScreen();
+        }
       } catch (err) {
         console.error("Boot error:", err);
         safeRenderAll();
