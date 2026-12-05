@@ -1248,61 +1248,6 @@
       color: #072838;
     }
 
-    .checkout-steps-bar {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .checkout-step-tab {
-      background: #ffffff;
-      color: #475569;
-      border: 1px solid #ccebf2;
-      border-radius: 15px;
-      padding: 9px 10px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-    }
-
-    .checkout-step-tab.active {
-      background: linear-gradient(180deg, #16b386 0%, #0d946e 100%);
-      color: #ffffff;
-      border-color: #a7f3d0;
-      box-shadow: 0 4px 12px rgba(13, 148, 110, 0.22);
-    }
-
-    .checkout-step-num {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.08);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10.5px;
-      font-weight: 800;
-    }
-
-    .checkout-step-tab.active .checkout-step-num {
-      background: rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-    }
-
-    .checkout-panel {
-      display: none;
-    }
-
-    .checkout-panel.active {
-      display: block;
-    }
-
     .checkout-card {
       background: #ffffff;
       border: 1px solid #ccebf2;
@@ -1336,20 +1281,20 @@
       color: #082534;
       border: 1.5px solid #d5ebf0;
       border-radius: 17px;
-      padding: 12px 10px;
+      padding: 11px 10px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       font-size: 12.5px;
       font-weight: 800;
       transition: all 0.2s ease;
     }
 
     .order-type-icon {
-      font-size: 22px;
+      font-size: 20px;
       line-height: 1;
     }
 
@@ -1375,35 +1320,6 @@
 
     .order-type-btn.active .order-type-sub {
       color: rgba(255, 255, 255, 0.92);
-    }
-
-    .confirm-review-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-top: 4px;
-    }
-
-    .confirm-review-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 13px;
-      background: #f6fbfc;
-      border: 1px solid #e1eff3;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #072838;
-    }
-
-    .saved-customer-summary {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #334155;
-      line-height: 1.5;
-      word-break: break-word;
     }
 
     .form-group {
@@ -1535,7 +1451,7 @@
       padding: 12px 14px;
       border-radius: 16px;
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -1937,11 +1853,12 @@
       </div>
     </div>
     <button class="review-order-btn" type="button" onclick="openCartModal()">
-      <span>إتمام الشراء</span>
+      <span>السلة</span>
       <span>←</span>
     </button>
   </div>
 
+  <!-- نافذة السلة المباشرة مع تأكيد الطلب على طول -->
   <div class="modal-overlay" id="cartModal" onclick="closeModalOnBg(event)">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1955,93 +1872,52 @@
         </div>
       </div>
 
-      <div class="checkout-panel active" id="checkoutStep1Panel">
-        <div id="cartItemsContainer" class="cart-items-container"></div>
+      <div id="cartItemsContainer" class="cart-items-container"></div>
 
-        <div id="step1InfoAndTypeBlock">
-          <div class="checkout-card">
-            <div class="checkout-card-title">
-              <span>🚚 حدد نوع الطلب</span>
-            </div>
-            <div class="order-type-grid">
-              <button type="button" class="order-type-btn delivery active" id="orderTypeDeliveryBtn" onclick="selectOrderType('delivery')">
-                <span class="order-type-icon">🚚</span>
-                <span>توصيل</span>
-                <span class="order-type-sub">شحن للعنوان</span>
-              </button>
-              <button type="button" class="order-type-btn pickup" id="orderTypePickupBtn" onclick="selectOrderType('pickup')">
-                <span class="order-type-icon">🏪</span>
-                <span>استلام من الفرع</span>
-                <span class="order-type-sub">استلام مباشر</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="custNotes">ملاحظات على هذا الطلب فقط (اختياري)</label>
-            <input type="text" id="custNotes" placeholder="مثال: التوصيل بعد المغرب..." oninput="saveOrderNotesOnly()" />
-          </div>
+      <div class="checkout-card">
+        <div class="checkout-card-title">
+          <span>🚚 نوع الطلب</span>
         </div>
-
-        <div class="cart-summary-box">
-          <div class="summary-line">
-            <span>نوع الطلب:</span>
-            <span id="step1OrderTypeLabel">توصيل</span>
-          </div>
-          <div class="summary-line grand">
-            <span>الإجمالي:</span>
-            <span id="modalTotalAmount">0 ج</span>
-          </div>
-        </div>
-
-        <div class="cart-bottom-cta-row">
-          <button class="copy-order-btn" type="button" onclick="copyOrderText()">نسخ</button>
-          <button class="whatsapp-send-btn" type="button" onclick="goToCheckoutStep(2, true)">
-            <span>متابعة لتأكيد الطلب</span>
-            <span id="cartBtnTotalInline">• 0 ج ←</span>
+        <div class="order-type-grid">
+          <button type="button" class="order-type-btn delivery active" id="orderTypeDeliveryBtn" onclick="selectOrderType('delivery')">
+            <span class="order-type-icon">🚚</span>
+            <span>توصيل</span>
+            <span class="order-type-sub">شحن للعنوان</span>
+          </button>
+          <button type="button" class="order-type-btn pickup" id="orderTypePickupBtn" onclick="selectOrderType('pickup')">
+            <span class="order-type-icon">🏪</span>
+            <span>استلام من الفرع</span>
+            <span class="order-type-sub">استلام مباشر</span>
           </button>
         </div>
       </div>
 
-      <div class="checkout-panel" id="checkoutStep2Panel">
-        <div class="checkout-steps-bar">
-          <button type="button" class="checkout-step-tab" id="stepTab1" onclick="handleStep1TabClick()">
-            <span class="checkout-step-num">1</span>
-            <span>المعلومات والنوع</span>
-          </button>
-          <button type="button" class="checkout-step-tab active" id="stepTab2" onclick="goToCheckoutStep(2, false)">
-            <span class="checkout-step-num">2</span>
-            <span>تأكيد الطلب</span>
-          </button>
-        </div>
+      <div class="form-group">
+        <label for="custNotes">ملاحظات على الطلب (اختياري)</label>
+        <input type="text" id="custNotes" placeholder="مثال: التوصيل بعد المغرب..." oninput="saveOrderNotesOnly()" />
+      </div>
 
-        <div class="checkout-card">
-          <div class="checkout-card-title">
-            <span>📋 ملخص الطلب</span>
-            <span id="step2OrderTypeBadge" class="cart-unit-badge">توصيل</span>
-          </div>
-          <div class="saved-customer-summary" id="step2CustomerText"></div>
-          <div class="confirm-review-list" id="step2ItemsList"></div>
+      <div class="cart-summary-box">
+        <div class="summary-line">
+          <span>نوع الطلب:</span>
+          <span id="cartOrderTypeLabel">توصيل</span>
         </div>
+        <div class="summary-line">
+          <span>عدد الأصناف:</span>
+          <span id="modalLinesCount">0 صنف</span>
+        </div>
+        <div class="summary-line grand">
+          <span>الإجمالي النهائي:</span>
+          <span id="modalTotalAmount">0 ج</span>
+        </div>
+      </div>
 
-        <div class="cart-summary-box">
-          <div class="summary-line">
-            <span>عدد البنود:</span>
-            <span id="modalLinesCount">0 صنف</span>
-          </div>
-          <div class="summary-line grand">
-            <span>الإجمالي النهائي:</span>
-            <span id="step2TotalAmount">0 ج</span>
-          </div>
-        </div>
-
-        <div class="cart-bottom-cta-row">
-          <button class="copy-order-btn" type="button" onclick="goToCheckoutStep(1, true)">→ تعديل</button>
-          <button class="whatsapp-send-btn" type="button" id="cartSubmitWhatsappBtn" onclick="sendOrderToWhatsApp()">
-            <span>تأكيد الطلب عبر واتساب</span>
-            <span>📲</span>
-          </button>
-        </div>
+      <div class="cart-bottom-cta-row">
+        <button class="copy-order-btn" type="button" onclick="copyOrderText()">نسخ</button>
+        <button class="whatsapp-send-btn" type="button" id="cartSubmitWhatsappBtn" onclick="sendOrderToWhatsApp()">
+          <span>تأكيد الطلب عبر واتساب</span>
+          <span id="cartBtnTotalInline">• 0 ج 📲</span>
+        </button>
       </div>
     </div>
   </div>
@@ -2120,7 +1996,7 @@
           </button>
           <div class="loc-status" id="editLocationStatusText" style="display:none;"></div>
         </div>
-        <button type="button" class="auth-verify-btn" onclick="saveProfileFromModal()">حفظ والعودة لتأكيد الطلب</button>
+        <button type="button" class="auth-verify-btn" onclick="saveProfileFromModal()">حفظ البيانات</button>
       </div>
     </div>
   </div>
@@ -2198,7 +2074,6 @@
     let customerLocationUrl = "";
     let loginCapturedLocationUrl = "";
     let selectedOrderType = "delivery";
-    let currentCheckoutStep = 1;
     let availableOnly = false;
     let navHistoryDepth = 0;
     let ignoringPopState = false;
@@ -2251,12 +2126,7 @@
         return true;
       }
       if (document.getElementById("cartModal")?.classList.contains("open")) {
-        if (currentCheckoutStep === 2) {
-          applyCheckoutStepUI(1);
-          return true;
-        }
         document.getElementById("cartModal").classList.remove("open");
-        applyCheckoutStepUI(1);
         syncBodyScrollLock();
         return true;
       }
@@ -2532,7 +2402,6 @@
       renderProducts();
       updateBottomCartBar();
       renderCartItems();
-      goToCheckoutStep(1, false);
     }
 
     function openPastOrdersModal() {
@@ -2653,90 +2522,9 @@
       document.getElementById("profileOrderTypeDeliveryBtn")?.classList.toggle("active", isDelivery);
       document.getElementById("profileOrderTypePickupBtn")?.classList.toggle("active", !isDelivery);
 
-      const lblEl = document.getElementById("step1OrderTypeLabel");
-      const badgeEl = document.getElementById("step2OrderTypeBadge");
+      const lblEl = document.getElementById("cartOrderTypeLabel");
       if (lblEl) lblEl.textContent = getOrderTypeLabel();
-      if (badgeEl) badgeEl.textContent = getOrderTypeLabel();
       saveCustomerProfile({ orderType: selectedOrderType });
-      if (currentCheckoutStep === 2) {
-        renderCheckoutConfirmationSummary();
-      }
-    }
-
-    function handleStep1TabClick() {
-      if (currentCheckoutStep === 2) {
-        goToCheckoutStep(1, true);
-      }
-    }
-
-    function applyCheckoutStepUI(step) {
-      currentCheckoutStep = step === 2 ? 2 : 1;
-
-      document.getElementById("checkoutStep1Panel")?.classList.toggle("active", currentCheckoutStep === 1);
-      document.getElementById("checkoutStep2Panel")?.classList.toggle("active", currentCheckoutStep === 2);
-      document.getElementById("stepTab1")?.classList.toggle("active", false);
-      document.getElementById("stepTab2")?.classList.toggle("active", currentCheckoutStep === 2);
-
-      const titleEl = document.getElementById("cartModalTitle");
-      const clearBtn = document.getElementById("cartHeaderClearBtn");
-      if (titleEl) {
-        titleEl.textContent = currentCheckoutStep === 2 ? "✅ تأكيد الطلب" : "🛒 سلة المشتريات";
-      }
-      if (clearBtn) {
-        clearBtn.style.display = currentCheckoutStep === 1 ? "" : "none";
-      }
-      if (currentCheckoutStep === 2) {
-        renderCheckoutConfirmationSummary();
-      }
-    }
-
-    function goToCheckoutStep(step, fromButton = true) {
-      const items = Object.values(cart);
-      if (step === 2 && items.length === 0) {
-        alert("من فضلك أضف أصنافاً إلى السلة أولاً.");
-        return;
-      }
-
-      if (step === 2) {
-        applyCheckoutStepUI(2);
-        if (fromButton) {
-          pushOverlayHistoryState();
-        }
-      } else {
-        applyCheckoutStepUI(1);
-        if (fromButton) {
-          popOverlayHistoryStateIfNeeded(true);
-        }
-      }
-    }
-
-    function renderCheckoutConfirmationSummary() {
-      const profile = getCustomerProfile();
-      const name = (profile.name || "").trim();
-      const phone = (profile.phone || "").trim();
-      const address = (profile.address || profile.place || "").trim();
-      const notes = (profile.notes || "").trim();
-      const custBox = document.getElementById("step2CustomerText");
-      if (custBox) {
-        const parts = [`📦 ${getOrderTypeLabel(selectedOrderType)}`];
-        if (name) parts.push(`👤 ${name}`);
-        if (phone) parts.push(`📱 ${phone}`);
-        if (selectedOrderType === "delivery" && address) parts.push(`📍 ${address}`);
-        if (notes) parts.push(`📝 ${notes}`);
-        custBox.textContent = parts.join(" • ");
-      }
-
-      const listEl = document.getElementById("step2ItemsList");
-      if (!listEl) return;
-      const items = Object.values(cart);
-      listEl.innerHTML = "";
-      items.forEach((item) => {
-        const div = document.createElement("div");
-        div.className = "confirm-review-item";
-        const unitStr = item.unitLabel ? ` (${cleanUnitLabel(item.unitLabel)})` : "";
-        div.innerHTML = `<span>${item.name}${unitStr} × ${item.qty}</span><span>${formatPrice(item.price * item.qty)} ج</span>`;
-        listEl.appendChild(div);
-      });
     }
 
     function getCategoryIcon(catName) {
@@ -3325,10 +3113,6 @@
       updateBottomCartBar();
       if (document.getElementById("cartModal")?.classList.contains("open")) {
         renderCartItems();
-        if (currentCheckoutStep === 2) {
-          if (Object.keys(cart).length === 0) goToCheckoutStep(1, false);
-          else renderCheckoutConfirmationSummary();
-        }
       }
       return true;
     }
@@ -3340,23 +3124,20 @@
 
       const bottomEl = document.getElementById("bottomCartText");
       const modalEl = document.getElementById("modalTotalAmount");
-      const step2TotalEl = document.getElementById("step2TotalAmount");
       const badgeEl = document.getElementById("cartItemsCountBadge");
       const linesEl = document.getElementById("modalLinesCount");
       const btnTotalEl = document.getElementById("cartBtnTotalInline");
 
       if (bottomEl) bottomEl.textContent = formattedTotal;
       if (modalEl) modalEl.textContent = formattedTotal;
-      if (step2TotalEl) step2TotalEl.textContent = formattedTotal;
       if (badgeEl) badgeEl.textContent = String(items.length);
       if (linesEl) linesEl.textContent = `${items.length} صنف`;
-      if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal} ←`;
+      if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal} 📲`;
     }
 
     function openCartModal() {
       const saved = getCustomerProfile();
       selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
-      goToCheckoutStep(1, false);
       const notesInput = document.getElementById("custNotes");
       if (notesInput) notesInput.value = saved.notes || "";
       renderCartItems();
@@ -3375,7 +3156,6 @@
       const el = document.getElementById("cartModal");
       if (!el || !el.classList.contains("open")) return;
       el.classList.remove("open");
-      applyCheckoutStepUI(1);
       syncBodyScrollLock();
       popOverlayHistoryStateIfNeeded(fromUserAction);
     }
@@ -3538,7 +3318,6 @@
         const prod = allProducts.find((p) => String(p.id) === String(id));
         if (prod) renderProducts();
       });
-      goToCheckoutStep(1, false);
       renderCartItems();
       updateBottomCartBar();
     }
@@ -3728,10 +3507,6 @@
       } catch (_) {}
 
       closeProfileModal(true);
-      if (document.getElementById("cartModal")?.classList.contains("open")) {
-        goToCheckoutStep(2, false);
-        renderCheckoutConfirmationSummary();
-      }
     }
 
     function toggleAvailableOnly() {
