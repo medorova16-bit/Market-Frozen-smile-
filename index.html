@@ -2332,10 +2332,6 @@
             <button type="button" class="zone-chip" onclick="selectDeliveryZone('النغاميش', this)">النغاميش</button>
           </div>
         </div>
-        <div class="form-group">
-          <label for="profileCustNotes">ملاحظات على هذا الطلب فقط (اختياري)</label>
-          <input type="text" id="profileCustNotes" placeholder="مثال: التوصيل بعد المغرب..." oninput="syncNotesFromProfileModal()" />
-        </div>
         <div class="form-group" style="margin-bottom:12px;">
           <label>الموقع الجغرافي (GPS - اختياري)</label>
           <button type="button" class="loc-btn" id="editLocationBtn" onclick="captureCustomerLocation()">
@@ -3088,8 +3084,6 @@
       saveCustomerProfile({ notes: "" });
       const custNotesEl = document.getElementById("custNotes");
       if (custNotesEl) custNotesEl.value = "";
-      const profileNotesEl = document.getElementById("profileCustNotes");
-      if (profileNotesEl) profileNotesEl.value = "";
       renderProducts();
       updateBottomCartBar();
       renderCartItems();
@@ -4043,17 +4037,6 @@
 
     function saveOrderNotesOnly() {
       const notes = document.getElementById("custNotes")?.value || "";
-      const profileNotesEl = document.getElementById("profileCustNotes");
-      if (profileNotesEl && profileNotesEl.value !== notes) {
-        profileNotesEl.value = notes;
-      }
-      saveCustomerProfile({ notes });
-    }
-
-    function syncNotesFromProfileModal() {
-      const notes = document.getElementById("profileCustNotes")?.value || "";
-      const custNotesEl = document.getElementById("custNotes");
-      if (custNotesEl) custNotesEl.value = notes;
       saveCustomerProfile({ notes });
     }
 
@@ -4143,9 +4126,6 @@
       document.getElementById("editCustName").value = data.name || "";
       document.getElementById("editCustPhone").value = data.phone || "";
       document.getElementById("editCustAddress").value = data.address || data.place || "";
-      const notesVal = document.getElementById("custNotes")?.value || data.notes || "";
-      const profileNotesEl = document.getElementById("profileCustNotes");
-      if (profileNotesEl) profileNotesEl.value = notesVal;
       selectOrderType(selectedOrderType);
       if (data.locationUrl || customerLocationUrl) {
         updateLocationStatusUI("تم تحديد الموقع", false, data.locationUrl || customerLocationUrl);
@@ -4176,7 +4156,6 @@
       const name = (document.getElementById("editCustName")?.value || "").trim();
       const phone = (document.getElementById("editCustPhone")?.value || "").trim();
       const address = (document.getElementById("editCustAddress")?.value || "").trim();
-      const notes = (document.getElementById("profileCustNotes")?.value || "").trim();
 
       if (!name || !phone || (selectedOrderType === "delivery" && !address)) {
         alert(
@@ -4187,10 +4166,7 @@
         return;
       }
 
-      saveCustomerProfile({ name, phone, address, place: address, notes, orderType: selectedOrderType, loggedIn: true });
-      const custNotesEl = document.getElementById("custNotes");
-      if (custNotesEl) custNotesEl.value = notes;
-
+      saveCustomerProfile({ name, phone, address, place: address, orderType: selectedOrderType, loggedIn: true });
       closeProfileModal(true);
     }
 
