@@ -46,6 +46,11 @@
       min-height: 100vh;
     }
 
+    body.modal-lock-scroll {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
     .top-header {
       background: var(--header-grad);
       color: #fff;
@@ -783,6 +788,8 @@
       display: none;
       justify-content: flex-start;
       z-index: 120;
+      overscroll-behavior: contain;
+      touch-action: none;
     }
 
     .side-drawer-overlay.open {
@@ -797,6 +804,8 @@
       color: var(--text-main);
       padding: 18px 14px 24px;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       box-shadow: 10px 0 30px rgba(0, 0, 0, 0.4);
       display: flex;
       flex-direction: column;
@@ -878,6 +887,8 @@
       align-items: flex-end;
       justify-content: center;
       z-index: 150;
+      overscroll-behavior: contain;
+      touch-action: none;
     }
 
     .modal-overlay.open {
@@ -895,6 +906,9 @@
       border-top-right-radius: 30px;
       padding: 16px 15px 24px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       border-top: 1.5px solid rgba(186, 230, 253, 0.9);
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.28);
       animation: slideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1972,6 +1986,34 @@
     let selectedOrderType = "delivery";
     let currentCheckoutStep = 1;
     let availableOnly = false;
+    let lockedScrollY = 0;
+
+    function syncBodyScrollLock() {
+      const hasOpenOverlay = Boolean(
+        document.getElementById("cartModal")?.classList.contains("open") ||
+        document.getElementById("profileModal")?.classList.contains("open") ||
+        document.getElementById("settingsModal")?.classList.contains("open") ||
+        document.getElementById("sideDrawerOverlay")?.classList.contains("open")
+      );
+
+      if (hasOpenOverlay && !document.body.classList.contains("modal-lock-scroll")) {
+        lockedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.classList.add("modal-lock-scroll");
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${lockedScrollY}px`;
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+      } else if (!hasOpenOverlay && document.body.classList.contains("modal-lock-scroll")) {
+        document.body.classList.remove("modal-lock-scroll");
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
+        window.scrollTo(0, lockedScrollY);
+      }
+    }
 
     function getOrderTypeLabel(type = selectedOrderType) {
       return type === "pickup" ? "استلام من الفرع" : "توصيل";
@@ -2068,11 +2110,13 @@
 
     function openSideDrawer() {
       document.getElementById("sideDrawerOverlay")?.classList.add("open");
+      syncBodyScrollLock();
     }
 
     function closeSideDrawer() {
       document.getElementById("sideDrawerOverlay")?.classList.remove("open");
       document.getElementById("drawerPriceUpdatedMsg")?.classList.remove("show");
+      syncBodyScrollLock();
     }
 
     function closeSideDrawerOnBg(e) {
@@ -2083,6 +2127,7 @@
       closeSideDrawer();
       applyUiSettings();
       document.getElementById("settingsModal")?.classList.add("open");
+      syncBodyScrollLock();
     }
 
     if ("serviceWorker" in navigator) {
@@ -2648,12 +2693,19 @@
       if (notesInput && saved.notes) notesInput.value = saved.notes;
       renderCartItems();
       updateBottomCartBar();
-      document.getElementById("cartModal")?.classList.add("open");
+      const modalEl = document.getElementById("cartModal");
+      if (modalEl) {
+        modalEl.classList.add("open");
+        const sheet = modalEl.querySelector(".modal-sheet");
+        if (sheet) sheet.scrollTop = 0;
+      }
+      syncBodyScrollLock();
     }
 
     function closeCartModal() {
       document.getElementById("cartModal")?.classList.remove("open");
       goToCheckoutStep(1);
+      syncBodyScrollLock();
     }
 
     function closeModalOnBg(e) {
@@ -2961,10 +3013,12 @@
         updateLocationStatusUI("تم تحديد الموقع", false, data.locationUrl || customerLocationUrl);
       }
       document.getElementById("profileModal")?.classList.add("open");
+      syncBodyScrollLock();
     }
 
     function closeProfileModal() {
       document.getElementById("profileModal")?.classList.remove("open");
+      syncBodyScrollLock();
     }
 
     function closeProfileModalOnBg(e) {
@@ -3157,6 +3211,7 @@
 
     function closeSettingsModal() {
       document.getElementById("settingsModal")?.classList.remove("open");
+      syncBodyScrollLock();
     }
 
     function closeSettingsModalOnBg(e) {
