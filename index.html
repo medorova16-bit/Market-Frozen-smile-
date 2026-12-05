@@ -2286,25 +2286,48 @@
       }
     }
 
-    function openLoginScreen() {
-      const saved = getCustomerProfile();
-      if (saved.name) document.getElementById("regCustName").value = saved.name;
-      if (saved.phone) {
-        document.getElementById("regCustPhone").value = saved.phone;
-        document.getElementById("loginCustPhone").value = saved.phone;
-      }
-      if (saved.village) document.getElementById("regCustVillage").value = saved.village;
-      if (saved.address) document.getElementById("regCustAddress").value = saved.address;
+    function clearLoginFormFields() {
+      const idsToClear = [
+        "regCustName",
+        "regCustPhone",
+        "regCustVillage",
+        "regCustAddress",
+        "regCustPassword",
+        "loginCustPhone",
+        "loginCustPassword"
+      ];
+      idsToClear.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      document.querySelectorAll("#loginZonesRow .zone-chip").forEach((c) => c.classList.remove("active"));
+      loginCapturedLocationUrl = "";
+      setLoginLocationStatusUI("", false, "");
+    }
 
-      const locLink = saved.locationUrl || customerLocationUrl || "";
-      if (locLink) {
-        loginCapturedLocationUrl = locLink;
-        setLoginLocationStatusUI("تم تحديد الموقع", false, locLink);
+    function openLoginScreen(forceFresh = false, initialTab = "register") {
+      if (forceFresh) {
+        clearLoginFormFields();
       } else {
-        setLoginLocationStatusUI("", false, "");
+        const saved = getCustomerProfile();
+        if (saved.name) document.getElementById("regCustName").value = saved.name;
+        if (saved.phone) {
+          document.getElementById("regCustPhone").value = saved.phone;
+          document.getElementById("loginCustPhone").value = saved.phone;
+        }
+        if (saved.village) document.getElementById("regCustVillage").value = saved.village;
+        if (saved.address) document.getElementById("regCustAddress").value = saved.address;
+
+        const locLink = saved.locationUrl || customerLocationUrl || "";
+        if (locLink) {
+          loginCapturedLocationUrl = locLink;
+          setLoginLocationStatusUI("تم تحديد الموقع", false, locLink);
+        } else {
+          setLoginLocationStatusUI("", false, "");
+        }
       }
 
-      switchAuthTab("register");
+      switchAuthTab(initialTab === "login" ? "login" : "register");
       document.getElementById("loginScreenOverlay")?.classList.add("open");
       syncBodyScrollLock();
     }
@@ -2317,8 +2340,13 @@
 
     function logoutCustomerSession() {
       closeSideDrawer(false);
-      saveCustomerProfile({ loggedIn: false });
-      openLoginScreen();
+      customerLocationUrl = "";
+      loginCapturedLocationUrl = "";
+      try {
+        localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
+      } catch (_) {}
+      updateDrawerCustomerCard();
+      openLoginScreen(true, "login");
     }
 
     function selectLoginZone(zoneName, btnEl) {
@@ -3901,7 +3929,7 @@
         const cust = getCustomerProfile();
         const savedPlace = (cust.address || cust.place || "").trim();
         if (!cust.loggedIn || !(cust.name || "").trim() || !(cust.phone || "").trim() || !savedPlace) {
-          openLoginScreen();
+          openLoginScreen(false, "register");
         }
       } catch (err) {
         console.error("Boot error:", err);
