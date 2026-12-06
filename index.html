@@ -2027,10 +2027,10 @@
   <div class="ban-screen-overlay" id="banScreenOverlay" role="alertdialog" aria-modal="true" aria-labelledby="banScreenTitle">
     <div class="ban-card">
       <div class="ban-icon-circle">🚫</div>
-      <div class="ban-badge">الحالة: محظور</div>
-      <h1 class="ban-title" id="banScreenTitle">تم حظر هذا الحساب</h1>
+      <div class="ban-badge">الحالة: غير نشط / محظور</div>
+      <h1 class="ban-title" id="banScreenTitle">تم إيقاف هذا الحساب</h1>
       <p class="ban-desc" id="banScreenDesc">
-        هذا الحساب محظور حالياً من استخدام التطبيق أو إرسال الطلبات. إذا كنت تعتقد أن هناك خطأ، يرجى التواصل مع الإدارة.
+        هذا الحساب محظور أو غير نشط حالياً ولا يمكنه تصفح المتجر أو إرسال الطلبات. إذا كنت تعتقد أن هناك خطأ، يرجى التواصل مع الإدارة.
       </p>
       <div class="ban-meta" id="banScreenMeta"></div>
       <div class="ban-actions">
@@ -2528,7 +2528,8 @@
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
       IMAGES_FOLDER: "images/",
-      DEFAULT_IMG_EXT: ".jpeg"
+      DEFAULT_IMG_EXT: ".jpeg",
+      STATUS_POLL_INTERVAL_MS: 20000
     };
 
     const FALLBACK_PRODUCTS = [{"id": "1", "name": "استريس اطياب حار", "category": "الدواجن واللحوم", "unitPrice": 190, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "2", "name": "استريس الحريف بارد", "category": "الدواجن واللحوم", "unitPrice": 205, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "3", "name": "استريس بارد ولعتين", "category": "الدواجن واللحوم", "unitPrice": 305, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "4", "name": "استريس بريسكيت بارد", "category": "الدواجن واللحوم", "unitPrice": 195, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "5", "name": "استريس سوجود", "category": "الدواجن واللحوم", "unitPrice": 210, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "6", "name": "استريس ميزة بارد", "category": "الدواجن واللحوم", "unitPrice": 190, "cartonPrice": 0, "cartonQty": 0, "available": false}, {"id": "7", "name": "ستربس سوجود حار", "category": "الدواجن واللحوم", "unitPrice": 185, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "8", "name": "بانية بارد علب شهد", "category": "الدواجن واللحوم", "unitPrice": 235, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "9", "name": "برجر جامبو جاست فروزن", "category": "الدواجن واللحوم", "unitPrice": 250, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "10", "name": "برجر جبنة جست", "category": "الدواجن واللحوم", "unitPrice": 265, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "36", "name": "جمبري كيلو مع سي فود", "category": "الأسماك والسي فود", "unitPrice": 390, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "42", "name": "سمك فيليه الجزيرة", "category": "الأسماك والسي فود", "unitPrice": 165, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "47", "name": "بطاطس سيتي فارم بوم فريت", "category": "البطاطس والمخبوزات", "unitPrice": 155, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "61", "name": "عيش سوري", "category": "البطاطس والمخبوزات", "unitPrice": 45, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "80", "name": "موتزاريلا ايفو كيلو", "category": "الأجبان والألبان", "unitPrice": 235, "cartonPrice": 0, "cartonQty": 0, "available": true}, {"id": "89", "name": "رانش ايلو", "category": "الصوصات والمخللات", "unitPrice": 65, "cartonPrice": 0, "cartonQty": 0, "available": true}];
@@ -2605,6 +2606,8 @@
     let headerSliderTimer = null;
     let drawerToastTimer = null;
     let orderConfirmToastTimer = null;
+    let statusPollTimer = null;
+    let statusCheckInFlight = false;
     let customerLocationUrl = "";
     let loginCapturedLocationUrl = "";
     let selectedOrderType = "delivery";
@@ -2619,6 +2622,8 @@
       const s = String(rawStatus || "").trim().toLowerCase();
       if (!s) return false;
       return (
+        s === "غير نشط" ||
+        s === "غيرنشط" ||
         s === "محظور" ||
         s === "موقوف" ||
         s === "blocked" ||
@@ -2629,14 +2634,19 @@
       );
     }
 
-    function applyBannedAccountState(reasonMsg = "", metaText = "") {
+    function applyBannedAccountState(reasonMsg = "", statusLabel = "") {
       isCurrentUserBanned = true;
-      saveCustomerProfile({ banned: true, accountStatus: "محظور" });
+      const finalStatusLabel = statusLabel || "غير نشط / محظور";
+      saveCustomerProfile({ banned: true, accountStatus: finalStatusLabel });
 
+      const badgeEl = document.querySelector(".ban-badge");
+      const titleEl = document.getElementById("banScreenTitle");
       const descEl = document.getElementById("banScreenDesc");
       const metaEl = document.getElementById("banScreenMeta");
       const profile = getCustomerProfile();
 
+      if (badgeEl) badgeEl.textContent = `الحالة: ${finalStatusLabel}`;
+      if (titleEl) titleEl.textContent = "تم إيقاف هذا الحساب";
       if (descEl && reasonMsg) {
         descEl.textContent = reasonMsg;
       }
@@ -2645,7 +2655,7 @@
         if (profile.name) parts.push(`الاسم: ${profile.name}`);
         if (profile.code) parts.push(`الكود: ${profile.code}`);
         if (profile.phone) parts.push(`الهاتف: ${profile.phone}`);
-        metaEl.textContent = metaText || parts.join(" • ");
+        metaEl.textContent = parts.join(" • ");
       }
 
       document.getElementById("loginScreenOverlay")?.classList.remove("open");
@@ -2678,15 +2688,20 @@
       openLoginScreen(true, "login");
     }
 
-    async function checkSavedCustomerStatusFromServer() {
+    async function checkSavedCustomerStatusFromServer(force = false) {
+      if (statusCheckInFlight && !force) return;
       const cust = getCustomerProfile();
       if (!cust || (!cust.phone && !cust.code)) return;
 
       if (cust.banned === true || isAccountBlockedByStatus(cust.accountStatus, cust.banned)) {
-        applyBannedAccountState();
+        applyBannedAccountState(
+          "هذا الحساب غير نشط أو محظور حالياً ولا يمكنه تصفح المتجر أو إرسال الطلبات.",
+          cust.accountStatus || "غير نشط"
+        );
         return;
       }
 
+      statusCheckInFlight = true;
       try {
         const result = await postToCustomersScript({
           action: "checkStatus",
@@ -2696,28 +2711,50 @@
         if (!result) return;
 
         const statusVal =
-          result.status ||
           result.accountStatus ||
           result.customer?.status ||
           result.customer?.["الحالة"] ||
+          (result.status !== "success" && result.status !== "not_found" ? result.status : "") ||
           "";
+
         const isBlocked =
           result.banned === true ||
           result.blocked === true ||
           result.status === "blocked" ||
           result.status === "banned" ||
+          result.status === "inactive" ||
           isAccountBlockedByStatus(statusVal, false);
 
         if (isBlocked) {
           applyBannedAccountState(
-            result.message || "هذا الحساب محظور من الإدارة ولا يمكنه استخدام التطبيق أو إرسال الطلبات."
+            result.message || "هذا الحساب غير نشط أو محظور من الإدارة ولا يمكنه استخدام التطبيق أو إرسال الطلبات.",
+            statusVal || "غير نشط"
           );
         } else if (statusVal) {
           saveCustomerProfile({ accountStatus: statusVal, banned: false });
         }
       } catch (_) {
-        // تجاهل أخطاء الشبكة المؤقتة عند الفحص الخلفي
+        // تجاهل أخطاء الشبكة المؤقتة أثناء الفحص الخلفي
+      } finally {
+        statusCheckInFlight = false;
       }
+    }
+
+    function startLiveStatusPolling() {
+      if (statusPollTimer) clearInterval(statusPollTimer);
+      statusPollTimer = setInterval(() => {
+        checkSavedCustomerStatusFromServer(false);
+      }, CONFIG.STATUS_POLL_INTERVAL_MS);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          checkSavedCustomerStatusFromServer(true);
+        }
+      });
+
+      window.addEventListener("focus", () => {
+        checkSavedCustomerStatusFromServer(true);
+      });
     }
 
     function refreshCartDeliveryInfoBox() {
@@ -2752,6 +2789,7 @@
         applyBannedAccountState();
         return;
       }
+      checkSavedCustomerStatusFromServer(true);
       const built = buildOrderMessage();
       if (!built) return;
       pendingOrderPayload = built;
@@ -3165,10 +3203,10 @@
 
         const custCode = result?.customer?.code || "";
         const statusVal =
-          result?.status ||
           result?.accountStatus ||
           result?.customer?.status ||
           result?.customer?.["الحالة"] ||
+          (result?.status !== "success" ? result?.status : "") ||
           "";
 
         saveCustomerProfile({
@@ -3189,9 +3227,13 @@
           result?.blocked === true ||
           result?.status === "blocked" ||
           result?.status === "banned" ||
+          result?.status === "inactive" ||
           isAccountBlockedByStatus(statusVal, false)
         ) {
-          applyBannedAccountState(result?.message || "هذا الحساب محظور من استخدام التطبيق.");
+          applyBannedAccountState(
+            result?.message || "هذا الحساب غير نشط أو محظور من استخدام التطبيق.",
+            statusVal || "غير نشط"
+          );
           return;
         }
 
@@ -3255,10 +3297,10 @@
 
         const c = result?.customer || {};
         const statusVal =
-          result?.status ||
           result?.accountStatus ||
           c.status ||
           c["الحالة"] ||
+          (result?.status !== "success" ? result?.status : "") ||
           "";
 
         const isBlocked =
@@ -3266,6 +3308,7 @@
           result?.blocked === true ||
           result?.status === "blocked" ||
           result?.status === "banned" ||
+          result?.status === "inactive" ||
           isAccountBlockedByStatus(statusVal, false);
 
         if (isBlocked) {
@@ -3280,11 +3323,14 @@
             village: c.village || "",
             address: fullAddressText,
             place: fullAddressText,
-            accountStatus: statusVal || "محظور",
+            accountStatus: statusVal || "غير نشط",
             banned: true,
             loggedIn: true
           });
-          applyBannedAccountState(result?.message || "هذا الحساب محظور من الإدارة ولا يمكنه الدخول.");
+          applyBannedAccountState(
+            result?.message || "هذا الحساب غير نشط أو محظور من الإدارة ولا يمكنه الدخول.",
+            statusVal || "غير نشط"
+          );
           return;
         }
 
@@ -3568,6 +3614,7 @@
 
     function openSideDrawer() {
       if (isCurrentUserBanned) { applyBannedAccountState(); return; }
+      checkSavedCustomerStatusFromServer(true);
       updateDrawerCustomerCard();
       updatePastOrdersBadge();
       const overlay = document.getElementById("sideDrawerOverlay");
@@ -4086,6 +4133,7 @@
         applyBannedAccountState();
         return false;
       }
+      checkSavedCustomerStatusFromServer(false);
       if (product.available === false && delta > 0) return false;
       const key = getCartKey(product.id, unit);
       const price = getUnitPriceValue(product, unit);
@@ -4154,6 +4202,7 @@
 
     function openCartModal() {
       if (isCurrentUserBanned) { applyBannedAccountState(); return; }
+      checkSavedCustomerStatusFromServer(true);
       const saved = getCustomerProfile();
       selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
       refreshCartDeliveryInfoBox();
@@ -4662,7 +4711,7 @@
 
     async function forceRefreshSheet() {
       await loadProducts();
-      await checkSavedCustomerStatusFromServer();
+      await checkSavedCustomerStatusFromServer(true);
       showDrawerPriceToast("تم تحديث السعر");
     }
 
@@ -4687,10 +4736,14 @@
         loadCustomerData();
         loadProducts();
         startHeaderSlider();
+        startLiveStatusPolling();
 
         const cust = getCustomerProfile();
         if (cust.banned === true || isAccountBlockedByStatus(cust.accountStatus, cust.banned)) {
-          applyBannedAccountState();
+          applyBannedAccountState(
+            "هذا الحساب غير نشط أو محظور حالياً ولا يمكنه تصفح المتجر أو إرسال الطلبات.",
+            cust.accountStatus || "غير نشط"
+          );
           return;
         }
 
@@ -4698,7 +4751,7 @@
         if (!cust.loggedIn || !(cust.name || "").trim() || !(cust.phone || "").trim() || !savedPlace) {
           openLoginScreen(false, "register");
         } else {
-          checkSavedCustomerStatusFromServer();
+          checkSavedCustomerStatusFromServer(true);
         }
       } catch (err) {
         console.error("Boot error:", err);
