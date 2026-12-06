@@ -35,6 +35,21 @@
       padding: 0;
       font-family: 'Cairo', sans-serif;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    input,
+    textarea,
+    [contenteditable="true"] {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     body {
@@ -109,18 +124,114 @@
       flex-shrink: 0;
     }
 
+    /* شاشة الحظر العريضة */
+    .ban-screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 360;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(239, 68, 68, 0.28), transparent 46%),
+        linear-gradient(180deg, #1f070b 0%, #3b0b12 52%, #140407 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ban-screen-overlay.open {
+      display: flex;
+    }
+
+    .ban-wide-card {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
+      color: #2b070c;
+      border-radius: 28px;
+      padding: 28px 22px;
+      border: 2px solid #fca5a5;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.62);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ban-badge {
+      display: inline-block;
+      background: #ffffff;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+
+    .ban-icon-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      box-shadow: 0 10px 24px rgba(153, 27, 27, 0.35);
+      border: 3px solid #ffffff;
+    }
+
+    .ban-main-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #7f1d1d;
+      line-height: 1.5;
+    }
+
+    .ban-sub-note {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6b2128;
+      line-height: 1.6;
+      max-width: 540px;
+    }
+
+    .ban-login-btn {
+      margin-top: 6px;
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+      color: #ffffff;
+      border: 1.5px solid #fecaca;
+      border-radius: 16px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(153, 27, 27, 0.32);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* شاشة تسجيل الدخول والحساب الجديد */
     .login-screen-overlay {
       position: fixed;
       inset: 0;
       z-index: 260;
       background:
-        radial-gradient(circle at 18% 10%, rgba(56, 189, 248, 0.26), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.22), transparent 42%),
-        linear-gradient(180deg, #052332 0%, #093d52 55%, #041c28 100%);
+        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.25), transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(45, 212, 191, 0.22), transparent 42%),
+        linear-gradient(180deg, #041d29 0%, var(--primary-dark) 55%, #03151e 100%);
       display: none;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 16px;
+      padding: 18px 14px 28px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -131,45 +242,52 @@
 
     .login-card {
       width: 100%;
-      max-width: 440px;
-      background: linear-gradient(180deg, #f6fcfd 0%, var(--card-bg) 100%);
+      max-width: 450px;
+      margin: auto;
+      background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
       color: var(--text-main);
       border-radius: 26px;
-      padding: 20px 18px 22px;
+      padding: 18px 16px 20px;
       border: 1.5px solid var(--border-light);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52);
     }
 
     .login-brand-head {
       text-align: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--border-light);
+      background: var(--header-grad);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 14px 12px 13px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
     }
 
     .login-brand-badge {
       display: inline-block;
-      background: #ffffff;
-      color: var(--primary-dark);
-      border: 1px solid var(--border-light);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 999px;
       padding: 2px 12px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       margin-bottom: 6px;
     }
 
     .login-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 900;
-      color: #062838;
+      color: #ffffff;
       margin-bottom: 3px;
+      line-height: 1.35;
     }
 
     .login-subtitle {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: #475569;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.45;
     }
 
     .auth-tabs {
@@ -226,6 +344,34 @@
     .login-submit-btn:disabled {
       opacity: 0.7;
       cursor: not-allowed;
+    }
+
+    .login-contact-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .login-contact-wa-btn {
+      width: 100%;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--border-light);
+      border-radius: 15px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 4px 12px rgba(8, 37, 52, 0.08);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .login-contact-wa-btn:active {
+      transform: scale(0.985);
     }
 
     .login-status-msg {
@@ -452,10 +598,6 @@
       display: flex;
       width: max-content;
       animation: marqueeScroll 38s linear infinite;
-    }
-
-    .marquee-strip:hover .marquee-track {
-      animation-play-state: paused;
     }
 
     .marquee-text {
@@ -1902,7 +2044,7 @@
     }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
 
   <div class="order-confirm-toast" id="orderConfirmToast" role="status" aria-live="polite">
     <div class="order-confirm-toast-text">
@@ -1912,6 +2054,21 @@
     <button type="button" class="order-confirm-toast-btn" onclick="openPastOrdersFromToast()">الطلبات السابقة</button>
   </div>
 
+  <!-- شاشة الحظر العريضة -->
+  <div class="ban-screen-overlay" id="banScreenOverlay" role="dialog" aria-modal="true" aria-labelledby="banScreenTitle">
+    <div class="ban-wide-card">
+      <span class="ban-badge">FROZEN SMILE • تنبيه الحساب</span>
+      <div class="ban-icon-circle">🚫</div>
+      <h1 class="ban-main-title" id="banScreenTitle">تم حظرك من استخدام التطبيق برجاء مراجعه الاداره</h1>
+      <p class="ban-sub-note" id="banScreenSub">تم إيقاف الجلسة ولا يمكنك تصفح المنتجات أو إرسال الطلبات.</p>
+      <button type="button" class="ban-login-btn" id="banGoLoginBtn" onclick="goToLoginFromBanScreen()">
+        <span>تسجيل الدخول</span>
+        <span>←</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- شاشة تسجيل الدخول والحساب الجديد -->
   <div class="login-screen-overlay" id="loginScreenOverlay">
     <div class="login-card">
       <div class="login-brand-head">
@@ -1989,6 +2146,19 @@
           <span>←</span>
         </button>
       </form>
+
+      <div class="login-contact-row">
+        <a
+          class="login-contact-wa-btn"
+          id="loginOrdersWhatsappBtn"
+          href="https://wa.me/201065759613?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%A7%D9%84%D8%AD%D8%B3%D8%A7%D8%A8%20%D9%88%D8%A7%D9%84%D8%A3%D9%88%D8%B1%D8%AF%D8%B1%D8%A7%D8%AA"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>💬</span>
+          <span>تواصل معانا</span>
+        </a>
+      </div>
 
       <div class="login-status-msg" id="loginStatusMsg"></div>
     </div>
@@ -2493,16 +2663,11 @@
       );
     }
 
-    // تسجيل خروج تلقائي ومسح الجلسة وفتح شاشة تسجيل الدخول عند أن تصبح الحالة غير نشط / محظور
+    // إظهار شاشة الحظر العريضة وتصفية الجلسة عند أن تصبح الحالة غير نشط / محظور
     function applyBannedAccountState(reasonMsg = "", statusLabel = "") {
-      const finalStatusLabel = statusLabel || "غير نشط";
-      const messageText =
-        reasonMsg ||
-        `تم تسجيل خروجك تلقائياً لأن حالة الحساب الآن (${finalStatusLabel}). لا يمكنك التصفح أو الطلب حتى يتم تنشيط الحساب من الإدارة.`;
-
       customerLocationUrl = "";
       loginCapturedLocationUrl = "";
-      isCurrentUserBanned = false;
+      isCurrentUserBanned = true;
       try {
         localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
       } catch (_) {}
@@ -2513,20 +2678,40 @@
       document.getElementById("pastOrdersModal")?.classList.remove("open");
       document.getElementById("settingsModal")?.classList.remove("open");
       document.getElementById("sideDrawerOverlay")?.classList.remove("open");
+      document.getElementById("loginScreenOverlay")?.classList.remove("open");
 
       updateDrawerCustomerCard();
       refreshCartDeliveryInfoBox();
 
+      const titleEl = document.getElementById("banScreenTitle");
+      const subEl = document.getElementById("banScreenSub");
+      if (titleEl) {
+        titleEl.textContent = "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره";
+      }
+      if (subEl) {
+        subEl.textContent =
+          reasonMsg ||
+          `تم تسجيل خروجك تلقائياً لأن حالة الحساب (${statusLabel || "غير نشط"}). لا يمكنك التصفح أو إرسال الطلبات.`;
+      }
+
+      document.getElementById("banScreenOverlay")?.classList.add("open");
+      syncBodyScrollLock();
+    }
+
+    function goToLoginFromBanScreen() {
+      document.getElementById("banScreenOverlay")?.classList.remove("open");
+      isCurrentUserBanned = false;
       openLoginScreen(true, "login");
       const statusEl = document.getElementById("loginStatusMsg");
       if (statusEl) {
         statusEl.className = "login-status-msg err";
-        statusEl.textContent = "⚠️ " + messageText;
+        statusEl.textContent = "⚠️ تم حظرك من استخدام التطبيق برجاء مراجعه الاداره";
       }
     }
 
     function clearBannedAccountState() {
       isCurrentUserBanned = false;
+      document.getElementById("banScreenOverlay")?.classList.remove("open");
       syncBodyScrollLock();
     }
 
@@ -2781,6 +2966,10 @@
         syncBodyScrollLock();
         return true;
       }
+      if (document.getElementById("banScreenOverlay")?.classList.contains("open")) {
+        syncBodyScrollLock();
+        return true;
+      }
       if (document.getElementById("loginScreenOverlay")?.classList.contains("open")) {
         syncBodyScrollLock();
         return true;
@@ -2807,6 +2996,7 @@
 
     function syncBodyScrollLock() {
       const hasOpenOverlay = Boolean(
+        document.getElementById("banScreenOverlay")?.classList.contains("open") ||
         document.getElementById("loginScreenOverlay")?.classList.contains("open") ||
         document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
@@ -4447,6 +4637,11 @@
       const supportBtn = document.getElementById("supportWhatsappBtn");
       if (supportBtn) {
         supportBtn.href = `https://wa.me/${num}?text=${encodeURIComponent("السلام عليكم، لدي استفسار بخصوص المنتجات")}`;
+      }
+      const ordersNum = (CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
+      const loginOrdersBtn = document.getElementById("loginOrdersWhatsappBtn");
+      if (loginOrdersBtn && ordersNum) {
+        loginOrdersBtn.href = `https://wa.me/${ordersNum}?text=${encodeURIComponent("السلام عليكم، أحتاج مساعدة بخصوص الحساب والأوردرات")}`;
       }
     }
 
