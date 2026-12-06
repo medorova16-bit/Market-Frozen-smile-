@@ -2042,7 +2042,7 @@
 
         <div class="drawer-inline-toast" id="drawerPriceUpdatedMsg">تم تحديث السعر</div>
 
-        <a class="drawer-menu-item" id="supportWhatsappBtn" href="https://wa.me/201288336007?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer" onclick="closeSideDrawer(false);">
+        <a class="drawer-menu-item" id="supportWhatsappBtn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer" onclick="closeSideDrawer(false);">
           <span class="drawer-item-left">
             <span>💬</span>
             <span>تواصل معنا</span>
@@ -2386,7 +2386,7 @@
       CUSTOMERS_CSV_URL: "https://docs.google.com/spreadsheets/d/14LFzaRB01bZDUHDMfQe_xbdyFHcmdxSzQbhzSMaMkPg/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D9%85%D9%84%D8%A7%D8%A1",
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv",
       WHATSAPP_NUMBER: "201065759613",
-      SUPPORT_WHATSAPP_NUMBER: "201288336007",
+      SUPPORT_WHATSAPP_NUMBER: "201065759613",
       IMAGES_FOLDER: "images/",
       DEFAULT_IMG_EXT: ".jpeg"
     };
@@ -4369,7 +4369,7 @@
 
     function applySupportWhatsappNumber() {
       const supportBtn = document.getElementById("supportWhatsappBtn");
-      const num = (CONFIG.SUPPORT_WHATSAPP_NUMBER || CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
+      const num = (CONFIG.WHATSAPP_NUMBER || CONFIG.SUPPORT_WHATSAPP_NUMBER || "").replace(/\D/g, "");
       if (supportBtn && num) {
         supportBtn.href = `https://wa.me/${num}?text=${encodeURIComponent("السلام عليكم، لدي استفسار بخصوص المنتجات")}`;
       }
