@@ -112,15 +112,16 @@
     .login-screen-overlay {
       position: fixed;
       inset: 0;
+      min-height: 100dvh;
       z-index: 260;
       background:
-        radial-gradient(circle at 18% 10%, rgba(56, 189, 248, 0.26), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.22), transparent 42%),
+        radial-gradient(circle at 15% 8%, rgba(56, 189, 248, 0.28), transparent 45%),
+        radial-gradient(circle at 88% 16%, rgba(45, 212, 191, 0.24), transparent 42%),
         linear-gradient(180deg, #052332 0%, #093d52 55%, #041c28 100%);
       display: none;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 16px;
+      padding: 20px 14px 32px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -131,45 +132,51 @@
 
     .login-card {
       width: 100%;
-      max-width: 440px;
-      background: linear-gradient(180deg, #f6fcfd 0%, var(--card-bg) 100%);
+      max-width: 430px;
+      margin: auto 0;
+      background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
       color: var(--text-main);
       border-radius: 26px;
       padding: 20px 18px 22px;
       border: 1.5px solid var(--border-light);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .login-brand-head {
       text-align: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--border-light);
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--border-light);
     }
 
     .login-brand-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: #ffffff;
       color: var(--primary-dark);
       border: 1px solid var(--border-light);
       border-radius: 999px;
-      padding: 2px 12px;
+      padding: 3px 13px;
       font-size: 11px;
-      font-weight: 800;
-      margin-bottom: 6px;
+      font-weight: 900;
+      margin-bottom: 7px;
+      box-shadow: 0 2px 6px rgba(8, 37, 52, 0.06);
     }
 
     .login-title {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 900;
       color: #062838;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
+      line-height: 1.3;
     }
 
     .login-subtitle {
       font-size: 12px;
       font-weight: 700;
-      color: #475569;
+      color: var(--text-muted);
+      line-height: 1.45;
     }
 
     .auth-tabs {
@@ -179,14 +186,15 @@
       background: #ffffff;
       border: 1px solid var(--border-light);
       padding: 4px;
-      border-radius: 14px;
+      border-radius: 15px;
       margin-bottom: 14px;
+      box-shadow: inset 0 1px 3px rgba(8, 37, 52, 0.05);
     }
 
     .auth-tab-btn {
       border: none;
       background: transparent;
-      padding: 8px;
+      padding: 9px 8px;
       border-radius: 11px;
       font-size: 12.5px;
       font-weight: 800;
@@ -196,9 +204,9 @@
     }
 
     .auth-tab-btn.active {
-      background: var(--primary);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(6, 40, 56, 0.14);
+      box-shadow: 0 4px 10px rgba(6, 40, 56, 0.18);
     }
 
     .hidden-form {
@@ -209,9 +217,9 @@
       width: 100%;
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 12.5px 14px;
       font-size: 14px;
       font-weight: 900;
       cursor: pointer;
@@ -219,13 +227,62 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-      margin-top: 6px;
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.22);
+      margin-top: 8px;
+      transition: transform 0.16s ease, opacity 0.2s ease;
+    }
+
+    .login-submit-btn:active:not(:disabled) {
+      transform: scale(0.985);
     }
 
     .login-submit-btn:disabled {
       opacity: 0.7;
       cursor: not-allowed;
+    }
+
+    .login-help-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px dashed var(--border-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .login-help-text {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .login-whatsapp-help-btn {
+      width: 100%;
+      text-decoration: none;
+      background: #ffffff;
+      color: #065f46;
+      border: 1.5px solid #34d399;
+      border-radius: 15px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.14);
+      transition: transform 0.16s ease, background 0.2s ease;
+    }
+
+    .login-whatsapp-help-btn:hover {
+      background: #ecfdf5;
+    }
+
+    .login-whatsapp-help-btn:active {
+      transform: scale(0.985);
     }
 
     .login-status-msg {
@@ -1603,7 +1660,7 @@
 
     .form-group label {
       display: block;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       margin-bottom: 4px;
       text-align: right;
@@ -1612,19 +1669,20 @@
 
     .form-group input {
       width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border-light);
+      padding: 9.5px 12px;
+      border: 1.2px solid var(--border-light);
       border-radius: 13px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       outline: none;
       background: #ffffff;
       color: var(--text-main);
-      transition: border-color 0.18s ease;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .form-group input:focus {
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 157, 118, 0.12);
     }
 
     .zones-row {
@@ -1643,6 +1701,7 @@
       font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
 
     .zone-chip.active {
@@ -1655,9 +1714,9 @@
       width: 100%;
       background: #ffffff;
       color: var(--primary-dark);
-      border: 1px dashed var(--primary);
-      border-radius: 12px;
-      padding: 8px 10px;
+      border: 1.5px dashed var(--primary);
+      border-radius: 13px;
+      padding: 8.5px 10px;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
@@ -1665,6 +1724,11 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: background 0.16s ease;
+    }
+
+    .loc-btn:hover {
+      background: rgba(255, 255, 255, 0.85);
     }
 
     .loc-status {
@@ -1915,7 +1979,7 @@
   <div class="login-screen-overlay" id="loginScreenOverlay">
     <div class="login-card">
       <div class="login-brand-head">
-        <div class="login-brand-badge">FROZEN SMILE • قطاعي</div>
+        <div class="login-brand-badge">❄️ FROZEN SMILE • قطاعي</div>
         <h1 class="login-title" id="authScreenTitle">تسجيل عميل جديد</h1>
         <p class="login-subtitle" id="authScreenSubtitle">أدخل بياناتك ليتم حفظها في قائمة العملاء</p>
       </div>
@@ -1991,6 +2055,20 @@
       </form>
 
       <div class="login-status-msg" id="loginStatusMsg"></div>
+
+      <div class="login-help-box">
+        <div class="login-help-text">نسيت كلمة المرور أو واجهتك مشكلة في الدخول؟</div>
+        <a
+          class="login-whatsapp-help-btn"
+          id="authOrderWhatsappHelpBtn"
+          href="https://wa.me/201065759613?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D9%88%D8%A7%D8%AC%D9%87%D8%AA%D9%86%D9%8A%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AF%D8%AE%D9%88%D9%84%20%D8%A3%D9%88%20%D9%86%D8%B3%D9%8A%D8%AA%20%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%B1%20(%D9%82%D8%B7%D8%A7%D8%B9%D9%8A)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>💬</span>
+          <span>تواصل معنا على واتساب (تأكيد الأوردرات)</span>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -2042,7 +2120,7 @@
 
         <div class="drawer-inline-toast" id="drawerPriceUpdatedMsg">تم تحديث السعر</div>
 
-        <a class="drawer-menu-item" id="supportWhatsappBtn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer" onclick="closeSideDrawer(false);">
+        <a class="drawer-menu-item" id="supportWhatsappBtn" href="https://wa.me/201288336007?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer" onclick="closeSideDrawer(false);">
           <span class="drawer-item-left">
             <span>💬</span>
             <span>تواصل معنا</span>
@@ -2383,10 +2461,9 @@
   <script>
     const CONFIG = {
       CUSTOMERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzqPUf9ksYp53KgBfYI61mYI-ZW5FPWbC6WTyujNMEwoIIjLNqyvWM60J6hM3LITlU/exec",
-      CUSTOMERS_CSV_URL: "https://docs.google.com/spreadsheets/d/14LFzaRB01bZDUHDMfQe_xbdyFHcmdxSzQbhzSMaMkPg/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D9%85%D9%84%D8%A7%D8%A1",
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv",
       WHATSAPP_NUMBER: "201065759613",
-      SUPPORT_WHATSAPP_NUMBER: "201065759613",
+      SUPPORT_WHATSAPP_NUMBER: "201288336007",
       IMAGES_FOLDER: "images/",
       DEFAULT_IMG_EXT: ".jpeg"
     };
@@ -2472,106 +2549,6 @@
     let navHistoryDepth = 0;
     let ignoringPopState = false;
     let pendingOrderPayload = null;
-    let statusCheckTimer = null;
-
-    function normalizePhoneDigits(rawPhone) {
-      const digits = String(rawPhone || "")
-        .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-        .replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("20") && digits.length >= 11) return digits.slice(2);
-      return digits.replace(/^0+/, "");
-    }
-
-    function forceBlockedCustomerLogout() {
-      const overlayIds = [
-        "orderPrepareConfirmModal",
-        "profileModal",
-        "pastOrdersModal",
-        "settingsModal",
-        "cartModal",
-        "sideDrawerOverlay"
-      ];
-      overlayIds.forEach((id) => {
-        document.getElementById(id)?.classList.remove("open");
-      });
-      pendingOrderPayload = null;
-      logoutCustomerSession();
-      const statusEl = document.getElementById("loginStatusMsg");
-      if (statusEl) {
-        statusEl.className = "login-status-msg err";
-        statusEl.textContent = "⚠️ عذراً، تم إيقاف حسابك. يرجى التواصل مع الإدارة.";
-      }
-    }
-
-    async function verifyRetailCustomerActiveStatus() {
-      if (!CONFIG.CUSTOMERS_CSV_URL) return true;
-      const cust = getCustomerProfile();
-      if (!cust || !cust.loggedIn) return true;
-
-      const savedCode = String(cust.code || "").trim().toLowerCase();
-      const savedPhoneNorm = normalizePhoneDigits(cust.phone);
-      if (!savedCode && !savedPhoneNorm) return true;
-
-      try {
-        const sep = CONFIG.CUSTOMERS_CSV_URL.includes("?") ? "&" : "?";
-        const bustUrl = `${CONFIG.CUSTOMERS_CSV_URL}${sep}_t=${Date.now()}`;
-        const res = await fetch(bustUrl, { cache: "no-store" });
-        if (!res.ok) return true;
-
-        const csvText = await res.text();
-        if (!csvText || csvText.trim().startsWith("<!")) return true;
-
-        const rows = parseCSV(csvText);
-        if (!Array.isArray(rows) || rows.length < 2) return true;
-
-        const headers = rows[0].map((h) => String(h || "").trim());
-        const idxCode = headers.findIndex((h) => h.includes("كود"));
-        const idxPhone = headers.findIndex((h) => h.includes("الهاتف") || h.includes("الفون") || h.includes("موبايل"));
-        const idxStatus = headers.findIndex((h) => h.includes("الحالة"));
-
-        const colCode = idxCode >= 0 ? idxCode : 0;
-        const colPhone = idxPhone >= 0 ? idxPhone : 2;
-        const colStatus = idxStatus >= 0 ? idxStatus : 7;
-
-        let matchedRow = null;
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          if (!Array.isArray(r) || r.length === 0) continue;
-
-          const rowCode = String(r[colCode] || "").trim().toLowerCase();
-          const rowPhoneNorm = normalizePhoneDigits(r[colPhone]);
-
-          if (savedCode && rowCode && savedCode === rowCode) {
-            matchedRow = r;
-            break;
-          }
-          if (savedPhoneNorm && rowPhoneNorm && savedPhoneNorm === rowPhoneNorm) {
-            matchedRow = r;
-            break;
-          }
-        }
-
-        if (!matchedRow) return true;
-
-        const currentStatus = String(matchedRow[colStatus] || "").trim();
-        if (currentStatus !== "نشط") {
-          forceBlockedCustomerLogout();
-          return false;
-        }
-        return true;
-      } catch (_) {
-        return true;
-      }
-    }
-
-    function startCustomerStatusMonitor() {
-      if (statusCheckTimer) clearInterval(statusCheckTimer);
-      verifyRetailCustomerActiveStatus();
-      statusCheckTimer = setInterval(() => {
-        verifyRetailCustomerActiveStatus();
-      }, 60000);
-    }
 
     function refreshCartDeliveryInfoBox() {
       const boxEl = document.getElementById("cartDeliveryInfoBox");
@@ -2600,10 +2577,7 @@
       textEl.innerHTML = parts.join(" • ");
     }
 
-    async function openOrderPrepareConfirmModal() {
-      const isStillActive = await verifyRetailCustomerActiveStatus();
-      if (!isStillActive) return;
-
+    function openOrderPrepareConfirmModal() {
       const built = buildOrderMessage();
       if (!built) return;
       pendingOrderPayload = built;
@@ -2867,7 +2841,11 @@
       }
 
       switchAuthTab(initialTab === "login" ? "login" : "register");
-      document.getElementById("loginScreenOverlay")?.classList.add("open");
+      const overlay = document.getElementById("loginScreenOverlay");
+      if (overlay) {
+        overlay.classList.add("open");
+        overlay.scrollTop = 0;
+      }
       syncBodyScrollLock();
     }
 
@@ -3086,9 +3064,6 @@
             place: fullAddressText,
             loggedIn: true
           });
-
-          const stillActive = await verifyRetailCustomerActiveStatus();
-          if (!stillActive) return;
 
           if (statusEl) {
             statusEl.className = "login-status-msg";
@@ -3930,7 +3905,6 @@
     }
 
     function openCartModal() {
-      verifyRetailCustomerActiveStatus();
       const saved = getCustomerProfile();
       selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
       refreshCartDeliveryInfoBox();
@@ -4369,9 +4343,15 @@
 
     function applySupportWhatsappNumber() {
       const supportBtn = document.getElementById("supportWhatsappBtn");
-      const num = (CONFIG.WHATSAPP_NUMBER || CONFIG.SUPPORT_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+      const num = (CONFIG.SUPPORT_WHATSAPP_NUMBER || CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
       if (supportBtn && num) {
         supportBtn.href = `https://wa.me/${num}?text=${encodeURIComponent("السلام عليكم، لدي استفسار بخصوص المنتجات")}`;
+      }
+
+      const authHelpBtn = document.getElementById("authOrderWhatsappHelpBtn");
+      const orderNum = (CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
+      if (authHelpBtn && orderNum) {
+        authHelpBtn.href = `https://wa.me/${orderNum}?text=${encodeURIComponent("السلام عليكم، واجهتني مشكلة في الدخول أو نسيت كلمة المرور (قطاعي)")}`;
       }
     }
 
@@ -4457,8 +4437,6 @@
         const savedPlace = (cust.address || cust.place || "").trim();
         if (!cust.loggedIn || !(cust.name || "").trim() || !(cust.phone || "").trim() || !savedPlace) {
           openLoginScreen(false, "register");
-        } else {
-          startCustomerStatusMonitor();
         }
       } catch (err) {
         console.error("Boot error:", err);
