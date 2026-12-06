@@ -49,6 +49,126 @@
       overflow: hidden !important;
     }
 
+    .ban-screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(220, 38, 38, 0.28), transparent 48%),
+        linear-gradient(180deg, #1f070c 0%, #110609 60%, #090305 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .ban-screen-overlay.open {
+      display: flex;
+    }
+
+    .ban-card {
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
+      color: #450a0a;
+      border: 2px solid #f87171;
+      border-radius: 26px;
+      padding: 22px 18px 20px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ban-icon-circle {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 10px 22px rgba(153, 27, 27, 0.35);
+      border: 2px solid #fecaca;
+    }
+
+    .ban-badge {
+      display: inline-block;
+      margin: 0 auto;
+      background: #991b1b;
+      color: #ffffff;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .ban-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #7f1d1d;
+      line-height: 1.35;
+    }
+
+    .ban-desc {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #450a0a;
+      line-height: 1.6;
+      background: #ffffff;
+      border: 1px solid #fca5a5;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .ban-meta {
+      font-size: 11px;
+      font-weight: 800;
+      color: #991b1b;
+    }
+
+    .ban-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .ban-support-btn {
+      width: 100%;
+      text-decoration: none;
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 15px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 6px 16px rgba(21, 128, 61, 0.3);
+    }
+
+    .ban-switch-btn {
+      width: 100%;
+      background: #ffffff;
+      color: #7f1d1d;
+      border: 1.5px solid #f87171;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .order-confirm-toast {
       position: fixed;
       top: 16px;
@@ -1904,6 +2024,27 @@
 </head>
 <body>
 
+  <div class="ban-screen-overlay" id="banScreenOverlay" role="alertdialog" aria-modal="true" aria-labelledby="banScreenTitle">
+    <div class="ban-card">
+      <div class="ban-icon-circle">🚫</div>
+      <div class="ban-badge">الحالة: محظور</div>
+      <h1 class="ban-title" id="banScreenTitle">تم حظر هذا الحساب</h1>
+      <p class="ban-desc" id="banScreenDesc">
+        هذا الحساب محظور حالياً من استخدام التطبيق أو إرسال الطلبات. إذا كنت تعتقد أن هناك خطأ، يرجى التواصل مع الإدارة.
+      </p>
+      <div class="ban-meta" id="banScreenMeta"></div>
+      <div class="ban-actions">
+        <a class="ban-support-btn" id="banSupportWhatsappBtn" href="https://wa.me/201288336007?text=السلام%20عليكم،%20أستفسر%20بخصوص%20حالة%20الحساب" target="_blank" rel="noopener noreferrer">
+          <span>💬</span>
+          <span>التواصل مع الإدارة عبر واتساب</span>
+        </a>
+        <button type="button" class="ban-switch-btn" onclick="switchAccountFromBanScreen()">
+          تبديل الحساب / تسجيل دخول برقم آخر
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="order-confirm-toast" id="orderConfirmToast" role="status" aria-live="polite">
     <div class="order-confirm-toast-text">
       <div class="order-confirm-toast-title" id="orderConfirmToastTitle">✅ تم تأكيد طلبك وفتح واتساب</div>
@@ -2471,6 +2612,113 @@
     let navHistoryDepth = 0;
     let ignoringPopState = false;
     let pendingOrderPayload = null;
+    let isCurrentUserBanned = false;
+
+    function isAccountBlockedByStatus(rawStatus, rawBlockedFlag) {
+      if (rawBlockedFlag === true) return true;
+      const s = String(rawStatus || "").trim().toLowerCase();
+      if (!s) return false;
+      return (
+        s === "محظور" ||
+        s === "موقوف" ||
+        s === "blocked" ||
+        s === "banned" ||
+        s === "ban" ||
+        s === "inactive" ||
+        s === "suspended"
+      );
+    }
+
+    function applyBannedAccountState(reasonMsg = "", metaText = "") {
+      isCurrentUserBanned = true;
+      saveCustomerProfile({ banned: true, accountStatus: "محظور" });
+
+      const descEl = document.getElementById("banScreenDesc");
+      const metaEl = document.getElementById("banScreenMeta");
+      const profile = getCustomerProfile();
+
+      if (descEl && reasonMsg) {
+        descEl.textContent = reasonMsg;
+      }
+      if (metaEl) {
+        const parts = [];
+        if (profile.name) parts.push(`الاسم: ${profile.name}`);
+        if (profile.code) parts.push(`الكود: ${profile.code}`);
+        if (profile.phone) parts.push(`الهاتف: ${profile.phone}`);
+        metaEl.textContent = metaText || parts.join(" • ");
+      }
+
+      document.getElementById("loginScreenOverlay")?.classList.remove("open");
+      document.getElementById("orderPrepareConfirmModal")?.classList.remove("open");
+      document.getElementById("cartModal")?.classList.remove("open");
+      document.getElementById("profileModal")?.classList.remove("open");
+      document.getElementById("pastOrdersModal")?.classList.remove("open");
+      document.getElementById("settingsModal")?.classList.remove("open");
+      document.getElementById("sideDrawerOverlay")?.classList.remove("open");
+
+      document.getElementById("banScreenOverlay")?.classList.add("open");
+      syncBodyScrollLock();
+    }
+
+    function clearBannedAccountState() {
+      isCurrentUserBanned = false;
+      document.getElementById("banScreenOverlay")?.classList.remove("open");
+      syncBodyScrollLock();
+    }
+
+    function switchAccountFromBanScreen() {
+      clearBannedAccountState();
+      customerLocationUrl = "";
+      loginCapturedLocationUrl = "";
+      try {
+        localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
+      } catch (_) {}
+      updateDrawerCustomerCard();
+      refreshCartDeliveryInfoBox();
+      openLoginScreen(true, "login");
+    }
+
+    async function checkSavedCustomerStatusFromServer() {
+      const cust = getCustomerProfile();
+      if (!cust || (!cust.phone && !cust.code)) return;
+
+      if (cust.banned === true || isAccountBlockedByStatus(cust.accountStatus, cust.banned)) {
+        applyBannedAccountState();
+        return;
+      }
+
+      try {
+        const result = await postToCustomersScript({
+          action: "checkStatus",
+          phone: cust.phone || "",
+          code: cust.code || ""
+        });
+        if (!result) return;
+
+        const statusVal =
+          result.status ||
+          result.accountStatus ||
+          result.customer?.status ||
+          result.customer?.["الحالة"] ||
+          "";
+        const isBlocked =
+          result.banned === true ||
+          result.blocked === true ||
+          result.status === "blocked" ||
+          result.status === "banned" ||
+          isAccountBlockedByStatus(statusVal, false);
+
+        if (isBlocked) {
+          applyBannedAccountState(
+            result.message || "هذا الحساب محظور من الإدارة ولا يمكنه استخدام التطبيق أو إرسال الطلبات."
+          );
+        } else if (statusVal) {
+          saveCustomerProfile({ accountStatus: statusVal, banned: false });
+        }
+      } catch (_) {
+        // تجاهل أخطاء الشبكة المؤقتة عند الفحص الخلفي
+      }
+    }
 
     function refreshCartDeliveryInfoBox() {
       const boxEl = document.getElementById("cartDeliveryInfoBox");
@@ -2500,6 +2748,10 @@
     }
 
     function openOrderPrepareConfirmModal() {
+      if (isCurrentUserBanned) {
+        applyBannedAccountState();
+        return;
+      }
       const built = buildOrderMessage();
       if (!built) return;
       pendingOrderPayload = built;
@@ -2538,6 +2790,10 @@
     }
 
     function confirmAndDispatchOrder() {
+      if (isCurrentUserBanned) {
+        applyBannedAccountState();
+        return;
+      }
       const built = pendingOrderPayload || buildOrderMessage();
       if (!built) {
         closeOrderPrepareConfirmModal(true);
@@ -2621,6 +2877,10 @@
     }
 
     function closeTopmostOpenOverlayFromBack() {
+      if (isCurrentUserBanned || document.getElementById("banScreenOverlay")?.classList.contains("open")) {
+        syncBodyScrollLock();
+        return true;
+      }
       if (document.getElementById("orderPrepareConfirmModal")?.classList.contains("open")) {
         document.getElementById("orderPrepareConfirmModal").classList.remove("open");
         pendingOrderPayload = null;
@@ -2679,6 +2939,7 @@
 
     function syncBodyScrollLock() {
       const hasOpenOverlay = Boolean(
+        document.getElementById("banScreenOverlay")?.classList.contains("open") ||
         document.getElementById("loginScreenOverlay")?.classList.contains("open") ||
         document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
@@ -2741,6 +3002,10 @@
     }
 
     function openLoginScreen(forceFresh = false, initialTab = "register") {
+      if (isCurrentUserBanned) {
+        applyBannedAccountState();
+        return;
+      }
       if (forceFresh) {
         clearLoginFormFields();
       } else {
@@ -2776,6 +3041,7 @@
 
     function logoutCustomerSession() {
       closeSideDrawer(false);
+      clearBannedAccountState();
       customerLocationUrl = "";
       loginCapturedLocationUrl = "";
       try {
@@ -2897,19 +3163,39 @@
           notes: finalLocation ? `موقع GPS: ${finalLocation}` : ""
         });
 
-        if (result && result.status === "success") {
-          const custCode = result.customer?.code || "";
-          saveCustomerProfile({
-            code: custCode,
-            name: fullName,
-            phone: result.customer?.phone || phone,
-            village: village,
-            address: fullAddressText,
-            place: fullAddressText,
-            locationUrl: finalLocation,
-            loggedIn: true
-          });
+        const custCode = result?.customer?.code || "";
+        const statusVal =
+          result?.status ||
+          result?.accountStatus ||
+          result?.customer?.status ||
+          result?.customer?.["الحالة"] ||
+          "";
 
+        saveCustomerProfile({
+          code: custCode,
+          name: fullName,
+          phone: result?.customer?.phone || phone,
+          village: village,
+          address: fullAddressText,
+          place: fullAddressText,
+          locationUrl: finalLocation,
+          accountStatus: statusVal || "نشط",
+          banned: false,
+          loggedIn: true
+        });
+
+        if (
+          result?.banned === true ||
+          result?.blocked === true ||
+          result?.status === "blocked" ||
+          result?.status === "banned" ||
+          isAccountBlockedByStatus(statusVal, false)
+        ) {
+          applyBannedAccountState(result?.message || "هذا الحساب محظور من استخدام التطبيق.");
+          return;
+        }
+
+        if (result && result.status === "success") {
           if (finalLocation) {
             updateLocationStatusUI("تم تحديد الموقع", false, finalLocation);
           }
@@ -2967,12 +3253,47 @@
           password: password
         });
 
-        if (result && result.status === "success" && result.customer) {
-          const c = result.customer;
+        const c = result?.customer || {};
+        const statusVal =
+          result?.status ||
+          result?.accountStatus ||
+          c.status ||
+          c["الحالة"] ||
+          "";
+
+        const isBlocked =
+          result?.banned === true ||
+          result?.blocked === true ||
+          result?.status === "blocked" ||
+          result?.status === "banned" ||
+          isAccountBlockedByStatus(statusVal, false);
+
+        if (isBlocked) {
           const fullAddressText = c.address
             ? (c.village && !c.address.includes(c.village) ? `${c.village} - ${c.address}` : c.address)
             : (c.village || "");
 
+          saveCustomerProfile({
+            code: c.code || "",
+            name: c.fullName || c.name || "",
+            phone: c.phone || phone,
+            village: c.village || "",
+            address: fullAddressText,
+            place: fullAddressText,
+            accountStatus: statusVal || "محظور",
+            banned: true,
+            loggedIn: true
+          });
+          applyBannedAccountState(result?.message || "هذا الحساب محظور من الإدارة ولا يمكنه الدخول.");
+          return;
+        }
+
+        if (result && result.status === "success" && result.customer) {
+          const fullAddressText = c.address
+            ? (c.village && !c.address.includes(c.village) ? `${c.village} - ${c.address}` : c.address)
+            : (c.village || "");
+
+          clearBannedAccountState();
           saveCustomerProfile({
             code: c.code || "",
             name: c.fullName || "",
@@ -2980,6 +3301,8 @@
             village: c.village || "",
             address: fullAddressText,
             place: fullAddressText,
+            accountStatus: statusVal || "نشط",
+            banned: false,
             loggedIn: true
           });
 
@@ -3090,6 +3413,7 @@
     }
 
     function openPastOrdersModal() {
+      if (isCurrentUserBanned) { applyBannedAccountState(); return; }
       closeSideDrawer(false);
       renderPastOrdersModal();
       const modalEl = document.getElementById("pastOrdersModal");
@@ -3164,6 +3488,7 @@
     }
 
     function reorderFromHistory(orderId) {
+      if (isCurrentUserBanned) { applyBannedAccountState(); return; }
       const orders = getPastOrders();
       const target = orders.find((o) => String(o.id) === String(orderId));
       if (!target || !Array.isArray(target.items)) return;
@@ -3242,6 +3567,7 @@
     }
 
     function openSideDrawer() {
+      if (isCurrentUserBanned) { applyBannedAccountState(); return; }
       updateDrawerCustomerCard();
       updatePastOrdersBadge();
       const overlay = document.getElementById("sideDrawerOverlay");
@@ -3756,6 +4082,10 @@
     }
 
     function updateCartQty(product, unit, delta) {
+      if (isCurrentUserBanned) {
+        applyBannedAccountState();
+        return false;
+      }
       if (product.available === false && delta > 0) return false;
       const key = getCartKey(product.id, unit);
       const price = getUnitPriceValue(product, unit);
@@ -3823,6 +4153,7 @@
     }
 
     function openCartModal() {
+      if (isCurrentUserBanned) { applyBannedAccountState(); return; }
       const saved = getCustomerProfile();
       selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
       refreshCartDeliveryInfoBox();
@@ -4121,6 +4452,7 @@
     }
 
     function openProfileEditorModal() {
+      if (isCurrentUserBanned) { applyBannedAccountState(); return; }
       closeSideDrawer(false);
       const data = getCustomerProfile();
       document.getElementById("editCustName").value = data.name || "";
@@ -4153,6 +4485,7 @@
     }
 
     function saveProfileFromModal() {
+      if (isCurrentUserBanned) { applyBannedAccountState(); return; }
       const name = (document.getElementById("editCustName")?.value || "").trim();
       const phone = (document.getElementById("editCustPhone")?.value || "").trim();
       const address = (document.getElementById("editCustAddress")?.value || "").trim();
@@ -4198,6 +4531,10 @@
     }
 
     function buildOrderMessage() {
+      if (isCurrentUserBanned) {
+        applyBannedAccountState();
+        return null;
+      }
       const items = Object.values(cart);
       if (items.length === 0) { alert("من فضلك أضف أصنافاً إلى السلة أولاً."); return null; }
 
@@ -4260,10 +4597,15 @@
     }
 
     function applySupportWhatsappNumber() {
-      const supportBtn = document.getElementById("supportWhatsappBtn");
       const num = (CONFIG.SUPPORT_WHATSAPP_NUMBER || CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
-      if (supportBtn && num) {
+      if (!num) return;
+      const supportBtn = document.getElementById("supportWhatsappBtn");
+      if (supportBtn) {
         supportBtn.href = `https://wa.me/${num}?text=${encodeURIComponent("السلام عليكم، لدي استفسار بخصوص المنتجات")}`;
+      }
+      const banSupportBtn = document.getElementById("banSupportWhatsappBtn");
+      if (banSupportBtn) {
+        banSupportBtn.href = `https://wa.me/${num}?text=${encodeURIComponent("السلام عليكم، أستفسر بخصوص حالة الحساب")}`;
       }
     }
 
@@ -4320,6 +4662,7 @@
 
     async function forceRefreshSheet() {
       await loadProducts();
+      await checkSavedCustomerStatusFromServer();
       showDrawerPriceToast("تم تحديث السعر");
     }
 
@@ -4346,9 +4689,16 @@
         startHeaderSlider();
 
         const cust = getCustomerProfile();
+        if (cust.banned === true || isAccountBlockedByStatus(cust.accountStatus, cust.banned)) {
+          applyBannedAccountState();
+          return;
+        }
+
         const savedPlace = (cust.address || cust.place || "").trim();
         if (!cust.loggedIn || !(cust.name || "").trim() || !(cust.phone || "").trim() || !savedPlace) {
           openLoginScreen(false, "register");
+        } else {
+          checkSavedCustomerStatusFromServer();
         }
       } catch (err) {
         console.error("Boot error:", err);
