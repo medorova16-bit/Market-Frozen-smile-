@@ -518,13 +518,17 @@
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+      touch-action: pan-y;
     }
 
     .marquee-track {
       display: flex;
       width: max-content;
       animation: marqueeScroll 38s linear infinite;
+      animation-play-state: running !important;
       will-change: transform;
+      pointer-events: none;
     }
 
     .marquee-text {
@@ -2562,6 +2566,24 @@
     let ignoringPopState = false;
     let pendingOrderPayload = null;
 
+    function keepMarqueeAlwaysRunning() {
+      const track = document.querySelector(".marquee-track");
+      if (!track) return;
+
+      const forceRun = () => {
+        track.style.animationPlayState = "running";
+      };
+
+      forceRun();
+      document.addEventListener("touchstart", forceRun, { passive: true });
+      document.addEventListener("touchend", forceRun, { passive: true });
+      document.addEventListener("touchcancel", forceRun, { passive: true });
+      document.addEventListener("pointerdown", forceRun, { passive: true });
+      document.addEventListener("pointerup", forceRun, { passive: true });
+
+      setInterval(forceRun, 1500);
+    }
+
     function refreshCartDeliveryInfoBox() {
       const boxEl = document.getElementById("cartDeliveryInfoBox");
       const textEl = document.getElementById("cartDeliveryInfoText");
@@ -4444,6 +4466,7 @@
         loadCustomerData();
         loadProducts();
         startHeaderSlider();
+        keepMarqueeAlwaysRunning();
 
         const cust = getCustomerProfile();
         const savedPlace = (cust.address || cust.place || "").trim();
