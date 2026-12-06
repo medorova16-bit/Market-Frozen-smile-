@@ -35,21 +35,6 @@
       padding: 0;
       font-family: 'Cairo', sans-serif;
       -webkit-tap-highlight-color: transparent;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    input,
-    textarea,
-    [contenteditable="true"] {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
-      -webkit-touch-callout: default;
     }
 
     body {
@@ -62,6 +47,85 @@
 
     body.modal-lock-scroll {
       overflow: hidden !important;
+    }
+
+    .blocked-screen-overlay {
+      position: fixed;
+      inset: 0;
+      min-height: 100dvh;
+      z-index: 999;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(239, 68, 68, 0.25), transparent 42%),
+        linear-gradient(180deg, #1f090d 0%, #091e28 55%, #04131b 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .blocked-screen-overlay.open {
+      display: flex;
+    }
+
+    .blocked-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff5f5 100%);
+      color: var(--text-main);
+      border: 2px solid #fca5a5;
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .blocked-icon-box {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: #fee2e2;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+      font-size: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .blocked-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #b91c1c;
+      line-height: 1.35;
+    }
+
+    .blocked-desc {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .blocked-support-btn {
+      margin-top: 6px;
+      width: 100%;
+      text-decoration: none;
+      background: linear-gradient(180deg, #16b386 0%, #0d946e 100%);
+      color: #ffffff;
+      border: 1px solid #a7f3d0;
+      border-radius: 15px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(13, 148, 110, 0.28);
     }
 
     .order-confirm-toast {
@@ -518,17 +582,16 @@
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-      pointer-events: none;
-      touch-action: pan-y;
     }
 
     .marquee-track {
       display: flex;
       width: max-content;
       animation: marqueeScroll 38s linear infinite;
-      animation-play-state: running !important;
-      will-change: transform;
-      pointer-events: none;
+    }
+
+    .marquee-strip:hover .marquee-track {
+      animation-play-state: paused;
     }
 
     .marquee-text {
@@ -1984,6 +2047,24 @@
 </head>
 <body>
 
+  <div class="blocked-screen-overlay" id="blockedScreenOverlay" role="alertdialog" aria-modal="true" aria-labelledby="blockedScreenTitle">
+    <div class="blocked-card">
+      <div class="blocked-icon-box">🚫</div>
+      <h1 class="blocked-title" id="blockedScreenTitle">تم حظرك من استخدام التطبيق</h1>
+      <p class="blocked-desc" id="blockedScreenMessage">تم حظرك من استخدام التطبيق</p>
+      <a
+        class="blocked-support-btn"
+        id="blockedSupportWhatsappBtn"
+        href="https://wa.me/201288336007?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AA%D9%85%20%D8%A5%D9%8A%D9%82%D8%A7%D9%81%20%D8%AD%D8%B3%D8%A7%D8%A8%D9%8A%20%D9%81%D9%8A%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B9%D9%8A%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span>💬</span>
+        <span>تواصل مع الإدارة عبر واتساب</span>
+      </a>
+    </div>
+  </div>
+
   <div class="order-confirm-toast" id="orderConfirmToast" role="status" aria-live="polite">
     <div class="order-confirm-toast-text">
       <div class="order-confirm-toast-title" id="orderConfirmToastTitle">✅ تم تأكيد طلبك وفتح واتساب</div>
@@ -2475,8 +2556,10 @@
   </div>
 
   <script>
+    const BLOCK_MESSAGE_TEXT = "تم حظرك من استخدام التطبيق";
+
     const CONFIG = {
-      CUSTOMERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzqPUf9ksYp53KgBfYI61mYI-ZW5FPWbC6WTyujNMEwoIIjLNqyvWM60J6hM3LITlU/exec",
+      CUSTOMERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxnb6M__mQhtBdBY86F2yuo00NTvqmfzCKNR7f2e8w7JlLrrbWCN2WHmuYwCN8758K75g/exec",
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv",
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
@@ -2565,23 +2648,84 @@
     let navHistoryDepth = 0;
     let ignoringPopState = false;
     let pendingOrderPayload = null;
+    let isUserBlocked = false;
 
-    function keepMarqueeAlwaysRunning() {
-      const track = document.querySelector(".marquee-track");
-      if (!track) return;
+    function closeAllActiveOverlaysForLogout() {
+      [
+        "orderPrepareConfirmModal",
+        "cartModal",
+        "pastOrdersModal",
+        "profileModal",
+        "settingsModal",
+        "sideDrawerOverlay"
+      ].forEach((id) => {
+        document.getElementById(id)?.classList.remove("open");
+      });
+      pendingOrderPayload = null;
+      document.getElementById("drawerPriceUpdatedMsg")?.classList.remove("show");
+    }
 
-      const forceRun = () => {
-        track.style.animationPlayState = "running";
-      };
+    function forceLogoutBlocked(msg) {
+      const finalMsg = (msg && String(msg).trim()) || BLOCK_MESSAGE_TEXT;
+      isUserBlocked = true;
+      customerLocationUrl = "";
+      loginCapturedLocationUrl = "";
 
-      forceRun();
-      document.addEventListener("touchstart", forceRun, { passive: true });
-      document.addEventListener("touchend", forceRun, { passive: true });
-      document.addEventListener("touchcancel", forceRun, { passive: true });
-      document.addEventListener("pointerdown", forceRun, { passive: true });
-      document.addEventListener("pointerup", forceRun, { passive: true });
+      try {
+        localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
+        sessionStorage.removeItem(STORAGE_KEYS.CUSTOMER);
+      } catch (_) {}
 
-      setInterval(forceRun, 1500);
+      closeAllActiveOverlaysForLogout();
+      clearLoginFormFields();
+      document.getElementById("loginScreenOverlay")?.classList.remove("open");
+      updateDrawerCustomerCard();
+      refreshCartDeliveryInfoBox();
+
+      const blockedOverlay = document.getElementById("blockedScreenOverlay");
+      const blockedMsgEl = document.getElementById("blockedScreenMessage");
+      if (blockedMsgEl) blockedMsgEl.textContent = finalMsg;
+      if (blockedOverlay) blockedOverlay.classList.add("open");
+
+      syncBodyScrollLock();
+    }
+
+    function hideBlockedScreen() {
+      isUserBlocked = false;
+      document.getElementById("blockedScreenOverlay")?.classList.remove("open");
+      syncBodyScrollLock();
+    }
+
+    async function verifyCurrentCustomerStatus() {
+      const profile = getCustomerProfile();
+      const phone = (profile.phone || "").trim();
+      const code = (profile.code || "").trim();
+
+      if (!phone && !code) {
+        if (!isUserBlocked) hideBlockedScreen();
+        return true;
+      }
+
+      try {
+        const res = await postToCustomersScript({
+          action: "check_status",
+          phone: phone,
+          code: code
+        });
+
+        if (res && res.blocked === true) {
+          forceLogoutBlocked(res.message || BLOCK_MESSAGE_TEXT);
+          return false;
+        }
+
+        if (isUserBlocked && res && res.status === "success") {
+          hideBlockedScreen();
+          openLoginScreen(true, "login");
+        }
+        return true;
+      } catch (_) {
+        return !isUserBlocked;
+      }
     }
 
     function refreshCartDeliveryInfoBox() {
@@ -2611,7 +2755,10 @@
       textEl.innerHTML = parts.join(" • ");
     }
 
-    function openOrderPrepareConfirmModal() {
+    async function openOrderPrepareConfirmModal() {
+      const allowed = await verifyCurrentCustomerStatus();
+      if (!allowed) return;
+
       const built = buildOrderMessage();
       if (!built) return;
       pendingOrderPayload = built;
@@ -2649,7 +2796,10 @@
       if (e.target.id === "orderPrepareConfirmModal") closeOrderPrepareConfirmModal(true);
     }
 
-    function confirmAndDispatchOrder() {
+    async function confirmAndDispatchOrder() {
+      const allowed = await verifyCurrentCustomerStatus();
+      if (!allowed) return;
+
       const built = pendingOrderPayload || buildOrderMessage();
       if (!built) {
         closeOrderPrepareConfirmModal(true);
@@ -2733,6 +2883,10 @@
     }
 
     function closeTopmostOpenOverlayFromBack() {
+      if (document.getElementById("blockedScreenOverlay")?.classList.contains("open")) {
+        syncBodyScrollLock();
+        return true;
+      }
       if (document.getElementById("orderPrepareConfirmModal")?.classList.contains("open")) {
         document.getElementById("orderPrepareConfirmModal").classList.remove("open");
         pendingOrderPayload = null;
@@ -2791,6 +2945,7 @@
 
     function syncBodyScrollLock() {
       const hasOpenOverlay = Boolean(
+        document.getElementById("blockedScreenOverlay")?.classList.contains("open") ||
         document.getElementById("loginScreenOverlay")?.classList.contains("open") ||
         document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
@@ -2853,6 +3008,11 @@
     }
 
     function openLoginScreen(forceFresh = false, initialTab = "register") {
+      if (isUserBlocked) {
+        forceLogoutBlocked(BLOCK_MESSAGE_TEXT);
+        return;
+      }
+
       if (forceFresh) {
         clearLoginFormFields();
       } else {
@@ -2896,6 +3056,7 @@
       loginCapturedLocationUrl = "";
       try {
         localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
+        sessionStorage.removeItem(STORAGE_KEYS.CUSTOMER);
       } catch (_) {}
       updateDrawerCustomerCard();
       refreshCartDeliveryInfoBox();
@@ -3013,7 +3174,13 @@
           notes: finalLocation ? `موقع GPS: ${finalLocation}` : ""
         });
 
+        if (result && result.blocked === true) {
+          forceLogoutBlocked(result.message || BLOCK_MESSAGE_TEXT);
+          return;
+        }
+
         if (result && result.status === "success") {
+          hideBlockedScreen();
           const custCode = result.customer?.code || "";
           saveCustomerProfile({
             code: custCode,
@@ -3083,7 +3250,13 @@
           password: password
         });
 
+        if (result && result.blocked === true) {
+          forceLogoutBlocked(result.message || BLOCK_MESSAGE_TEXT);
+          return;
+        }
+
         if (result && result.status === "success" && result.customer) {
+          hideBlockedScreen();
           const c = result.customer;
           const fullAddressText = c.address
             ? (c.village && !c.address.includes(c.village) ? `${c.village} - ${c.address}` : c.address)
@@ -3358,6 +3531,10 @@
     }
 
     function openSideDrawer() {
+      if (isUserBlocked) {
+        forceLogoutBlocked(BLOCK_MESSAGE_TEXT);
+        return;
+      }
       updateDrawerCustomerCard();
       updatePastOrdersBadge();
       const overlay = document.getElementById("sideDrawerOverlay");
@@ -3872,6 +4049,10 @@
     }
 
     function updateCartQty(product, unit, delta) {
+      if (isUserBlocked) {
+        forceLogoutBlocked(BLOCK_MESSAGE_TEXT);
+        return false;
+      }
       if (product.available === false && delta > 0) return false;
       const key = getCartKey(product.id, unit);
       const price = getUnitPriceValue(product, unit);
@@ -3939,6 +4120,10 @@
     }
 
     function openCartModal() {
+      if (isUserBlocked) {
+        forceLogoutBlocked(BLOCK_MESSAGE_TEXT);
+        return;
+      }
       const saved = getCustomerProfile();
       selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
       refreshCartDeliveryInfoBox();
@@ -4377,9 +4562,13 @@
 
     function applySupportWhatsappNumber() {
       const supportBtn = document.getElementById("supportWhatsappBtn");
+      const blockedBtn = document.getElementById("blockedSupportWhatsappBtn");
       const num = (CONFIG.SUPPORT_WHATSAPP_NUMBER || CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
       if (supportBtn && num) {
         supportBtn.href = `https://wa.me/${num}?text=${encodeURIComponent("السلام عليكم، لدي استفسار بخصوص المنتجات")}`;
+      }
+      if (blockedBtn && num) {
+        blockedBtn.href = `https://wa.me/${num}?text=${encodeURIComponent("السلام عليكم، تم إيقاف حسابي في تطبيق القطاعي وأرغب في الاستفسار")}`;
       }
 
       const authHelpBtn = document.getElementById("authOrderWhatsappHelpBtn");
@@ -4441,6 +4630,8 @@
     }
 
     async function forceRefreshSheet() {
+      const allowed = await verifyCurrentCustomerStatus();
+      if (!allowed) return;
       await loadProducts();
       showDrawerPriceToast("تم تحديث السعر");
     }
@@ -4457,6 +4648,16 @@
       if (e.target.id === "settingsModal") closeSettingsModal(true);
     }
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        verifyCurrentCustomerStatus();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      verifyCurrentCustomerStatus();
+    });
+
     function bootApp() {
       try {
         ensureAppBaseHistoryTrap();
@@ -4466,12 +4667,13 @@
         loadCustomerData();
         loadProducts();
         startHeaderSlider();
-        keepMarqueeAlwaysRunning();
 
         const cust = getCustomerProfile();
         const savedPlace = (cust.address || cust.place || "").trim();
         if (!cust.loggedIn || !(cust.name || "").trim() || !(cust.phone || "").trim() || !savedPlace) {
           openLoginScreen(false, "register");
+        } else {
+          verifyCurrentCustomerStatus();
         }
       } catch (err) {
         console.error("Boot error:", err);
