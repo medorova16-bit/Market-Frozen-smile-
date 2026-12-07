@@ -2790,30 +2790,15 @@
 
   <script>
     const CONFIG = {
-      SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/export?format=csv",
+      SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbztWZfRhnfLlAxW80Qoo5r8TpbzSx3eQ-52MKCs9U3knkzMgXY4lDxir7GlVNkXaDpZ/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
-      IMAGES_FOLDER: "images/",
+      IMAGES_FOLDER: "",
       DEFAULT_IMG_EXT: ".jpeg"
     };
-
-    const FALLBACK_PRODUCTS = [
-      { id: "101", name: "ستربس اطياب حار", category: "الاستربس والبانيه", unitPrice: 178, available: true, stockQty: 5 },
-      { id: "102", name: "ستربس سمارت", category: "الاستربس والبانيه", unitPrice: 229.5, available: false },
-      { id: "103", name: "ستربس برسكت", category: "الاستربس والبانيه", unitPrice: 185, available: true },
-      { id: "104", name: "ستربس جوسي", category: "الاستربس والبانيه", unitPrice: 122, available: true },
-      { id: "105", name: "ستربس الحريف", category: "الاستربس والبانيه", unitPrice: 190, available: true },
-      { id: "106", name: "ستربس سوجود", category: "الاستربس والبانيه", unitPrice: 186, available: true },
-      { id: "107", name: "ستربس ولعتين", category: "الاستربس والبانيه", unitPrice: 292, available: true },
-      { id: "108", name: "بانيه شهد علب", category: "الاستربس والبانيه", unitPrice: 223, available: true },
-      { id: "201", name: "برجر جبنه فحم سوبر فريز", category: "قسم البرجر", unitPrice: 227, available: true },
-      { id: "301", name: "كفته علي الفحم سوبر فريز", category: "الكفتة", unitPrice: 202, available: true },
-      { id: "602", name: "سمك فيليه الجزيره", category: "قسم الأسماك والجمبري", unitPrice: 157, available: true },
-      { id: "801", name: "موتزرلا ايفو كيلو", category: "الجبن والموتزريلا", unitPrice: 224, available: true }
-    ];
 
     const STORAGE_KEYS = {
       CART: "frozen_smile_retail_cart_v1",
@@ -3171,8 +3156,11 @@
         urls.push(`./${idStr}.jpeg`);
         urls.push(`./${idStr}.jpg`);
         urls.push(`./${idStr}.png`);
-        urls.push(`./${CONFIG.IMAGES_FOLDER}${idStr}.jpeg`);
-        urls.push(`./${CONFIG.IMAGES_FOLDER}${idStr}.jpg`);
+        if (CONFIG.IMAGES_FOLDER) {
+          const cleanFolder = CONFIG.IMAGES_FOLDER.replace(/^\/+|\/+$/g, "");
+          urls.push(`./${cleanFolder}/${idStr}.jpeg`);
+          urls.push(`./${cleanFolder}/${idStr}.jpg`);
+        }
       }
 
       urls.push("./111.jpeg");
@@ -3779,7 +3767,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=7").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=8").catch(() => {});
       });
     }
 
@@ -3801,10 +3789,9 @@
       if (rawVal === null || rawVal === undefined) return 0;
       const cleaned = String(rawVal)
         .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-        .replace(/٫/g, ".")
-        .replace(/[,،\s]/g, "")
+        .replace(/[٫،,]/g, ".")
         .replace(/[^0-9.-]/g, "");
-      const num = Number(cleaned);
+      const num = parseFloat(cleaned);
       return Number.isFinite(num) ? num : 0;
     }
 
@@ -3875,8 +3862,8 @@
 
     function safeRenderAll() {
       try {
-        if (!Array.isArray(allProducts) || allProducts.length === 0) {
-          allProducts = [...FALLBACK_PRODUCTS];
+        if (!Array.isArray(allProducts)) {
+          allProducts = [];
         }
         syncCartWithLatestProducts();
         renderCategories();
@@ -3889,10 +3876,15 @@
 
     async function loadProducts() {
       const cached = loadCachedProducts();
-      allProducts = cached ? [...cached] : [...FALLBACK_PRODUCTS];
-      safeRenderAll();
+      if (Array.isArray(cached) && cached.length > 0) {
+        allProducts = [...cached];
+        safeRenderAll();
+      }
 
-      if (!CONFIG.SHEET_CSV_URL) return;
+      if (!CONFIG.SHEET_CSV_URL) {
+        safeRenderAll();
+        return;
+      }
 
       try {
         const sep = CONFIG.SHEET_CSV_URL.includes("?") ? "&" : "?";
@@ -3900,14 +3892,20 @@
         const res = await fetch(bustUrl, { cache: "no-store" });
         if (!res.ok) throw new Error("Network response was not ok");
         const text = await res.text();
-        const rows = parseCSV(text);
-        if (!Array.isArray(rows) || rows.length < 2) return;
+        if (!text || /^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
+          throw new Error("CSV response is HTML");
+        }
 
-        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const rows = parseCSV(text);
+        if (!Array.isArray(rows) || rows.length < 2) {
+          throw new Error("CSV rows missing");
+        }
+
+        const headers = rows[0].map((h) => String(h || "").replace(/^\uFEFF/, "").trim().toLowerCase());
         const idxId = headers.indexOf("id");
         const idxName = headers.indexOf("name");
         const idxCat = headers.indexOf("category");
-        const idxUnitPrice = headers.indexOf("unitprice") >= 0 ? headers.indexOf("unitprice") : headers.indexOf("price");
+        const idxPrice = headers.indexOf("price") >= 0 ? headers.indexOf("price") : headers.indexOf("unitprice");
         const idxAvail = headers.indexOf("available");
         const idxImage = headers.indexOf("image") >= 0 ? headers.indexOf("image") : headers.indexOf("img");
         const stockColCandidates = ["stock", "stockqty", "stock_qty", "qty", "quantity", "inventory", "المخزن", "الكمية"];
@@ -3924,20 +3922,22 @@
         for (let i = 1; i < rows.length; i++) {
           const r = rows[i];
           if (!Array.isArray(r)) continue;
-          const name = idxName >= 0 ? (r[idxName] || "").trim() : "";
+          const name = idxName >= 0 ? String(r[idxName] || "").trim() : "";
           if (!name) continue;
 
           const hasStockCol = idxStock >= 0 && String(r[idxStock] ?? "").trim() !== "";
           const stockQty = hasStockCol ? Math.max(0, parseNumber(r[idxStock])) : null;
 
-          const availVal = idxAvail >= 0 ? (r[idxAvail] || "").trim().toLowerCase() : "true";
-          const flagAvailable = !(availVal === "false" || availVal === "0" || availVal === "لا" || availVal === "no" || availVal === "غير متاح" || availVal === "نفذ");
+          const availVal = idxAvail >= 0 ? String(r[idxAvail] || "").trim().toLowerCase() : "";
+          const flagAvailable = availVal === ""
+            ? true
+            : !["false", "0", "لا", "no", "غير متاح", "نفذ"].includes(availVal);
           const isAvailable = hasStockCol ? (flagAvailable && stockQty > 0) : flagAvailable;
 
-          const id = idxId >= 0 && r[idxId] ? r[idxId].trim() : String(i);
-          const category = idxCat >= 0 && r[idxCat] ? r[idxCat].trim() : "المتنوعات";
-          const unitPrice = idxUnitPrice >= 0 ? parseNumber(r[idxUnitPrice]) : 0;
-          const image = idxImage >= 0 ? (r[idxImage] || "").trim() : "";
+          const id = idxId >= 0 && String(r[idxId] || "").trim() ? String(r[idxId]).trim() : String(i);
+          const category = idxCat >= 0 && String(r[idxCat] || "").trim() ? String(r[idxCat]).trim() : "المتنوعات";
+          const unitPrice = idxPrice >= 0 ? parseNumber(r[idxPrice]) : 0;
+          const image = idxImage >= 0 ? String(r[idxImage] || "").trim() : "";
 
           if (unitPrice <= 0) continue;
 
@@ -3949,12 +3949,14 @@
           const nextSignature = JSON.stringify(parsed);
           allProducts = parsed;
           saveCachedProducts(parsed);
-          if (prevSignature !== nextSignature) {
+          if (prevSignature !== nextSignature || document.querySelector("#productsList .status-msg")) {
             safeRenderAll();
           }
+        } else {
+          safeRenderAll();
         }
       } catch (err) {
-        console.warn("Using fallback products list:", err.message);
+        console.warn("Failed to load sheet products:", err.message || err);
         safeRenderAll();
       }
     }
@@ -5260,4 +5262,64 @@
         syncBodyScrollLock();
         startWholesaleBanWatcher();
       } catch (_) {
-        showAuthStatus("تعذر الاتصال بخ
+        showAuthStatus("تعذر الاتصال بخادم التحقق. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "تسجيل الدخول"; }
+      }
+    }
+
+    function lockWholesaleSession() {
+      revokeLegacyRegistrations();
+      localStorage.removeItem(RETAIL_SESSION_KEY);
+      setRegisteredBannerVisible(false);
+      hideAuthStatus();
+      closeSettingsModal(false);
+      closeProfileModal(false);
+      closePastOrdersModal(false);
+      closeCartModal(false);
+
+      switchAuthGateMode("login");
+      refreshGateReloginView();
+
+      document.getElementById("wholesaleAuthGate")?.classList.add("active");
+      syncBodyScrollLock();
+      const input = document.getElementById("gateOtpInput");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function bootApp() {
+      try {
+        ensureAppBaseHistoryTrap();
+        revokeLegacyRegistrations();
+        setRegisteredBannerVisible(false);
+        applySupportWhatsappNumber();
+        applyUiSettings();
+        updatePastOrdersBadge();
+        loadCustomerData();
+        loadProducts();
+        startHeaderSlider();
+        if (!isWholesaleUnlocked()) {
+          const profile = getCustomerProfile();
+          const hasAccount = Boolean((profile.phone || "").trim() || (profile.name || "").trim());
+          switchAuthGateMode(hasAccount ? "login" : "register");
+          document.getElementById("wholesaleAuthGate")?.classList.add("active");
+        }
+        startWholesaleBanWatcher();
+        syncBodyScrollLock();
+      } catch (err) {
+        console.error("Boot error:", err);
+        safeRenderAll();
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootApp, { once: true });
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
