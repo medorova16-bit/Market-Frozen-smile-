@@ -438,6 +438,7 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
       pointer-events: none !important;
       touch-action: none;
+      direction: ltr;
     }
 
     .marquee-track {
@@ -446,6 +447,7 @@
       animation: marqueeScroll 38s linear infinite !important;
       animation-play-state: running !important;
       pointer-events: none !important;
+      direction: rtl;
     }
 
     .marquee-text {
@@ -459,7 +461,7 @@
 
     @keyframes marqueeScroll {
       0% { transform: translateX(0); }
-      100% { transform: translateX(50%); }
+      100% { transform: translateX(-50%); }
     }
 
     .categories-bar {
@@ -5146,7 +5148,7 @@
         const res = await fetch(scriptUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "register_phone", name, phone, address, browserInfo: extraInfo })
+          body: JSON.stringify({ action: "register_phone", name, phone, address, locationUrl: customerLocationUrl, browserInfo: extraInfo })
         });
         const data = await res.json();
         if (data && (data.banned === true || data.status === "blocked")) {
@@ -5258,64 +5260,4 @@
         syncBodyScrollLock();
         startWholesaleBanWatcher();
       } catch (_) {
-        showAuthStatus("تعذر الاتصال بخادم التحقق. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "تسجيل الدخول"; }
-      }
-    }
-
-    function lockWholesaleSession() {
-      revokeLegacyRegistrations();
-      localStorage.removeItem(RETAIL_SESSION_KEY);
-      setRegisteredBannerVisible(false);
-      hideAuthStatus();
-      closeSettingsModal(false);
-      closeProfileModal(false);
-      closePastOrdersModal(false);
-      closeCartModal(false);
-
-      switchAuthGateMode("login");
-      refreshGateReloginView();
-
-      document.getElementById("wholesaleAuthGate")?.classList.add("active");
-      syncBodyScrollLock();
-      const input = document.getElementById("gateOtpInput");
-      if (input) {
-        input.value = "";
-        input.focus();
-      }
-    }
-
-    function bootApp() {
-      try {
-        ensureAppBaseHistoryTrap();
-        revokeLegacyRegistrations();
-        setRegisteredBannerVisible(false);
-        applySupportWhatsappNumber();
-        applyUiSettings();
-        updatePastOrdersBadge();
-        loadCustomerData();
-        loadProducts();
-        startHeaderSlider();
-        if (!isWholesaleUnlocked()) {
-          const profile = getCustomerProfile();
-          const hasAccount = Boolean((profile.phone || "").trim() || (profile.name || "").trim());
-          switchAuthGateMode(hasAccount ? "login" : "register");
-          document.getElementById("wholesaleAuthGate")?.classList.add("active");
-        }
-        startWholesaleBanWatcher();
-        syncBodyScrollLock();
-      } catch (err) {
-        console.error("Boot error:", err);
-        safeRenderAll();
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", bootApp, { once: true });
-    } else {
-      bootApp();
-    }
-  </script>
-</body>
-</html>
+        showAuthStatus("تعذر الاتصال بخ
