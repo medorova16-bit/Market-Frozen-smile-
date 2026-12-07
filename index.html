@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FROZEN SMILE" />
-  <title>FROZEN SMILE | فروزن سمايل - قائمة الأسعار والطلبات (جملة)</title>
+  <title>FROZEN SMILE | فروزن سمايل - قائمة الأسعار والطلبات (قطاعي)</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-512.png" />
   <link rel="apple-touch-icon" href="./icon-512.png" />
@@ -2315,8 +2315,8 @@
   <div class="auth-gate-overlay" id="wholesaleAuthGate" aria-modal="true" role="dialog">
     <div class="auth-gate-card">
       <img src="./icon-512.png" alt="FROZEN SMILE" class="auth-gate-logo" onerror="this.src='./111.jpeg';this.onerror=null;" />
-      <div class="auth-gate-title">FROZEN SMILE للجملة</div>
-      <div class="auth-gate-subtitle">مرحباً بك في بوابة طلبات الجملة</div>
+      <div class="auth-gate-title">FROZEN SMILE قطاعي</div>
+      <div class="auth-gate-subtitle">مرحباً بك في بوابة طلبات القطاعي</div>
 
       <div class="auth-mode-tabs" role="tablist">
         <button type="button" class="auth-mode-tab active" id="tabLoginModeBtn" onclick="switchAuthGateMode('login')">
@@ -2332,7 +2332,7 @@
       <div class="auth-panel-section active" id="authLoginSection">
         <div class="auth-relogin-badge-card" id="gateReloginSummaryCard">
           <div class="auth-relogin-user-info">
-            <div class="auth-relogin-user-name" id="gateReloginNameText">عميل جملة</div>
+            <div class="auth-relogin-user-name" id="gateReloginNameText">عميل قطاعي</div>
             <div class="auth-relogin-user-phone" id="gateReloginPhoneText"></div>
           </div>
           <button type="button" class="auth-switch-reg-btn" onclick="editLoginPhoneInGate()">تغيير الرقم</button>
@@ -2404,7 +2404,7 @@
   <div class="side-drawer-overlay" id="sideDrawerOverlay" onclick="closeSideDrawerOnBg(event)">
     <div class="side-drawer-panel" role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
       <div class="drawer-top-bar">
-        <div class="drawer-brand-title">FROZEN SMILE للجملة</div>
+        <div class="drawer-brand-title">FROZEN SMILE قطاعي</div>
         <button type="button" class="close-modal" onclick="closeSideDrawer(true)" title="إغلاق">✕</button>
       </div>
 
@@ -2808,7 +2808,7 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/export?format=csv",
-      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyx5hAc_0-m5nF0kL7ImxpgAUlSiuAJd--JaR6bJRkp5D4N9qo7qrnI27Ykp5y5pw8c0w/exec",
+      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbztWZfRhnfLlAxW80Qoo5r8TpbzSx3eQ-52MKCs9U3knkzMgXY4lDxir7GlVNkXaDpZ/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
       WHATSAPP_NUMBER: "201065759613",
@@ -2833,12 +2833,12 @@
     ];
 
     const STORAGE_KEYS = {
-      CART: "frozen_smile_wholesale_cart_v1",
-      CUSTOMER: "frozen_smile_wholesale_customer_v1",
-      PRODUCTS_CACHE: "frozen_smile_wholesale_products_cache_v1",
-      UI_SETTINGS: "frozen_smile_wholesale_ui_settings_v1",
-      PAST_ORDERS: "frozen_smile_wholesale_whatsapp_confirmed_orders_v1",
-      FAVORITES: "frozen_smile_wholesale_favorites_v1"
+      CART: "frozen_smile_retail_cart_v1",
+      CUSTOMER: "frozen_smile_retail_customer_v1",
+      PRODUCTS_CACHE: "frozen_smile_retail_products_cache_v1",
+      UI_SETTINGS: "frozen_smile_retail_ui_settings_v1",
+      PAST_ORDERS: "frozen_smile_retail_whatsapp_confirmed_orders_v1",
+      FAVORITES: "frozen_smile_retail_favorites_v1"
     };
 
     const THEMES = {
@@ -3285,6 +3285,34 @@
       }
     }
 
+    function promptAddProductToCart(product, unit) {
+      if (!product || product.available === false) return;
+      const price = getUnitPriceValue(product, unit);
+      if (price <= 0) return;
+
+      const unitName = unit === "carton"
+        ? (product.cartonQty > 0 ? `كرتونة (${product.cartonQty})` : "كرتونة")
+        : "قطعة";
+
+      openConfirmDialog({
+        icon: "🛒",
+        title: "تأكيد إضافة الصنف للسلة",
+        sub: "هل تريد إضافة هذا الصنف إلى سلة المشتريات؟",
+        summaryHtml: `
+          <div class="confirm-dialog-summary-row"><span>الصنف:</span><span>${product.name}</span></div>
+          <div class="confirm-dialog-summary-row"><span>الوحدة:</span><span>${unitName}</span></div>
+          <div class="confirm-dialog-summary-row" style="color:var(--primary-dark);font-size:13px;"><span>السعر:</span><span>${formatPrice(price)} ج</span></div>
+        `,
+        cancelText: "لا",
+        proceedText: "نعم",
+        danger: false,
+        onProceed: () => {
+          closeOrderPrepareConfirmModal(true);
+          updateCartQty(product, unit, 1);
+        }
+      });
+    }
+
     function openOrderPrepareConfirmModal() {
       if (Object.keys(cart).length === 0) {
         showAppToast("من فضلك أضف أصنافاً إلى السلة أولاً.", "warn");
@@ -3486,14 +3514,14 @@
       let code = cust.code || "";
       if (!code) {
         try {
-          const authData = JSON.parse(localStorage.getItem("frozen_smile_wholesale_auth_v2") || "null");
+          const authData = JSON.parse(localStorage.getItem("frozen_smile_retail_auth_v2") || "null");
           if (authData && authData.code) code = authData.code;
         } catch (_) {}
       }
 
       if (cust.name || cust.phone || code) {
         card.style.display = "flex";
-        nameEl.textContent = `👤 ${cust.name || "عميل جملة"}`;
+        nameEl.textContent = `👤 ${cust.name || "عميل قطاعي"}`;
         const infoParts = [];
         if (code) infoParts.push(`كود التفعيل: ${code}`);
         if (cust.phone) infoParts.push(cust.phone);
@@ -4217,7 +4245,11 @@
       addBtn.textContent = "+";
       addBtn.onclick = () => {
         if (!isAvail) return;
-        updateCartQty(product, unit, 1);
+        if (unit === "unit") {
+          promptAddProductToCart(product, unit);
+        } else {
+          updateCartQty(product, unit, 1);
+        }
       };
       return addBtn;
     }
@@ -4687,7 +4719,7 @@
       if (phone) {
         card.style.display = "none";
         if (phoneFieldWrap) phoneFieldWrap.style.display = "block";
-        nameEl.textContent = name || "عميل جملة مسجل";
+        nameEl.textContent = name || "عميل قطاعي مسجل";
         phoneEl.textContent = `رقم الهاتف: ${phone}`;
         const loginPhoneEl = document.getElementById("gateLoginPhoneInput");
         if (loginPhoneEl && !loginPhoneEl.value) loginPhoneEl.value = phone;
@@ -4814,7 +4846,7 @@
 
     async function shareCatalogLink() {
       const url = window.location.href;
-      const text = "قائمة أسعار ومنتجات FROZEN SMILE | فروزن سمايل (جملة):";
+      const text = "قائمة أسعار ومنتجات FROZEN SMILE | فروزن سمايل (قطاعي):";
       if (navigator.share) {
         try { await navigator.share({ title: "FROZEN SMILE", text, url }); return; } catch (_) {}
       }
@@ -4857,7 +4889,7 @@
 
       const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
       const lines = [
-        "*طلب جديد (جملة) - FROZEN SMILE | فروزن سمايل*",
+        "*طلب جديد (قطاعي) - FROZEN SMILE | فروزن سمايل*",
         `🔢 *رقم الطلب:* #${orderRef}`,
         "────────────────────",
         `📦 *نوع الطلب:* ${orderTypeText}`,
@@ -4982,12 +5014,18 @@
       if (e.target.id === "settingsModal") closeSettingsModal(true);
     }
 
-    const WHOLESALE_SESSION_KEY = "frozen_smile_wholesale_auth_v2";
-    const LEGACY_WHOLESALE_KEYS = ["frozen_smile_wholesale_simple_auth_v1", "frozen_smile_wholesale_auth_v1"];
+    const RETAIL_SESSION_KEY = "frozen_smile_retail_auth_v2";
+    const LEGACY_RETAIL_KEYS = [
+      "frozen_smile_wholesale_simple_auth_v1",
+      "frozen_smile_wholesale_auth_v1",
+      "frozen_smile_wholesale_auth_v2",
+      "frozen_smile_retail_simple_auth_v1",
+      "frozen_smile_retail_auth_v1"
+    ];
 
     function revokeLegacyRegistrations() {
       try {
-        LEGACY_WHOLESALE_KEYS.forEach((k) => localStorage.removeItem(k));
+        LEGACY_RETAIL_KEYS.forEach((k) => localStorage.removeItem(k));
         Object.keys(localStorage).forEach((k) => {
           if (k.startsWith("frozen_smile_code_device_v1_")) localStorage.removeItem(k);
         });
@@ -5013,7 +5051,7 @@
     }
 
     function getDeviceId() {
-      const key = "frozen_smile_device_id_v2";
+      const key = "frozen_smile_retail_device_id_v2";
       const fp = getBrowserFingerprint();
       let id = localStorage.getItem(key);
       if (!id) {
@@ -5025,7 +5063,7 @@
 
     function getSavedAuthSession() {
       try {
-        return JSON.parse(localStorage.getItem(WHOLESALE_SESSION_KEY) || "null");
+        return JSON.parse(localStorage.getItem(RETAIL_SESSION_KEY) || "null");
       } catch (_) {
         return null;
       }
@@ -5047,7 +5085,7 @@
     }
 
     function showBanGateOverlay(msg = "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره") {
-      localStorage.removeItem(WHOLESALE_SESSION_KEY);
+      localStorage.removeItem(RETAIL_SESSION_KEY);
       document.getElementById("wholesaleAuthGate")?.classList.remove("active");
       document.getElementById("sideDrawerOverlay")?.classList.remove("open");
       document.getElementById("cartModal")?.classList.remove("open");
@@ -5164,7 +5202,7 @@
         const res = await fetch(scriptUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "register_phone", name, phone, browserInfo: extraInfo })
+          body: JSON.stringify({ action: "register_phone", name, phone, address, browserInfo: extraInfo })
         });
         const data = await res.json();
         if (data && (data.banned === true || data.status === "blocked")) {
@@ -5262,7 +5300,7 @@
           return;
         }
         playSuccessSound();
-        localStorage.setItem(WHOLESALE_SESSION_KEY, JSON.stringify({
+        localStorage.setItem(RETAIL_SESSION_KEY, JSON.stringify({
           unlocked: true,
           client: data.client || enteredCode,
           code: enteredCode,
@@ -5284,7 +5322,7 @@
 
     function lockWholesaleSession() {
       revokeLegacyRegistrations();
-      localStorage.removeItem(WHOLESALE_SESSION_KEY);
+      localStorage.removeItem(RETAIL_SESSION_KEY);
       setRegisteredBannerVisible(false);
       hideAuthStatus();
       closeSettingsModal(false);
