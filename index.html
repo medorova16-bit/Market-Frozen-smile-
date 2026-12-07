@@ -799,11 +799,6 @@
       border: 1px solid var(--border-light);
     }
 
-    .unit-option-box.unit-carton {
-      background: #fffdf6;
-      border: 1px solid #fde68a;
-    }
-
     .unit-option-price {
       color: #ffffff;
       padding: 2.5px 8px;
@@ -818,11 +813,6 @@
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
     }
 
-    .unit-option-box.unit-carton .unit-option-price {
-      background: linear-gradient(180deg, #16b386 0%, #098563 100%);
-      box-shadow: 0 2px 5px rgba(9, 133, 99, 0.22);
-    }
-
     .unit-option-label {
       font-size: 10px;
       font-weight: 800;
@@ -834,10 +824,6 @@
 
     .unit-option-box.unit-piece .unit-option-label {
       color: var(--primary-dark);
-    }
-
-    .unit-option-box.unit-carton .unit-option-label {
-      color: #9a4a12;
     }
 
     .unit-add-btn {
@@ -864,11 +850,6 @@
     .unit-option-box.unit-piece .unit-add-btn {
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    }
-
-    .unit-option-box.unit-carton .unit-add-btn {
-      background: linear-gradient(180deg, #e28714 0%, #a85b11 100%);
-      box-shadow: 0 2px 6px rgba(168, 91, 17, 0.26);
     }
 
     .unit-add-btn:disabled {
@@ -2659,7 +2640,7 @@
           <span id="modalLinesCount">0 صنف</span>
         </div>
         <div class="summary-line">
-          <span>إجمالي الوحدات:</span>
+          <span>إجمالي القطع:</span>
           <span id="modalUnitsBreakdown">0 قطعة</span>
         </div>
         <div class="summary-line grand">
@@ -2818,18 +2799,18 @@
     };
 
     const FALLBACK_PRODUCTS = [
-      { id: "101", name: "ستربس اطياب حار", category: "الاستربس والبانيه", unitPrice: 178, cartonPrice: 1700, cartonQty: 10, available: true, stockQty: 5 },
-      { id: "102", name: "ستربس سمارت", category: "الاستربس والبانيه", unitPrice: 229.5, cartonPrice: 2235, cartonQty: 10, available: false },
-      { id: "103", name: "ستربس برسكت", category: "الاستربس والبانيه", unitPrice: 185, cartonPrice: 2150, cartonQty: 12, available: true },
-      { id: "104", name: "ستربس جوسي", category: "الاستربس والبانيه", unitPrice: 122, cartonPrice: 1387, cartonQty: 12, available: true },
-      { id: "105", name: "ستربس الحريف", category: "الاستربس والبانيه", unitPrice: 190, cartonPrice: 1840, cartonQty: 10, available: true },
-      { id: "106", name: "ستربس سوجود", category: "الاستربس والبانيه", unitPrice: 186, cartonPrice: 2162, cartonQty: 12, available: true },
-      { id: "107", name: "ستربس ولعتين", category: "الاستربس والبانيه", unitPrice: 292, cartonPrice: 2860, cartonQty: 10, available: true },
-      { id: "108", name: "بانيه شهد علب", category: "الاستربس والبانيه", unitPrice: 223, cartonPrice: 1740, cartonQty: 8, available: true },
-      { id: "201", name: "برجر جبنه فحم سوبر فريز", category: "قسم البرجر", unitPrice: 227, cartonPrice: 2210, cartonQty: 10, available: true },
-      { id: "301", name: "كفته علي الفحم سوبر فريز", category: "الكفتة", unitPrice: 202, cartonPrice: 1960, cartonQty: 10, available: true },
-      { id: "602", name: "سمك فيليه الجزيره", category: "قسم الأسماك والجمبري", unitPrice: 157, cartonPrice: 1510, cartonQty: 10, available: true },
-      { id: "801", name: "موتزرلا ايفو كيلو", category: "الجبن والموتزريلا", unitPrice: 224, cartonPrice: 2200, cartonQty: 10, available: true }
+      { id: "101", name: "ستربس اطياب حار", category: "الاستربس والبانيه", unitPrice: 178, available: true, stockQty: 5 },
+      { id: "102", name: "ستربس سمارت", category: "الاستربس والبانيه", unitPrice: 229.5, available: false },
+      { id: "103", name: "ستربس برسكت", category: "الاستربس والبانيه", unitPrice: 185, available: true },
+      { id: "104", name: "ستربس جوسي", category: "الاستربس والبانيه", unitPrice: 122, available: true },
+      { id: "105", name: "ستربس الحريف", category: "الاستربس والبانيه", unitPrice: 190, available: true },
+      { id: "106", name: "ستربس سوجود", category: "الاستربس والبانيه", unitPrice: 186, available: true },
+      { id: "107", name: "ستربس ولعتين", category: "الاستربس والبانيه", unitPrice: 292, available: true },
+      { id: "108", name: "بانيه شهد علب", category: "الاستربس والبانيه", unitPrice: 223, available: true },
+      { id: "201", name: "برجر جبنه فحم سوبر فريز", category: "قسم البرجر", unitPrice: 227, available: true },
+      { id: "301", name: "كفته علي الفحم سوبر فريز", category: "الكفتة", unitPrice: 202, available: true },
+      { id: "602", name: "سمك فيليه الجزيره", category: "قسم الأسماك والجمبري", unitPrice: 157, available: true },
+      { id: "801", name: "موتزرلا ايفو كيلو", category: "الجبن والموتزريلا", unitPrice: 224, available: true }
     ];
 
     const STORAGE_KEYS = {
@@ -2973,21 +2954,14 @@
     }
 
     function getCartQuantitiesBreakdown(itemsList = Object.values(cart)) {
-      let cartonsCount = 0;
       let piecesCount = 0;
       itemsList.forEach((it) => {
         const q = Number(it.qty) || 0;
-        if (q <= 0) return;
-        if (it.unit === "carton") cartonsCount += q;
-        else piecesCount += q;
+        if (q > 0) piecesCount += q;
       });
-      const parts = [];
-      if (cartonsCount > 0) parts.push(`${cartonsCount} كرتونة`);
-      if (piecesCount > 0) parts.push(`${piecesCount} قطعة`);
       return {
-        cartonsCount,
         piecesCount,
-        text: parts.length > 0 ? parts.join(" + ") : "0 قطعة"
+        text: `${piecesCount} قطعة`
       };
     }
 
@@ -3009,9 +2983,14 @@
           return;
         }
 
-        const latestPrice = getUnitPriceValue(prod, item.unit);
+        const latestPrice = getUnitPriceValue(prod, "unit");
         if (latestPrice > 0 && latestPrice !== item.price) {
           item.price = latestPrice;
+          changed = true;
+        }
+        if (item.unit !== "unit") {
+          item.unit = "unit";
+          item.unitLabel = "قطعة";
           changed = true;
         }
         if (prod.name && prod.name !== item.name) {
@@ -3021,8 +3000,7 @@
 
         const remStock = getRemainingStockQty(prod, key);
         if (remStock !== null) {
-          const factor = getUnitFactorInStock(prod, item.unit);
-          const maxUnits = Math.floor(remStock / factor);
+          const maxUnits = Math.floor(remStock);
           if (maxUnits <= 0) {
             delete cart[key];
             changed = true;
@@ -3285,22 +3263,18 @@
       }
     }
 
-    function promptAddProductToCart(product, unit) {
+    function promptAddProductToCart(product, unit = "unit") {
       if (!product || product.available === false) return;
-      const price = getUnitPriceValue(product, unit);
+      const price = getUnitPriceValue(product, "unit");
       if (price <= 0) return;
-
-      const unitName = unit === "carton"
-        ? (product.cartonQty > 0 ? `كرتونة (${product.cartonQty})` : "كرتونة")
-        : "قطعة";
 
       openConfirmDialog({
         icon: "🛒",
         title: "تأكيد إضافة الصنف للسلة",
-        sub: "هل تريد إضافة هذا الصنف إلى سلة المشتريات؟",
+        sub: "هل تريد إضافة هذه القطعة إلى سلة المشتريات؟",
         summaryHtml: `
           <div class="confirm-dialog-summary-row"><span>الصنف:</span><span>${product.name}</span></div>
-          <div class="confirm-dialog-summary-row"><span>الوحدة:</span><span>${unitName}</span></div>
+          <div class="confirm-dialog-summary-row"><span>الوحدة:</span><span>قطعة</span></div>
           <div class="confirm-dialog-summary-row" style="color:var(--primary-dark);font-size:13px;"><span>السعر:</span><span>${formatPrice(price)} ج</span></div>
         `,
         cancelText: "لا",
@@ -3308,7 +3282,7 @@
         danger: false,
         onProceed: () => {
           closeOrderPrepareConfirmModal(true);
-          updateCartQty(product, unit, 1);
+          updateCartQty(product, "unit", 1);
         }
       });
     }
@@ -3328,7 +3302,7 @@
       const summaryHtml = `
         <div class="confirm-dialog-summary-row"><span>رقم الطلب:</span><span>#${built.orderRef}</span></div>
         <div class="confirm-dialog-summary-row"><span>نوع الطلب:</span><span>${built.orderTypeLabel}</span></div>
-        <div class="confirm-dialog-summary-row"><span>الأصناف والوحدات:</span><span>${built.items.length} صنف (${breakdown.text})</span></div>
+        <div class="confirm-dialog-summary-row"><span>الأصناف والقطع:</span><span>${built.items.length} صنف (${breakdown.text})</span></div>
         ${selectedOrderType === "delivery" && addr ? `<div class="confirm-dialog-summary-row"><span>العنوان:</span><span>${addr}</span></div>` : ""}
         <div class="confirm-dialog-summary-row" style="color:var(--primary-dark);font-size:13px;"><span>الإجمالي:</span><span>${formatPrice(built.total)} ج</span></div>
       `;
@@ -3650,7 +3624,7 @@
         const body = document.createElement("div");
         body.className = "past-order-items";
         body.innerHTML = itemsText
-          + `<br><span style="color:#475569;font-size:10.5px;">📦 الوحدات: ${breakdown.text}</span>`
+          + `<br><span style="color:#475569;font-size:10.5px;">📦 القطع: ${breakdown.text}</span>`
           + (ord.notes ? `<br><span style="color:var(--primary-dark);">📝 ملاحظات: ${ord.notes}</span>` : "");
 
         const actions = document.createElement("div");
@@ -3682,7 +3656,7 @@
       cart = {};
       target.items.forEach((item) => {
         if (item && item.key && item.qty > 0) {
-          cart[item.key] = { ...item };
+          cart[item.key] = { ...item, unit: "unit", unitLabel: "قطعة" };
         }
       });
       localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
@@ -3931,8 +3905,6 @@
         const idxId = headers.indexOf("id");
         const idxName = headers.indexOf("name");
         const idxCat = headers.indexOf("category");
-        const idxCartonQty = headers.indexOf("cartonqty");
-        const idxCartonPrice = headers.indexOf("cartonprice");
         const idxUnitPrice = headers.indexOf("unitprice") >= 0 ? headers.indexOf("unitprice") : headers.indexOf("price");
         const idxAvail = headers.indexOf("available");
         const idxImage = headers.indexOf("image") >= 0 ? headers.indexOf("image") : headers.indexOf("img");
@@ -3962,14 +3934,12 @@
 
           const id = idxId >= 0 && r[idxId] ? r[idxId].trim() : String(i);
           const category = idxCat >= 0 && r[idxCat] ? r[idxCat].trim() : "المتنوعات";
-          const cartonQty = idxCartonQty >= 0 ? parseNumber(r[idxCartonQty]) : 0;
-          const cartonPrice = idxCartonPrice >= 0 ? parseNumber(r[idxCartonPrice]) : 0;
           const unitPrice = idxUnitPrice >= 0 ? parseNumber(r[idxUnitPrice]) : 0;
           const image = idxImage >= 0 ? (r[idxImage] || "").trim() : "";
 
-          if (unitPrice <= 0 && cartonPrice <= 0) continue;
+          if (unitPrice <= 0) continue;
 
-          parsed.push({ id, name, category, cartonQty, cartonPrice, unitPrice, available: isAvailable, stockQty, image });
+          parsed.push({ id, name, category, unitPrice, available: isAvailable, stockQty, image });
         }
 
         if (parsed.length > 0) {
@@ -4020,12 +3990,12 @@
       });
     }
 
-    function getUnitPriceValue(product, unit) {
-      return unit === "carton" ? product.cartonPrice : product.unitPrice;
+    function getUnitPriceValue(product, _unit = "unit") {
+      return Number(product?.unitPrice) || 0;
     }
 
-    function getCartKey(productId, unit) {
-      return `${productId}__${unit}`;
+    function getCartKey(productId, _unit = "unit") {
+      return `${productId}__unit`;
     }
 
     function getProductStockQty(product) {
@@ -4033,20 +4003,15 @@
       return Math.max(0, Number(product.stockQty) || 0);
     }
 
-    function getUnitFactorInStock(product, unit) {
-      if (unit === "carton") {
-        return product.cartonQty && product.cartonQty > 0 ? product.cartonQty : 1;
-      }
+    function getUnitFactorInStock(_product, _unit = "unit") {
       return 1;
     }
 
     function getReservedStockInCart(productId, excludeKey = null) {
-      const prod = allProducts.find((p) => String(p.id) === String(productId));
       return Object.values(cart).reduce((sum, item) => {
         if (String(item.id) !== String(productId)) return sum;
         if (excludeKey && item.key === excludeKey) return sum;
-        const factor = prod ? getUnitFactorInStock(prod, item.unit) : 1;
-        return sum + (item.qty || 0) * factor;
+        return sum + (item.qty || 0);
       }, 0);
     }
 
@@ -4057,7 +4022,7 @@
       return Math.max(0, totalStock - reserved);
     }
 
-    function formatStockDisplay(product, sheetQty) {
+    function formatStockDisplay(_product, sheetQty) {
       if (sheetQty === null || sheetQty === undefined) return "";
       return `المتاح في المخزن: ${formatPrice(sheetQty)}`;
     }
@@ -4077,7 +4042,7 @@
         return matchCat && matchSearch && matchAvail && matchFav;
       });
 
-      const getSortPrice = (p) => (p.cartonPrice > 0 ? p.cartonPrice : p.unitPrice);
+      const getSortPrice = (p) => getUnitPriceValue(p, "unit");
       const sortMode = document.getElementById("sortSelect")?.value || "default";
       if (sortMode === "price-asc") {
         filtered.sort((a, b) => getSortPrice(a) - getSortPrice(b));
@@ -4160,38 +4125,23 @@
 
         info.appendChild(titleRow);
 
-        const optionsList = [];
-        if (p.cartonPrice > 0) {
-          optionsList.push({
-            unit: "carton",
-            label: p.cartonQty > 0 ? `كرتونة ${p.cartonQty}` : "كرتونة",
-            price: p.cartonPrice
-          });
-        }
-        if (p.unitPrice > 0) {
-          optionsList.push({ unit: "unit", label: "قطعة", price: p.unitPrice });
-        }
-
         const unitGrid = document.createElement("div");
         unitGrid.className = "unit-options-grid";
 
-        optionsList.forEach((opt) => {
-          const optBox = document.createElement("div");
-          const unitToneClass = opt.unit === "carton" ? "unit-carton" : "unit-piece";
-          optBox.className = `unit-option-box ${unitToneClass}`;
-          optBox.dataset.unitBox = opt.unit;
+        const optBox = document.createElement("div");
+        optBox.className = "unit-option-box unit-piece";
+        optBox.dataset.unitBox = "unit";
 
-          const optPrice = document.createElement("div");
-          optPrice.className = "unit-option-price";
-          optPrice.textContent = `${formatPrice(opt.price)} ج`;
+        const optPrice = document.createElement("div");
+        optPrice.className = "unit-option-price";
+        optPrice.textContent = `${formatPrice(p.unitPrice)} ج`;
 
-          const optLabel = document.createElement("div");
-          optLabel.className = "unit-option-label";
-          optLabel.textContent = opt.label;
+        const optLabel = document.createElement("div");
+        optLabel.className = "unit-option-label";
+        optLabel.textContent = "قطعة";
 
-          optBox.append(optPrice, optLabel, buildUnitActionNode(p, opt.unit));
-          unitGrid.appendChild(optBox);
-        });
+        optBox.append(optPrice, optLabel, buildUnitActionNode(p, "unit"));
+        unitGrid.appendChild(optBox);
 
         info.appendChild(unitGrid);
 
@@ -4209,9 +4159,9 @@
       });
     }
 
-    function buildUnitActionNode(product, unit) {
+    function buildUnitActionNode(product, unit = "unit") {
       const isAvail = product.available !== false;
-      const key = getCartKey(product.id, unit);
+      const key = getCartKey(product.id, "unit");
       const qtyInCart = cart[key]?.qty || 0;
 
       if (qtyInCart > 0 && isAvail) {
@@ -4222,7 +4172,7 @@
         plusBtn.type = "button";
         plusBtn.className = "unit-qty-btn";
         plusBtn.textContent = "+";
-        plusBtn.onclick = () => updateCartQty(product, unit, 1);
+        plusBtn.onclick = () => updateCartQty(product, "unit", 1);
 
         const qtySpan = document.createElement("span");
         qtySpan.className = "unit-qty-val";
@@ -4232,7 +4182,7 @@
         minusBtn.type = "button";
         minusBtn.className = "unit-qty-btn minus";
         minusBtn.textContent = "−";
-        minusBtn.onclick = () => updateCartQty(product, unit, -1);
+        minusBtn.onclick = () => updateCartQty(product, "unit", -1);
 
         ctrls.append(plusBtn, qtySpan, minusBtn);
         return ctrls;
@@ -4245,16 +4195,12 @@
       addBtn.textContent = "+";
       addBtn.onclick = () => {
         if (!isAvail) return;
-        if (unit === "unit") {
-          promptAddProductToCart(product, unit);
-        } else {
-          updateCartQty(product, unit, 1);
-        }
+        promptAddProductToCart(product, unit);
       };
       return addBtn;
     }
 
-    function renderSingleProductLeftControl(product, unit) {
+    function renderSingleProductLeftControl(product, unit = "unit") {
       const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(product.id))}"]`);
       if (!card) {
         renderProducts();
@@ -4271,10 +4217,10 @@
       else box.appendChild(nextNode);
     }
 
-    function updateCartQty(product, unit, delta) {
+    function updateCartQty(product, _unit = "unit", delta) {
       if (product.available === false && delta > 0) return false;
-      const key = getCartKey(product.id, unit);
-      const price = getUnitPriceValue(product, unit);
+      const key = getCartKey(product.id, "unit");
+      const price = getUnitPriceValue(product, "unit");
       if (price <= 0) return false;
 
       const currentQty = cart[key]?.qty || 0;
@@ -4283,8 +4229,7 @@
       if (delta > 0) {
         const remStock = getRemainingStockQty(product, key);
         if (remStock !== null) {
-          const factor = getUnitFactorInStock(product, unit);
-          const maxUnitsForThisItem = Math.floor(remStock / factor);
+          const maxUnitsForThisItem = Math.floor(remStock);
           if (maxUnitsForThisItem <= 0) {
             showCardInlineAlert(product.id, "الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn");
             return false;
@@ -4305,8 +4250,8 @@
           id: product.id,
           name: product.name,
           image: product.image || "",
-          unit,
-          unitLabel: unit === "carton" ? (product.cartonQty > 0 ? `كرتونة ${product.cartonQty}` : "كرتونة") : "قطعة",
+          unit: "unit",
+          unitLabel: "قطعة",
           price,
           qty: nextQty
         };
@@ -4315,7 +4260,7 @@
       }
 
       localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
-      renderSingleProductLeftControl(product, unit);
+      renderSingleProductLeftControl(product, "unit");
       updateBottomCartBar();
       if (document.getElementById("cartModal")?.classList.contains("open")) {
         renderCartItems();
@@ -4461,7 +4406,7 @@
         const subRow = document.createElement("div");
         subRow.className = "cart-item-subrow";
 
-        const cleanLabel = cleanUnitLabel(item.unitLabel);
+        const cleanLabel = cleanUnitLabel(item.unitLabel || "قطعة");
         if (cleanLabel) {
           const badge = document.createElement("span");
           badge.className = "cart-unit-badge";
@@ -4488,9 +4433,9 @@
         plusBtn.textContent = "+";
         plusBtn.onclick = () => {
           const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
-            id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price, available: true
+            id: item.id, name: item.name, unitPrice: item.price, available: true
           };
-          updateCartQty(prod, item.unit, 1);
+          updateCartQty(prod, "unit", 1);
         };
 
         const valSpan = document.createElement("span");
@@ -4503,9 +4448,9 @@
         minusBtn.textContent = "−";
         minusBtn.onclick = () => {
           const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
-            id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price, available: true
+            id: item.id, name: item.name, unitPrice: item.price, available: true
           };
-          updateCartQty(prod, item.unit, -1);
+          updateCartQty(prod, "unit", -1);
         };
 
         qtyBox.append(plusBtn, valSpan, minusBtn);
@@ -4517,9 +4462,9 @@
         removeBtn.textContent = "🗑";
         removeBtn.onclick = () => {
           const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
-            id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price, available: true
+            id: item.id, name: item.name, unitPrice: item.price, available: true
           };
-          updateCartQty(prod, item.unit, -item.qty);
+          updateCartQty(prod, "unit", -item.qty);
         };
 
         bottomRow.append(qtyBox, removeBtn);
@@ -4903,13 +4848,12 @@
 
       items.forEach((item, idx) => {
         const lineTotal = item.price * item.qty;
-        const unitPart = item.unitLabel ? ` [${item.unitLabel}]` : "";
-        lines.push(`${idx + 1}. ${item.name}${unitPart} × ${item.qty} = ${formatPrice(lineTotal)} ج`);
+        lines.push(`${idx + 1}. ${item.name} [قطعة] × ${item.qty} = ${formatPrice(lineTotal)} ج`);
       });
 
       lines.push(
         "────────────────────",
-        `📦 *إجمالي الوحدات:* ${breakdown.text}`,
+        `📦 *إجمالي القطع:* ${breakdown.text}`,
         `💰 *إجمالي الطلب:* ${formatPrice(total)} ج`
       );
       if (selectedOrderType === "delivery") {
