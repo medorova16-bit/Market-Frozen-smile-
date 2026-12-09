@@ -427,95 +427,38 @@
       padding: 0 12px;
     }
 
-    /* بانر العروض التفاعلي بديل السليدر النصي */
-    .offers-interactive-banner {
+    /* بانر العروض المصمم بالكامل بعرض الصفحة */
+    .offers-image-banner {
       margin-top: 10px;
       width: 100%;
-      background: linear-gradient(135deg, #ffffff 0%, var(--card-bg) 100%);
-      color: var(--text-main);
+      padding: 0;
       border: 1.5px solid var(--border-light);
-      border-radius: 18px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--footer-bg);
       cursor: pointer;
-      text-align: right;
-      box-shadow: 0 8px 20px rgba(4, 29, 41, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      display: block;
+      box-shadow: 0 10px 24px rgba(4, 29, 41, 0.32);
       transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .offers-interactive-banner:hover {
-      transform: translateY(-1px);
+    .offers-image-banner:hover {
+      transform: translateY(-1.5px);
       border-color: var(--primary);
-      box-shadow: 0 10px 24px rgba(4, 29, 41, 0.3);
     }
 
-    .offers-interactive-banner:active {
-      transform: scale(0.985);
+    .offers-image-banner:active {
+      transform: scale(0.988);
     }
 
-    .offers-banner-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .offers-banner-badge {
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      border-radius: 13px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 900;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
-    }
-
-    .offers-banner-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .offers-banner-title {
-      font-size: 12.5px;
-      font-weight: 900;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .offers-banner-sub {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .offers-banner-cta {
-      background: var(--footer-bg);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 12px;
-      padding: 6px 10px;
-      font-size: 10.5px;
-      font-weight: 900;
-      white-space: nowrap;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    .offers-banner-full-img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1200 / 420;
+      max-height: 235px;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
     }
 
     /* نافذة عرض العروض التفاعلية */
@@ -2698,18 +2641,15 @@
   </header>
 
   <div class="container">
-    <button type="button" class="offers-interactive-banner" id="offersBannerBtn" onclick="openOffersModal()" aria-label="فتح العروض الحالية">
-      <div class="offers-banner-right">
-        <span class="offers-banner-badge" id="offersBannerBadge">🔥 عروض</span>
-        <div class="offers-banner-copy">
-          <div class="offers-banner-title" id="offersBannerTitle">عروض فروزن سمايل المميزة</div>
-          <div class="offers-banner-sub" id="offersBannerSub">اضغط هنا لمشاهدة أحدث العروض وإضافتها للسلة</div>
-        </div>
-      </div>
-      <span class="offers-banner-cta">
-        <span>عرض العروض</span>
-        <span>‹</span>
-      </span>
+    <!-- صورة البانر المصممة بمقاس 1200x420 وتفتح نافذة العروض عند الضغط عليها -->
+    <button type="button" class="offers-image-banner" id="offersBannerBtn" onclick="openOffersModal()" aria-label="ادخل شوف عرض اليوم">
+      <img
+        src="./daily-offer-banner.jpeg"
+        alt="ادخل شوف عرض اليوم"
+        class="offers-banner-full-img"
+        id="offersBannerImg"
+        onerror="if(this.src.indexOf('daily-offer-banner.png')===-1){this.src='./daily-offer-banner.png';}else{this.src='./111.jpeg';this.onerror=null;}"
+      />
     </button>
 
     <div class="categories-bar" id="categoriesBar"></div>
@@ -3063,8 +3003,6 @@
 
     let allProducts = [];
     let activeOffers = [];
-    let bannerTickerIdx = 0;
-    let bannerTickerTimer = null;
     let selectedCategory = "الكل";
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
     let favoriteIds = loadFavorites();
@@ -3103,49 +3041,14 @@
       } catch (_) {}
     }
 
-    function renderOffersBanner() {
-      const badgeEl = document.getElementById("offersBannerBadge");
-      const titleEl = document.getElementById("offersBannerTitle");
-      const subEl = document.getElementById("offersBannerSub");
-      if (!badgeEl || !titleEl || !subEl) return;
-
-      if (!Array.isArray(activeOffers) || activeOffers.length === 0) {
-        badgeEl.textContent = "🔥 عروض";
-        titleEl.textContent = "عروض فروزن سمايل المميزة";
-        subEl.textContent = CONFIG.OFFERS_SHEET_CSV_URL
-          ? "لا توجد عروض نشطة حالياً — اضغط للتفاصيل"
-          : "اضغط هنا لفتح نافذة العروض";
-        return;
-      }
-
-      const idx = bannerTickerIdx % activeOffers.length;
-      const offer = activeOffers[idx];
-      badgeEl.textContent = `🔥 ${activeOffers.length} عروض`;
-      titleEl.textContent = offer.title || "عرض خاص";
-      const priceText = offer.price > 0 ? `${formatPrice(offer.price)} ج` : "";
-      subEl.textContent = [priceText, offer.details].filter(Boolean).join(" • ") || "اضغط لمشاهدة تفاصيل العرض";
-    }
-
-    function startOffersBannerTicker() {
-      if (bannerTickerTimer) clearInterval(bannerTickerTimer);
-      bannerTickerTimer = setInterval(() => {
-        if (activeOffers.length > 1) {
-          bannerTickerIdx = (bannerTickerIdx + 1) % activeOffers.length;
-          renderOffersBanner();
-        }
-      }, 3500);
-    }
-
     async function loadOffersFromSheet() {
       const cached = loadCachedOffers();
       if (cached.length > 0) {
         activeOffers = cached;
-        renderOffersBanner();
       }
 
       const url = String(CONFIG.OFFERS_SHEET_CSV_URL || "").trim();
       if (!url) {
-        renderOffersBanner();
         return;
       }
 
@@ -3162,7 +3065,6 @@
         if (!Array.isArray(rows) || rows.length < 2) {
           activeOffers = [];
           saveCachedOffers([]);
-          renderOffersBanner();
           return;
         }
 
@@ -3209,15 +3111,12 @@
         }
 
         activeOffers = parsedOffers;
-        bannerTickerIdx = 0;
         saveCachedOffers(parsedOffers);
-        renderOffersBanner();
         if (document.getElementById("offersModal")?.classList.contains("open")) {
           renderOffersModalList();
         }
       } catch (err) {
         console.warn("Offers load error:", err.message || err);
-        renderOffersBanner();
       }
     }
 
@@ -5774,7 +5673,6 @@
         loadCustomerData();
         loadProducts();
         loadOffersFromSheet();
-        startOffersBannerTicker();
         startHeaderSlider();
         if (!isWholesaleUnlocked()) {
           const profile = getCustomerProfile();
