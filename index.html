@@ -1140,10 +1140,12 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
     }
 
+    /* القائمة الجانبية حسب التصميم المرجعي */
     .side-drawer-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(18, 4, 9, 0.68);
+      backdrop-filter: blur(2px);
       display: none;
       justify-content: flex-start;
       z-index: 120;
@@ -1156,7 +1158,7 @@
 
     .side-drawer-panel {
       width: 82%;
-      max-width: 320px;
+      max-width: 324px;
       height: 100%;
       background: var(--sheet-grad);
       color: var(--text-main);
@@ -1164,13 +1166,31 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain;
-      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 10px 0 32px rgba(0, 0, 0, 0.42);
+      border-left: 1.5px solid var(--border-light);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
+      position: relative;
       transform: translateZ(0);
       will-change: transform;
       animation: slideRightIn 0.2s ease-out;
+    }
+
+    .side-drawer-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 86px;
+      background: linear-gradient(180deg, var(--surface-accent) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    .side-drawer-panel > * {
+      position: relative;
+      z-index: 1;
     }
 
     @keyframes slideRightIn {
@@ -1186,10 +1206,29 @@
       border-bottom: 1.5px solid var(--border-light);
     }
 
+    .drawer-brand-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .drawer-brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--border-light);
+      background: #ffffff;
+      box-shadow: 0 3px 8px rgba(59, 7, 20, 0.12);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
     .drawer-brand-title {
       font-size: 15px;
       font-weight: 900;
       color: var(--text-main);
+      line-height: 1.25;
     }
 
     .drawer-customer-card {
@@ -1301,6 +1340,7 @@
       display: flex;
     }
 
+    /* النوافذ المنبثقة الحوارية (إضافة للسلة، حذف من السلة، إرسال الطلب للتجهيز) */
     .confirm-modal-overlay {
       position: fixed;
       inset: 0;
@@ -1320,7 +1360,7 @@
     .confirm-dialog-card {
       position: relative;
       width: 100%;
-      max-width: 410px;
+      max-width: 416px;
       background: var(--sheet-grad);
       color: var(--text-main);
       border: 1.5px solid var(--border-light);
@@ -1340,7 +1380,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 54px;
+      height: 62px;
       border-top-left-radius: 25px;
       border-top-right-radius: 25px;
       background: linear-gradient(180deg, var(--surface-accent) 0%, rgba(255, 255, 255, 0) 100%);
@@ -1370,9 +1410,40 @@
       to { transform: scale(1); opacity: 1; }
     }
 
+    .confirm-dialog-top-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+    }
+
+    .confirm-dialog-close {
+      position: absolute;
+      top: -6px;
+      left: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--border-light);
+      font-size: 14px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(59, 7, 20, 0.12);
+    }
+
+    .confirm-dialog-close.show {
+      display: inline-flex;
+    }
+
     .confirm-dialog-icon {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       margin: 0 auto;
       border-radius: 50%;
       background: var(--btn-grad);
@@ -1382,7 +1453,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 23px;
+      font-size: 24px;
     }
 
     .confirm-dialog-title {
@@ -1397,6 +1468,58 @@
       font-weight: 700;
       color: #475569;
       line-height: 1.5;
+    }
+
+    /* بطاقة التفاصيل المقسومة (صورة واحدة على اليسار + تفاصيل على اليمين) */
+    .confirm-split-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-light);
+      border-radius: 18px;
+      padding: 11px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: right;
+    }
+
+    .confirm-single-img-box {
+      width: 96px;
+      height: 96px;
+      border-radius: 15px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(59, 7, 20, 0.08);
+    }
+
+    .confirm-single-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .confirm-split-divider {
+      width: 1px;
+      align-self: stretch;
+      background: rgba(59, 7, 20, 0.16);
+      flex-shrink: 0;
+    }
+
+    .confirm-split-details {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
     }
 
     .confirm-dialog-summary {
@@ -1432,9 +1555,19 @@
       border: 1px solid var(--border-light);
     }
 
+    .confirm-price-pill {
+      background: var(--btn-grad);
+      color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
     .confirm-dialog-actions {
       display: grid;
-      grid-template-columns: 1fr 1.35fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 10px;
       margin-top: 2px;
     }
@@ -1456,7 +1589,7 @@
       border: 1.5px solid var(--border-light);
       border-radius: 15px;
       padding: 11px 12px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: var(--btn-shadow);
@@ -2587,7 +2720,10 @@
   <div class="side-drawer-overlay" id="sideDrawerOverlay" onclick="closeSideDrawerOnBg(event)">
     <div class="side-drawer-panel" role="dialog" aria-modal="true" aria-label="القائمة الرئيسية">
       <div class="drawer-top-bar">
-        <div class="drawer-brand-title">FROZEN SMILE قطاعي</div>
+        <div class="drawer-brand-wrap">
+          <img src="./icon-512.png" alt="FROZEN SMILE" class="drawer-brand-logo" onerror="this.src='./111.jpeg';this.onerror=null;" />
+          <div class="drawer-brand-title">FROZEN SMILE قطاعي</div>
+        </div>
         <button type="button" class="close-modal" onclick="closeSideDrawer(true)" title="إغلاق">✕</button>
       </div>
 
@@ -2877,15 +3013,19 @@
     </div>
   </div>
 
+  <!-- نافذة التأكيد الموحدة (إضافة للسلة / حذف من السلة / إرسال الطلب للتجهيز) -->
   <div class="confirm-modal-overlay" id="orderPrepareConfirmModal" onclick="closeOrderPrepareConfirmOnBg(event)">
     <div class="confirm-dialog-card" id="confirmDialogCard" role="dialog" aria-modal="true" aria-labelledby="confirmPrepareTitle">
-      <div class="confirm-dialog-icon" id="confirmDialogIcon">📦</div>
+      <div class="confirm-dialog-top-row">
+        <button type="button" class="confirm-dialog-close" id="confirmDialogCloseBtn" onclick="closeOrderPrepareConfirmModal(true)" title="إغلاق">✕</button>
+        <div class="confirm-dialog-icon" id="confirmDialogIcon">📦</div>
+      </div>
       <div class="confirm-dialog-title" id="confirmPrepareTitle">هل أنت متأكد من إرسال الطلب لتجهيزه؟</div>
       <div class="confirm-dialog-sub" id="confirmDialogSub">سيتم تسجيل الطلب في «الطلبات السابقة» وتفريغ السلة وإرساله للتجهيز.</div>
-      <div class="confirm-dialog-summary" id="confirmPrepareSummary"></div>
+      <div id="confirmPrepareVisualBody"></div>
       <div class="confirm-dialog-actions">
-        <button type="button" class="confirm-cancel-btn" id="confirmCancelBtn" onclick="closeOrderPrepareConfirmModal(true)">مراجعة / تراجع</button>
         <button type="button" class="confirm-proceed-btn" id="confirmSendPrepareBtn" onclick="executeConfirmedAction()">نعم .. إرسال للتجهيز</button>
+        <button type="button" class="confirm-cancel-btn" id="confirmCancelBtn" onclick="closeOrderPrepareConfirmModal(true)">مراجعة / تراجع</button>
       </div>
     </div>
   </div>
@@ -3718,6 +3858,20 @@
       return [...new Set(urls)];
     }
 
+    function attachFallbackImageSrc(imgEl, productId, customImg) {
+      const candidates = buildImageCandidates(productId, customImg);
+      let idx = 0;
+      imgEl.src = candidates[idx++];
+      imgEl.onerror = function () {
+        if (idx < candidates.length) {
+          this.src = candidates[idx++];
+        } else {
+          this.onerror = null;
+          this.src = "./111.jpeg";
+        }
+      };
+    }
+
     function refreshDeliveryFeeNotices() {
       const showNotice = selectedOrderType === "delivery";
       document.getElementById("cartDeliveryFeeNotice")?.classList.toggle("show", showNotice);
@@ -3755,7 +3909,8 @@
       icon = "📦",
       title = "هل أنت متأكد؟",
       sub = "",
-      summaryHtml = "",
+      visualHtml = "",
+      showClose = false,
       cancelText = "تراجع",
       proceedText = "تأكيد",
       danger = false,
@@ -3765,23 +3920,25 @@
       pendingConfirmAction = typeof onProceed === "function" ? onProceed : null;
 
       const cardEl = document.getElementById("confirmDialogCard");
+      const closeBtn = document.getElementById("confirmDialogCloseBtn");
       const iconEl = document.getElementById("confirmDialogIcon");
       const titleEl = document.getElementById("confirmPrepareTitle");
       const subEl = document.getElementById("confirmDialogSub");
-      const summaryEl = document.getElementById("confirmPrepareSummary");
+      const visualBodyEl = document.getElementById("confirmPrepareVisualBody");
       const cancelBtn = document.getElementById("confirmCancelBtn");
       const proceedBtn = document.getElementById("confirmSendPrepareBtn");
 
       if (cardEl) cardEl.classList.toggle("danger-theme", Boolean(danger));
+      if (closeBtn) closeBtn.classList.toggle("show", Boolean(showClose));
       if (iconEl) iconEl.textContent = icon;
       if (titleEl) titleEl.textContent = title;
       if (subEl) {
         subEl.textContent = sub;
         subEl.style.display = sub ? "block" : "none";
       }
-      if (summaryEl) {
-        summaryEl.innerHTML = summaryHtml;
-        summaryEl.style.display = summaryHtml ? "flex" : "none";
+      if (visualBodyEl) {
+        visualBodyEl.innerHTML = visualHtml;
+        visualBodyEl.style.display = visualHtml ? "block" : "none";
       }
       if (cancelBtn) cancelBtn.textContent = cancelText;
       if (proceedBtn) proceedBtn.textContent = proceedText;
@@ -3809,15 +3966,32 @@
       const price = getUnitPriceValue(product, "unit");
       if (price <= 0) return;
 
+      const visualHtml = `
+        <div class="confirm-split-card">
+          <div class="confirm-single-img-box">
+            <img id="confirmAddProductImg" alt="${product.name.replace(/"/g, "&quot;")}" />
+          </div>
+          <div class="confirm-split-divider"></div>
+          <div class="confirm-split-details">
+            <div style="font-size:13px;font-weight:900;color:var(--text-main);line-height:1.35;">${product.name}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="color:#64748b;">الوحدة:</span>
+              <span class="cart-unit-badge">قطعة</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:2px;">
+              <span style="color:#64748b;">السعر:</span>
+              <span class="confirm-price-pill">${formatPrice(price)} ج</span>
+            </div>
+          </div>
+        </div>
+      `;
+
       openConfirmDialog({
         icon: "🛒",
         title: "تأكيد إضافة الصنف للسلة",
-        sub: "هل تريد إضافة هذه القطعة إلى سلة المشتريات؟",
-        summaryHtml: `
-          <div class="confirm-dialog-summary-row"><span>الصنف:</span><span>${product.name}</span></div>
-          <div class="confirm-dialog-summary-row"><span>الوحدة:</span><span>قطعة</span></div>
-          <div class="confirm-dialog-summary-row" style="color:var(--primary-dark);font-size:13px;"><span>السعر:</span><span>${formatPrice(price)} ج</span></div>
-        `,
+        sub: "سيتم إضافة هذا الصنف إلى سلة المشتريات الحالية.",
+        visualHtml,
+        showClose: true,
         cancelText: "لا",
         proceedText: "نعم، أضف إلى السلة",
         danger: false,
@@ -3826,6 +4000,11 @@
           updateCartQty(product, "unit", 1);
         }
       });
+
+      const imgEl = document.getElementById("confirmAddProductImg");
+      if (imgEl) {
+        attachFallbackImageSrc(imgEl, product.id, product.image);
+      }
     }
 
     function openOrderPrepareConfirmModal() {
@@ -3840,24 +4019,65 @@
       const profile = getCustomerProfile();
       const addr = (profile.address || profile.place || "").trim();
       const breakdown = getCartQuantitiesBreakdown(built.items);
-      const summaryHtml = `
-        <div class="confirm-dialog-summary-row"><span>رقم الطلب:</span><span>#${built.orderRef}</span></div>
-        <div class="confirm-dialog-summary-row"><span>نوع الطلب:</span><span>${built.orderTypeLabel}</span></div>
-        <div class="confirm-dialog-summary-row"><span>الأصناف والقطع:</span><span>${built.items.length} صنف (${breakdown.text})</span></div>
-        ${selectedOrderType === "delivery" && addr ? `<div class="confirm-dialog-summary-row"><span>العنوان:</span><span>${addr}</span></div>` : ""}
-        <div class="confirm-dialog-summary-row" style="color:var(--primary-dark);font-size:13px;"><span>الإجمالي:</span><span>${formatPrice(built.total)} ج</span></div>
+
+      // نعرض صورة منتج واحدة فقط حتى لو في السلة أكثر من منتج، مع تلخيص باقي الأصناف
+      const firstItem = built.items[0] || {};
+      const extraCount = Math.max(0, built.items.length - 1);
+      const otherItemsSummary = extraCount > 0
+        ? `<div style="font-size:11px;color:#475569;background:#ffffff;border:1px solid var(--border-light);border-radius:10px;padding:5px 8px;line-height:1.45;">
+             <strong>باقي الأصناف (${extraCount}):</strong> ${built.items.slice(1).map((it) => `${it.name} × ${it.qty}`).join("، ")}
+           </div>`
+        : "";
+
+      const visualHtml = `
+        <div class="confirm-split-card">
+          <div class="confirm-single-img-box">
+            <img id="confirmOrderSingleImg" alt="${(firstItem.name || "منتج").replace(/"/g, "&quot;")}" />
+          </div>
+          <div class="confirm-split-divider"></div>
+          <div class="confirm-split-details">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span>رقم الطلب:</span>
+              <span style="color:var(--primary-dark);font-weight:900;">#${built.orderRef}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span>نوع الطلب:</span>
+              <span>${built.orderTypeLabel}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span>الأصناف والقطع:</span>
+              <span>${built.items.length} صنف (${breakdown.text})</span>
+            </div>
+            ${selectedOrderType === "delivery" && addr ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span>العنوان:</span>
+              <span style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${addr}</span>
+            </div>` : ""}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:2px;">
+              <span>الإجمالي:</span>
+              <span class="confirm-price-pill">${formatPrice(built.total)} ج</span>
+            </div>
+          </div>
+        </div>
+        ${otherItemsSummary}
       `;
 
       openConfirmDialog({
-        icon: "📦",
+        icon: "✓",
         title: "هل أنت متأكد من إرسال الطلب لتجهيزه؟",
         sub: "سيتم تسجيل الطلب في «الطلبات السابقة» وتفريغ السلة وإرساله للتجهيز.",
-        summaryHtml,
+        visualHtml,
+        showClose: false,
         cancelText: "مراجعة / تراجع",
         proceedText: "نعم .. إرسال للتجهيز",
         danger: false,
         onProceed: () => confirmAndDispatchOrder()
       });
+
+      const orderImgEl = document.getElementById("confirmOrderSingleImg");
+      if (orderImgEl && firstItem.id) {
+        attachFallbackImageSrc(orderImgEl, firstItem.id, resolveCartItemImageUrl(firstItem));
+      }
     }
 
     function closeOrderPrepareConfirmModal(fromUserAction = true) {
@@ -4228,6 +4448,7 @@
         icon: "🧾",
         title: "هل تريد مسح سجل الطلبات السابقة بالكامل؟",
         sub: "لن تتمكن من استعادة الطلبات المحفوظة بعد المسح.",
+        showClose: false,
         cancelText: "تراجع",
         proceedText: "نعم .. حذف الكل",
         danger: true,
@@ -4648,18 +4869,7 @@
         imgWrap.className = "product-img-wrap";
         const img = document.createElement("img");
         img.alt = p.name;
-
-        const uniqueCandidates = buildImageCandidates(p.id, p.image);
-        let fallbackIdx = 0;
-        img.src = uniqueCandidates[fallbackIdx++];
-        img.onerror = function () {
-          if (fallbackIdx < uniqueCandidates.length) {
-            this.src = uniqueCandidates[fallbackIdx++];
-            return;
-          }
-          this.onerror = null;
-          this.src = "./111.jpeg";
-        };
+        attachFallbackImageSrc(img, p.id, p.image);
         imgWrap.appendChild(img);
 
         const info = document.createElement("div");
@@ -4940,13 +5150,7 @@
         const thumb = document.createElement("img");
         thumb.className = "cart-item-thumb";
         thumb.alt = item.name;
-        const uniqueCandidates = buildImageCandidates(item.id, resolveCartItemImageUrl(item));
-        let cIdx = 0;
-        thumb.src = uniqueCandidates[cIdx++];
-        thumb.onerror = function () {
-          if (cIdx < uniqueCandidates.length) this.src = uniqueCandidates[cIdx++];
-          else { this.onerror = null; this.src = "./111.jpeg"; }
-        };
+        attachFallbackImageSrc(thumb, item.id, resolveCartItemImageUrl(item));
         rightCol.appendChild(thumb);
 
         const mainCol = document.createElement("div");
@@ -5035,10 +5239,23 @@
       const itemsCount = Object.keys(cart).length;
       if (itemsCount === 0) return;
 
+      const visualHtml = `
+        <div class="confirm-split-card">
+          <div class="confirm-single-img-box" style="font-size:34px;">🗑</div>
+          <div class="confirm-split-divider"></div>
+          <div class="confirm-split-details">
+            <div style="font-size:12px;color:#64748b;">عدد الأصناف المراد حذفها:</div>
+            <div><span class="confirm-price-pill">${itemsCount} صنف</span></div>
+          </div>
+        </div>
+      `;
+
       openConfirmDialog({
         icon: "🗑",
         title: "هل تريد حذف جميع الأصناف من السلة؟",
         sub: `سيتم إزالة ${itemsCount} صنف من سلة المشتريات الحالية.`,
+        visualHtml,
+        showClose: false,
         cancelText: "تراجع",
         proceedText: "نعم .. حذف الكل",
         danger: true,
