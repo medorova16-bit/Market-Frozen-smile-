@@ -1,27 +1,27 @@
 {
-  "name": "FROZEN SMILE | فروزن سمايل",
+  "name": "FROZEN SMILE | فروزن سمايل (قطاعي)",
   "short_name": "FROZEN SMILE",
-  "description": "قائمة الأسعار والطلبات لمتجر FROZEN SMILE | فروزن سمايل",
+  "description": "قائمة الأسعار والطلبات لمتجر FROZEN SMILE | فروزن سمايل (قطاعي)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#023e8a",
-  "theme_color": "#023e8a",
+  "background_color": "#24030c",
+  "theme_color": "#881337",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./icon-512.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ]
 }
