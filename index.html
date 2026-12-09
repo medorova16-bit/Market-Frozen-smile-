@@ -2921,8 +2921,8 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
-      // ضع هنا رابط نشر ورقة "العروض" بصيغة CSV من (نشر على الويب -> ورقة العروض -> CSV)
-      OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/edit?usp=drivesdk",
+      // اختياري: رابط نشر CSV الخاص بورقة "العروض" (يُحدّث العروض تلقائياً إن وُجد، وإلا تُستخدم العروض المدمجة)
+      OFFERS_SHEET_CSV_URL: "",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbztWZfRhnfLlAxW80Qoo5r8TpbzSx3eQ-52MKCs9U3knkzMgXY4lDxir7GlVNkXaDpZ/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
@@ -2931,6 +2931,33 @@
       IMAGES_FOLDER: "",
       DEFAULT_IMG_EXT: ".jpeg"
     };
+
+    const FALLBACK_OFFERS = [
+      {
+        id: "offer_1_strips_fries",
+        title: "عرض التوفير: استربس وبطاطس",
+        details: "1 كيلو استربس حار + 1 كيلو بطاطس بوم فريت",
+        price: 310,
+        oldPrice: 348,
+        image: "strips_fries_combo.png"
+      },
+      {
+        id: "offer_2_burger_mozzarella",
+        title: "عرض عشاق البرجر",
+        details: "برجر جبنة جامبو + موتزاريلا الحريف 500 جرام",
+        price: 320,
+        oldPrice: 360,
+        image: "burger_mozzarella_deal.png"
+      },
+      {
+        id: "offer_3_burger_kg",
+        title: "عرض برجر",
+        details: "كيلو",
+        price: 250,
+        oldPrice: 290,
+        image: "1.jpeg"
+      }
+    ];
 
     const STORAGE_KEYS = {
       CART: "frozen_smile_retail_cart_v1",
@@ -2999,7 +3026,7 @@
     const DEFAULT_UI_SETTINGS = { theme: "frozen-left" };
 
     let allProducts = [];
-    let activeOffers = [];
+    let activeOffers = FALLBACK_OFFERS.slice();
     let selectedCategory = "الكل";
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
     let favoriteIds = loadFavorites();
@@ -3025,10 +3052,11 @@
     function loadCachedOffers() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.OFFERS_CACHE);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        if (raw === null) return FALLBACK_OFFERS.slice();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : FALLBACK_OFFERS.slice();
       } catch (_) {
-        return [];
+        return FALLBACK_OFFERS.slice();
       }
     }
 
@@ -3042,10 +3070,15 @@
       const cached = loadCachedOffers();
       if (cached.length > 0) {
         activeOffers = cached;
+      } else {
+        activeOffers = FALLBACK_OFFERS.slice();
       }
 
+      const badgeEl = document.getElementById("offersModalCountBadge");
+      if (badgeEl) badgeEl.textContent = String(activeOffers.length);
+
       const url = String(CONFIG.OFFERS_SHEET_CSV_URL || "").trim();
-      if (!url) {
+      if (!url || !/\/pub\b|output=csv|format=csv/i.test(url)) {
         return;
       }
 
@@ -3062,6 +3095,10 @@
         if (!Array.isArray(rows) || rows.length < 2) {
           activeOffers = [];
           saveCachedOffers([]);
+          if (badgeEl) badgeEl.textContent = "0";
+          if (document.getElementById("offersModal")?.classList.contains("open")) {
+            renderOffersModalList();
+          }
           return;
         }
 
@@ -3109,6 +3146,7 @@
 
         activeOffers = parsedOffers;
         saveCachedOffers(parsedOffers);
+        if (badgeEl) badgeEl.textContent = String(activeOffers.length);
         if (document.getElementById("offersModal")?.classList.contains("open")) {
           renderOffersModalList();
         }
@@ -3147,7 +3185,7 @@
       if (!container) return;
 
       if (!Array.isArray(activeOffers) || activeOffers.length === 0) {
-        container.innerHTML = '<div class="status-msg" style="color:#475569;">لا توجد عروض نشطة حالياً في ورقة «العروض».</div>';
+        container.innerHTML = '<div class="status-msg" style="color:#475569;">لا توجد عروض نشطة حالياً.</div>';
         return;
       }
 
@@ -4371,10 +4409,6 @@
     function getProductStockQty(product) {
       if (!product || product.stockQty === null || product.stockQty === undefined) return null;
       return Math.max(0, Number(product.stockQty) || 0);
-    }
-
-    function getUnitFactorInStock(_product, _unit = "unit") {
-      return 1;
     }
 
     function getReservedStockInCart(productId, excludeKey = null) {
