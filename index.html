@@ -427,7 +427,6 @@
       padding: 0 12px;
     }
 
-    /* بانر العروض المصمم بالكامل بعرض الصفحة */
     .offers-image-banner {
       margin-top: 10px;
       width: 100%;
@@ -461,7 +460,6 @@
       pointer-events: none;
     }
 
-    /* نافذة عرض العروض التفاعلية */
     .offers-list-wrap {
       display: flex;
       flex-direction: column;
@@ -2641,7 +2639,6 @@
   </header>
 
   <div class="container">
-    <!-- صورة البانر المصممة بمقاس 1200x420 وتفتح نافذة العروض عند الضغط عليها -->
     <button type="button" class="offers-image-banner" id="offersBannerBtn" onclick="openOffersModal()" aria-label="ادخل شوف عرض اليوم">
       <img
         src="./daily-offer-banner.jpeg"
@@ -2924,8 +2921,8 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
-      // ضع هنا رابط نشر ورقة "العروض" بصيغة CSV بعد نشرها من الشيت
-      OFFERS_SHEET_CSV_URL: "",
+      // ضع هنا رابط نشر ورقة "العروض" بصيغة CSV من (نشر على الويب -> ورقة العروض -> CSV)
+      OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/edit?usp=drivesdk",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbztWZfRhnfLlAxW80Qoo5r8TpbzSx3eQ-52MKCs9U3knkzMgXY4lDxir7GlVNkXaDpZ/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
