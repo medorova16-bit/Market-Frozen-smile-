@@ -2922,7 +2922,7 @@
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
       // اختياري: رابط نشر CSV الخاص بورقة "العروض" (يُحدّث العروض تلقائياً إن وُجد، وإلا تُستخدم العروض المدمجة)
-      OFFERS_SHEET_CSV_URL: "",
+      OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbztWZfRhnfLlAxW80Qoo5r8TpbzSx3eQ-52MKCs9U3knkzMgXY4lDxir7GlVNkXaDpZ/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
@@ -3078,13 +3078,20 @@
       if (badgeEl) badgeEl.textContent = String(activeOffers.length);
 
       const url = String(CONFIG.OFFERS_SHEET_CSV_URL || "").trim();
-      if (!url || !/\/pub\b|output=csv|format=csv/i.test(url)) {
+      if (!url || !/\/pub\b|output=csv|format=csv|out:csv/i.test(url)) {
         return;
       }
 
       try {
         const sep = url.includes("?") ? "&" : "?";
-        const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: "no-store" });
+        const bustUrl = `${url}${sep}_t=${Date.now()}&_r=${Math.random().toString(36).slice(2, 7)}`;
+        const res = await fetch(bustUrl, {
+          cache: "no-store",
+          headers: {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache"
+          }
+        });
         if (!res.ok) throw new Error("Offers fetch failed");
         const csvText = await res.text();
         if (!csvText || /^\s*<!doctype html/i.test(csvText) || /^\s*<html/i.test(csvText)) {
@@ -5712,6 +5719,15 @@
           document.getElementById("wholesaleAuthGate")?.classList.add("active");
         }
         startWholesaleBanWatcher();
+        setInterval(() => {
+          if (!document.hidden) loadOffersFromSheet();
+        }, 15000);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) {
+            loadOffersFromSheet();
+            loadProducts();
+          }
+        });
         syncBodyScrollLock();
       } catch (err) {
         console.error("Boot error:", err);
