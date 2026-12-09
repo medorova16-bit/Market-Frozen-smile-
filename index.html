@@ -3235,7 +3235,7 @@
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
-      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzhXygVbQ-OH-bixm2GluZ6OubhsH3dDJl95s9CacvmCGqabph9mFCeYw-2-oCoRV6c/exec",
+      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx7mTbXas75Bwl40vX9BxHJ9QIjRrw5FDE1eWMM_lKZ1f16icBc5nSRH0LlhiCHIqJg7A/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
       WHATSAPP_NUMBER: "201065759613",
@@ -6308,24 +6308,19 @@
 
     async function checkCustomerBanStatusRemote() {
       const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
-      const saved = getSavedAuthSession();
-      const profile = getCustomerProfile();
-      const phone = ((saved && saved.phone) || profile.phone || "").trim();
-      const code = ((saved && saved.code) || profile.code || "").trim();
-      const deviceId = getDeviceId();
+      if (!scriptUrl) return;
 
-      if (!scriptUrl || (!phone && !code)) return;
+      const savedSession = getSavedAuthSession();
+      const profile = getCustomerProfile();
+      const phone = (savedSession?.phone || profile.phone || "").trim();
+      const code = (savedSession?.code || profile.code || "").trim();
+      if (!phone && !code) return;
 
       try {
         const res = await fetch(scriptUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "check_ban",
-            phone,
-            code,
-            deviceId
-          })
+          body: JSON.stringify({ action: "check_ban", phone, code })
         });
         const data = await res.json();
         if (data && (data.banned === true || data.status === "blocked")) {
@@ -6334,85 +6329,55 @@
       } catch (_) {}
     }
 
-    function startBanStatusPolling() {
+    function startBanPolling() {
       if (banPollTimer) clearInterval(banPollTimer);
       banPollTimer = setInterval(() => {
-        if (!document.getElementById("wholesaleBanGate")?.classList.contains("active")) {
-          checkCustomerBanStatusRemote();
-        }
+        checkCustomerBanStatusRemote();
       }, CONFIG.BAN_POLL_MS || 10000);
     }
 
-    function confirmLogoutSession() {
-      openConfirmDialog({
-        icon: "🚪",
-        title: "هل أنت متأكد من تسجيل الخروج؟",
-        sub: "سيتم إغلاق الجلسة الحالية والعودة إلى شاشة الدخول.",
-        showClose: false,
-        cancelText: "تراجع",
-        proceedText: "نعم .. تسجيل الخروج",
-        danger: true,
-        onProceed: () => {
-          closeOrderPrepareConfirmModal(true);
-          logoutSession();
-        }
-      });
-    }
-
-    function logoutSession() {
-      try {
-        localStorage.removeItem(RETAIL_SESSION_KEY);
-      } catch (_) {}
-      playRemoveSound();
-      document.getElementById("wholesaleBanGate")?.classList.remove("active");
-      switchAuthGateMode("login");
-      if (document.getElementById("gateOtpInput")) document.getElementById("gateOtpInput").value = "";
-      syncLoginButtonState();
-      enforceWholesaleAuthGate();
-    }
-
-    function enforceWholesaleAuthGate() {
+    function showWholesaleGate(defaultMode = "login") {
+      revokeLegacyRegistrations();
       const gate = document.getElementById("wholesaleAuthGate");
-      if (!gate) return;
-      if (document.getElementById("wholesaleBanGate")?.classList.contains("active")) {
-        gate.classList.remove("active");
-        syncBodyScrollLock();
-        return;
-      }
-      if (isWholesaleUnlocked()) {
-        gate.classList.remove("active");
-        syncBodyScrollLock();
-        checkCustomerBanStatusRemote();
-        startBanStatusPolling();
-      } else {
+      if (gate) {
         gate.classList.add("active");
-        syncBodyScrollLock();
+        switchAuthGateMode(defaultMode);
+        const saved = getCustomerProfile();
+        if (saved.phone && document.getElementById("gateLoginPhoneInput")) {
+          document.getElementById("gateLoginPhoneInput").value = saved.phone;
+        }
+        if (saved.name && document.getElementById("gateNameInput")) document.getElementById("gateNameInput").value = saved.name;
+        if (saved.phone && document.getElementById("gatePhoneInput")) document.getElementById("gatePhoneInput").value = saved.phone;
+        if (saved.address && document.getElementById("gateAddressInput")) document.getElementById("gateAddressInput").value = saved.address;
         refreshGateReloginView();
         syncLoginButtonState();
-        checkCustomerBanStatusRemote();
       }
+      syncBodyScrollLock();
+    }
+
+    function hideWholesaleGate() {
+      document.getElementById("wholesaleAuthGate")?.classList.remove("active");
+      document.getElementById("wholesaleBanGate")?.classList.remove("active");
+      syncBodyScrollLock();
     }
 
     function showAuthStatus(msg, isOk = false) {
       const box = document.getElementById("gateStatusBox");
       if (!box) return;
-      box.className = "auth-status-box " + (isOk ? "ok" : "err");
       box.textContent = msg;
-      if (!isOk) playAlertSound();
+      box.className = "auth-status-box " + (isOk ? "ok" : "err");
     }
 
     function hideAuthStatus() {
       const box = document.getElementById("gateStatusBox");
-      if (!box) return;
-      box.className = "auth-status-box";
-      box.textContent = "";
+      if (box) { box.className = "auth-status-box"; box.textContent = ""; }
     }
 
-    function setRegisteredBannerVisible(visible, customText = "") {
+    function setRegisteredBannerVisible(visible) {
       const banner = document.getElementById("gateRegisteredSuccessMsg");
-      if (!banner) return;
-      if (customText) banner.textContent = customText;
-      banner.classList.toggle("show", Boolean(visible));
+      if (banner) {
+        banner.classList.toggle("show", Boolean(visible));
+      }
     }
 
     async function submitPhoneToSheet() {
@@ -6425,7 +6390,7 @@
       const village = extractVillageFromAddress(address);
 
       if (!name || !phone || !address) {
-        showAuthStatus("من فضلك اكتب الاسم ورقم الهاتف والعنوان بالتفصيل أولاً.");
+        showAuthStatus("من فضلك اكتب الاسم ورقم الهاتف والعنوان بالتفصيل.");
         return;
       }
 
@@ -6437,7 +6402,7 @@
 
       const btn = document.getElementById("gateRegisterPhoneBtn");
       const deviceId = getDeviceId();
-      if (btn) { btn.disabled = true; btn.textContent = "جاري تسجيل الحساب..."; }
+      if (btn) { btn.disabled = true; btn.textContent = "جاري التسجيل..."; }
 
       try {
         const extraInfo = [
@@ -6452,66 +6417,61 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "request_code",
-            name,
-            phone,
-            village,
-            address,
+            name, phone, village, address,
             locationUrl: customerLocationUrl,
             deviceId,
             browserInfo: extraInfo
           })
         });
         const data = await res.json();
-
         if (data && (data.banned === true || data.status === "blocked")) {
           showBanGateOverlay(data.message || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
           return;
         }
         if (!data || data.ok !== true) {
-          showAuthStatus((data && data.message) || "تعذر تسجيل البيانات. حاول مرة أخرى.");
+          showAuthStatus((data && data.message) || "تعذر تسجيل البيانات.");
           return;
         }
-
-        playSuccessSound();
-        saveCustomerProfile({ name, phone, village, address, place: address });
-        const successMsg = data.message || "✅ تم تسجيل حسابك بنجاح! تم تحويلك لتسجيل الدخول، اضغط «استلم كود التفعيل».";
-        setRegisteredBannerVisible(true, successMsg);
-        switchAuthGateMode("login");
+        saveCustomerProfile({ name, phone, village, address, place: address, locationUrl: customerLocationUrl });
         if (document.getElementById("gateLoginPhoneInput")) {
           document.getElementById("gateLoginPhoneInput").value = phone;
         }
-        const otpInput = document.getElementById("gateOtpInput");
-        if (otpInput) otpInput.value = "";
-        syncLoginButtonState();
-        showAuthStatus(successMsg, true);
-        document.getElementById("gateAdminWhatsappBtn")?.focus();
+        setRegisteredBannerVisible(true);
+        switchAuthGateMode("login");
+        showAuthStatus("✅ تم تسجيل حسابك بنجاح! تم تحويلك لتسجيل الدخول، اضغط «استلم كود التفعيل».", true);
       } catch (_) {
-        showAuthStatus("تعذر الاتصال بالسكربت. تأكد من الإنترنت.");
+        showAuthStatus("تعذر الاتصال بالسكربت. حاول مرة أخرى.");
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "تسجيل حساب جديد"; }
+        syncLoginButtonState();
       }
     }
 
     async function verifyWholesaleOtp() {
       hideAuthStatus();
       const loginPhoneInput = document.getElementById("gateLoginPhoneInput");
-      const profile = getCustomerProfile();
-      const phone = ((loginPhoneInput && loginPhoneInput.value) || profile.phone || "").trim();
-      const code = ((document.getElementById("gateOtpInput")?.value) || "").trim().toUpperCase();
+      const otpInput = document.getElementById("gateOtpInput");
+      const savedProfile = getCustomerProfile();
+
+      const phone = (loginPhoneInput?.value || savedProfile.phone || "").trim();
+      const code = (otpInput?.value || "").trim().toUpperCase();
 
       if (!phone) {
-        showAuthStatus("من فضلك اكتب رقم الهاتف المسجل.");
-        if (loginPhoneInput) loginPhoneInput.focus();
+        showAuthStatus("من فضلك أدخل رقم الهاتف المسجل.");
+        loginPhoneInput?.focus();
         return;
       }
       if (!code) {
-        showAuthStatus("من فضلك اكتب كود التفعيل.");
-        document.getElementById("gateOtpInput")?.focus();
+        showAuthStatus("من فضلك أدخل كود التفعيل.");
+        otpInput?.focus();
         return;
       }
 
       const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
-      if (!scriptUrl) { showAuthStatus("رابط التحقق غير مضبوط."); return; }
+      if (!scriptUrl) {
+        showAuthStatus("رابط السكربت غير مضبوط.");
+        return;
+      }
 
       const btn = document.getElementById("gateVerifyBtn");
       const deviceId = getDeviceId();
@@ -6521,47 +6481,114 @@
         const res = await fetch(scriptUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "verify_code", phone, code, deviceId, browserInfo: navigator.userAgent || "" })
+          body: JSON.stringify({
+            action: "verify_code",
+            phone,
+            code,
+            deviceId,
+            browserInfo: navigator.userAgent || ""
+          })
         });
         const data = await res.json();
-
         if (data && (data.banned === true || data.status === "blocked")) {
           showBanGateOverlay(data.message || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
           return;
         }
-
-        if (data && data.ok === true) {
-          playSuccessSound();
-          const resolvedName = (data.name || profile.name || "").trim();
-          const resolvedVillage = (data.village || profile.village || extractVillageFromAddress(profile.address || "") || "").trim();
-          const resolvedAddress = (data.address || profile.address || resolvedVillage || "").trim();
-          saveCustomerProfile({
-            ...(resolvedName ? { name: resolvedName } : {}),
-            phone,
-            ...(resolvedVillage ? { village: resolvedVillage } : {}),
-            ...(resolvedAddress ? { address: resolvedAddress, place: resolvedAddress } : {}),
-            code
-          });
-          localStorage.setItem(RETAIL_SESSION_KEY, JSON.stringify({
-            unlocked: true,
-            phone,
-            code,
-            device: deviceId,
-            at: Date.now()
-          }));
-          setRegisteredBannerVisible(false);
-          document.getElementById("wholesaleAuthGate")?.classList.remove("active");
-          syncBodyScrollLock();
-          startBanStatusPolling();
-        } else {
-          showAuthStatus((data && data.message) || "كود التفعيل غير صحيح أو غير مفعّل.");
+        if (!data || data.ok !== true) {
+          showAuthStatus((data && data.message) || "كود التفعيل غير صحيح.");
+          return;
         }
+
+        const resolvedName = (data.name || savedProfile.name || "عميل قطاعي").trim();
+        const resolvedPhone = (data.phone || phone).trim();
+        const resolvedVillage = (data.village || savedProfile.village || "").trim();
+        const resolvedAddress = (data.address || savedProfile.address || "").trim();
+        const resolvedClientCode = (data.clientCode || savedProfile.clientCode || "").trim();
+
+        saveCustomerProfile({
+          name: resolvedName,
+          phone: resolvedPhone,
+          village: resolvedVillage,
+          address: resolvedAddress,
+          place: resolvedAddress,
+          code,
+          clientCode: resolvedClientCode
+        });
+
+        localStorage.setItem(RETAIL_SESSION_KEY, JSON.stringify({
+          unlocked: true,
+          code,
+          phone: resolvedPhone,
+          name: resolvedName,
+          clientCode: resolvedClientCode,
+          device: deviceId,
+          verifiedAt: Date.now()
+        }));
+
+        hideWholesaleGate();
+        loadProducts();
+        loadOffersFromSheet();
+        checkCustomerBanStatusRemote();
+        startBanPolling();
       } catch (_) {
         showAuthStatus("تعذر الاتصال بخادم التفعيل. حاول مرة أخرى.");
       } finally {
-        if (btn) { btn.textContent = "تسجيل الدخول"; }
+        if (btn) { btn.disabled = false; btn.textContent = "تسجيل الدخول"; }
         syncLoginButtonState();
       }
+    }
+
+    function confirmLogoutSession() {
+      const visualHtml = `
+        <div class="confirm-split-card">
+          <div class="confirm-single-img-box" style="font-size:34px;">🚪</div>
+          <div class="confirm-split-divider"></div>
+          <div class="confirm-split-details">
+            <div style="font-size:12px;color:#64748b;">سيتم إغلاق الجلسة الحالية على هذا الجهاز.</div>
+          </div>
+        </div>
+      `;
+
+      openConfirmDialog({
+        icon: "🚪",
+        title: "هل تريد تسجيل الخروج من الحساب؟",
+        sub: "ستحتاج إلى إدخال رقم الهاتف وكود التفعيل للدخول مرة أخرى.",
+        visualHtml,
+        showClose: false,
+        cancelText: "تراجع",
+        proceedText: "نعم .. تسجيل الخروج",
+        danger: true,
+        onProceed: () => {
+          closeOrderPrepareConfirmModal(true);
+          logoutSession();
+        }
+      });
+    }
+
+    function logoutSession() {
+      let currentCode = "";
+      let currentPhone = "";
+      try {
+        const saved = getSavedAuthSession();
+        if (saved && saved.code) currentCode = saved.code;
+        if (saved && saved.phone) currentPhone = saved.phone;
+      } catch (_) {}
+
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      if (scriptUrl && (currentCode || currentPhone)) {
+        fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "logout_device", code: currentCode, phone: currentPhone, deviceId: getDeviceId() })
+        }).catch(() => {});
+      }
+
+      localStorage.removeItem(RETAIL_SESSION_KEY);
+      revokeLegacyRegistrations();
+      showWholesaleGate("login");
+      const otpEl = document.getElementById("gateOtpInput");
+      if (otpEl) otpEl.value = "";
+      syncLoginButtonState();
     }
 
     function initApp() {
@@ -6569,13 +6596,21 @@
       ensureAppBaseHistoryTrap();
       applyUiSettings();
       applySupportWhatsappNumber();
+      startHeaderSlider();
       loadCustomerData();
       updatePastOrdersBadge();
-      startHeaderSlider();
       attachOffersBannerFallback();
-      enforceWholesaleAuthGate();
       loadProducts();
       loadOffersFromSheet();
+      updateBottomCartBar();
+      checkCustomerBanStatusRemote();
+      startBanPolling();
+
+      if (!isWholesaleUnlocked()) {
+        showWholesaleGate("login");
+        return;
+      }
+      hideWholesaleGate();
     }
 
     initApp();
