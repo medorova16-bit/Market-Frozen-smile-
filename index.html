@@ -32,9 +32,6 @@
       --text-muted: #7c3f4d;
       --border-light: #fecdd3;
       --footer-bg: #24030c;
-      --danger: #e11d48;
-      --danger-soft: #fff1f2;
-      --danger-border: #fecdd3;
       --cta-grad: linear-gradient(180deg, #be123c 0%, #4c0519 100%);
       --btn-grad: linear-gradient(180deg, #9f1239 0%, #4c0519 100%);
       --btn-shadow: 0 6px 16px rgba(59, 7, 20, 0.3);
@@ -1140,7 +1137,6 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
     }
 
-    /* القائمة الجانبية حسب التصميم المرجعي */
     .side-drawer-overlay {
       position: fixed;
       inset: 0;
@@ -1340,7 +1336,6 @@
       display: flex;
     }
 
-    /* النوافذ المنبثقة الحوارية (إضافة للسلة، حذف من السلة، إرسال الطلب للتجهيز) */
     .confirm-modal-overlay {
       position: fixed;
       inset: 0;
@@ -1360,16 +1355,18 @@
     .confirm-dialog-card {
       position: relative;
       width: 100%;
-      max-width: 416px;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--sheet-grad);
       color: var(--text-main);
       border: 1.5px solid var(--border-light);
       border-radius: 26px;
-      padding: 20px 16px 16px;
+      padding: 18px 15px 15px;
       box-shadow: 0 22px 46px rgba(0, 0, 0, 0.52);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       text-align: center;
       animation: popInDialog 0.18s ease-out;
     }
@@ -1415,12 +1412,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 54px;
+      min-height: 52px;
     }
 
     .confirm-dialog-close {
       position: absolute;
-      top: -6px;
+      top: -4px;
       left: 0;
       width: 32px;
       height: 32px;
@@ -1442,8 +1439,8 @@
     }
 
     .confirm-dialog-icon {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       margin: 0 auto;
       border-radius: 50%;
       background: var(--btn-grad);
@@ -1453,29 +1450,28 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 22px;
     }
 
     .confirm-dialog-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 900;
       color: var(--text-main);
       line-height: 1.4;
     }
 
     .confirm-dialog-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #475569;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
-    /* بطاقة التفاصيل المقسومة (صورة واحدة على اليسار + تفاصيل على اليمين) */
     .confirm-split-card {
       background: var(--surface-soft);
       border: 1.5px solid var(--border-light);
       border-radius: 18px;
-      padding: 11px;
+      padding: 10px 11px;
       display: flex;
       align-items: center;
       gap: 11px;
@@ -1483,8 +1479,8 @@
     }
 
     .confirm-single-img-box {
-      width: 96px;
-      height: 96px;
+      width: 84px;
+      height: 84px;
       border-radius: 15px;
       background: #ffffff;
       border: 1.5px solid var(--border-light);
@@ -1522,37 +1518,127 @@
       color: var(--text-main);
     }
 
-    .confirm-dialog-summary {
-      background: var(--surface-soft);
+    .modal-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
       border: 1.5px solid var(--border-light);
-      border-radius: 17px;
-      padding: 11px 13px;
+      border-radius: 13px;
+      padding: 3px 5px;
+    }
+
+    .modal-stepper-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      border: none;
+      background: var(--btn-grad);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .modal-stepper-btn.minus {
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-light);
+    }
+
+    .modal-stepper-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .prepare-items-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-left: 2px;
+      text-align: right;
+    }
+
+    .prepare-item-row {
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+    }
+
+    .prepare-item-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border-light);
+      background: var(--card-bg);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .prepare-item-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .prepare-item-name {
       font-size: 12px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prepare-item-meta {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .prepare-item-line-price {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .prepare-summary-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--text-main);
       text-align: right;
     }
 
-    .confirm-dialog-summary-row {
+    .prepare-summary-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 4px;
-      border-bottom: 1px dashed rgba(59, 7, 20, 0.14);
-    }
-
-    .confirm-dialog-summary-row:last-child {
-      padding-bottom: 0;
-      border-bottom: none;
-      padding-top: 4px;
-      background: #ffffff;
-      border-radius: 11px;
-      padding: 6px 10px;
-      border: 1px solid var(--border-light);
     }
 
     .confirm-price-pill {
@@ -3147,7 +3233,6 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
-      // اختياري: رابط نشر CSV الخاص بورقة "العروض" (يُحدّث العروض تلقائياً إن وُجد، وإلا تُستخدم العروض المدمجة)
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbztWZfRhnfLlAxW80Qoo5r8TpbzSx3eQ-52MKCs9U3knkzMgXY4lDxir7GlVNkXaDpZ/exec",
       SINGLE_DEVICE_PER_CODE: true,
@@ -3961,10 +4046,26 @@
       }
     }
 
+    function getMaxAllowedQtyForProduct(product, key = null) {
+      if (!product || product.available === false) return 0;
+      const rem = getRemainingStockQty(product, key);
+      if (rem === null) return 999;
+      return Math.max(0, Math.floor(rem));
+    }
+
     function promptAddProductToCart(product, unit = "unit") {
       if (!product || product.available === false) return;
       const price = getUnitPriceValue(product, "unit");
       if (price <= 0) return;
+
+      const key = getCartKey(product.id, "unit");
+      const maxAllowed = getMaxAllowedQtyForProduct(product, key);
+      if (maxAllowed <= 0) {
+        showCardInlineAlert(product.id, "الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn");
+        return;
+      }
+
+      let draftQty = 1;
 
       const visualHtml = `
         <div class="confirm-split-card">
@@ -3976,11 +4077,19 @@
             <div style="font-size:13px;font-weight:900;color:var(--text-main);line-height:1.35;">${product.name}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
               <span style="color:#64748b;">الوحدة:</span>
-              <span class="cart-unit-badge">قطعة</span>
+              <span class="cart-unit-badge">قطعة (${formatPrice(price)} ج)</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="color:#64748b;">العدد:</span>
+              <div class="modal-qty-stepper">
+                <button type="button" class="modal-stepper-btn" id="addModalPlusBtn">+</button>
+                <span class="modal-stepper-val" id="addModalQtyVal">1</span>
+                <button type="button" class="modal-stepper-btn minus" id="addModalMinusBtn">−</button>
+              </div>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:2px;">
-              <span style="color:#64748b;">السعر:</span>
-              <span class="confirm-price-pill">${formatPrice(price)} ج</span>
+              <span style="color:#64748b;">الإجمالي:</span>
+              <span class="confirm-price-pill" id="addModalTotalPill">${formatPrice(price)} ج</span>
             </div>
           </div>
         </div>
@@ -3989,7 +4098,7 @@
       openConfirmDialog({
         icon: "🛒",
         title: "تأكيد إضافة الصنف للسلة",
-        sub: "سيتم إضافة هذا الصنف إلى سلة المشتريات الحالية.",
+        sub: "يمكنك زيادة أو إنقاص العدد قبل الإضافة إلى السلة.",
         visualHtml,
         showClose: true,
         cancelText: "لا",
@@ -3997,13 +4106,47 @@
         danger: false,
         onProceed: () => {
           closeOrderPrepareConfirmModal(true);
-          updateCartQty(product, "unit", 1);
+          updateCartQty(product, "unit", draftQty);
         }
       });
 
       const imgEl = document.getElementById("confirmAddProductImg");
       if (imgEl) {
         attachFallbackImageSrc(imgEl, product.id, product.image);
+      }
+
+      const qtyValEl = document.getElementById("addModalQtyVal");
+      const totalPillEl = document.getElementById("addModalTotalPill");
+      const plusBtn = document.getElementById("addModalPlusBtn");
+      const minusBtn = document.getElementById("addModalMinusBtn");
+
+      const refreshAddModalUi = () => {
+        if (qtyValEl) qtyValEl.textContent = String(draftQty);
+        if (totalPillEl) totalPillEl.textContent = `${formatPrice(price * draftQty)} ج`;
+      };
+
+      if (plusBtn) {
+        plusBtn.onclick = () => {
+          if (draftQty >= maxAllowed) {
+            showAppToast(`أقصى كمية متاحة في المخزن هي ${maxAllowed}.`, "warn");
+            return;
+          }
+          draftQty += 1;
+          playAddSound();
+          refreshAddModalUi();
+        };
+      }
+
+      if (minusBtn) {
+        minusBtn.onclick = () => {
+          if (draftQty > 1) {
+            draftQty -= 1;
+            playRemoveSound();
+            refreshAddModalUi();
+          } else {
+            playAlertSound();
+          }
+        };
       }
     }
 
@@ -4012,72 +4155,151 @@
         showAppToast("من فضلك أضف أصنافاً إلى السلة أولاً.", "warn");
         return;
       }
-      const built = buildOrderMessage();
+
+      const draftItems = Object.values(cart)
+        .filter((it) => it && (Number(it.qty) || 0) > 0)
+        .map((it) => ({ ...it, qty: Number(it.qty) || 1 }));
+
+      if (draftItems.length === 0) return;
+
+      const built = buildOrderMessage(draftItems);
       if (!built) return;
       pendingOrderPayload = built;
 
-      const profile = getCustomerProfile();
-      const addr = (profile.address || profile.place || "").trim();
-      const breakdown = getCartQuantitiesBreakdown(built.items);
+      const renderPrepareAllItemsBody = () => {
+        const currentTotal = draftItems.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
+        const breakdown = getCartQuantitiesBreakdown(draftItems);
+        const profile = getCustomerProfile();
+        const addr = (profile.address || profile.place || "").trim();
 
-      // نعرض صورة منتج واحدة فقط حتى لو في السلة أكثر من منتج، مع تلخيص باقي الأصناف
-      const firstItem = built.items[0] || {};
-      const extraCount = Math.max(0, built.items.length - 1);
-      const otherItemsSummary = extraCount > 0
-        ? `<div style="font-size:11px;color:#475569;background:#ffffff;border:1px solid var(--border-light);border-radius:10px;padding:5px 8px;line-height:1.45;">
-             <strong>باقي الأصناف (${extraCount}):</strong> ${built.items.slice(1).map((it) => `${it.name} × ${it.qty}`).join("، ")}
-           </div>`
-        : "";
-
-      const visualHtml = `
-        <div class="confirm-split-card">
-          <div class="confirm-single-img-box">
-            <img id="confirmOrderSingleImg" alt="${(firstItem.name || "منتج").replace(/"/g, "&quot;")}" />
-          </div>
-          <div class="confirm-split-divider"></div>
-          <div class="confirm-split-details">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <span>رقم الطلب:</span>
-              <span style="color:var(--primary-dark);font-weight:900;">#${built.orderRef}</span>
+        const rowsHtml = draftItems.map((it, idx) => {
+          const linePrice = (Number(it.price) || 0) * (Number(it.qty) || 0);
+          return `
+            <div class="prepare-item-row" data-prep-idx="${idx}">
+              <img class="prepare-item-thumb" id="prepItemImg_${idx}" alt="${String(it.name || "").replace(/"/g, "&quot;")}" />
+              <div class="prepare-item-info">
+                <div class="prepare-item-name">${it.name}</div>
+                <div class="prepare-item-meta">سعر القطعة: ${formatPrice(it.price)} ج</div>
+                <div class="prepare-item-line-price">إجمالي الصنف: ${formatPrice(linePrice)} ج</div>
+              </div>
+              <div class="modal-qty-stepper">
+                <button type="button" class="modal-stepper-btn prep-plus" data-idx="${idx}">+</button>
+                <span class="modal-stepper-val">${it.qty}</span>
+                <button type="button" class="modal-stepper-btn minus prep-minus" data-idx="${idx}">−</button>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          `;
+        }).join("");
+
+        return `
+          <div class="prepare-items-list" id="prepareAllItemsList">${rowsHtml}</div>
+          <div class="prepare-summary-box">
+            <div class="prepare-summary-row">
+              <span>رقم الطلب:</span>
+              <span>#${built.orderRef}</span>
+            </div>
+            <div class="prepare-summary-row">
               <span>نوع الطلب:</span>
               <span>${built.orderTypeLabel}</span>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <span>الأصناف والقطع:</span>
-              <span>${built.items.length} صنف (${breakdown.text})</span>
-            </div>
             ${selectedOrderType === "delivery" && addr ? `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <div class="prepare-summary-row">
               <span>العنوان:</span>
-              <span style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${addr}</span>
+              <span style="max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${addr}</span>
             </div>` : ""}
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:2px;">
-              <span>الإجمالي:</span>
-              <span class="confirm-price-pill">${formatPrice(built.total)} ج</span>
+            <div class="prepare-summary-row">
+              <span>الأصناف والقطع:</span>
+              <span>${draftItems.length} صنف (${breakdown.text})</span>
+            </div>
+            <div class="prepare-summary-row" style="padding-top:4px;border-top:1px dashed rgba(59,7,20,0.16);">
+              <span>الإجمالي النهائي:</span>
+              <span class="confirm-price-pill">${formatPrice(currentTotal)} ج</span>
             </div>
           </div>
-        </div>
-        ${otherItemsSummary}
-      `;
+        `;
+      };
+
+      const bindPrepareListEvents = () => {
+        draftItems.forEach((it, idx) => {
+          const imgEl = document.getElementById(`prepItemImg_${idx}`);
+          if (imgEl && it.id) {
+            attachFallbackImageSrc(imgEl, it.id, resolveCartItemImageUrl(it));
+          }
+        });
+
+        document.querySelectorAll("#prepareAllItemsList .prep-plus").forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute("data-idx"));
+            const item = draftItems[idx];
+            if (!item) return;
+            const prod = allProducts.find((p) => String(p.id) === String(item.id));
+            const maxStock = prod ? getProductStockQty(prod) : null;
+            if (maxStock !== null && item.qty + 1 > Math.floor(maxStock)) {
+              showAppToast(`أقصى كمية متاحة في المخزن هي ${Math.floor(maxStock)}.`, "warn");
+              return;
+            }
+            item.qty += 1;
+            playAddSound();
+            refreshPrepareModalView();
+          };
+        });
+
+        document.querySelectorAll("#prepareAllItemsList .prep-minus").forEach((btn) => {
+          btn.onclick = () => {
+            const idx = Number(btn.getAttribute("data-idx"));
+            const item = draftItems[idx];
+            if (!item) return;
+            playRemoveSound();
+            if (item.qty > 1) {
+              item.qty -= 1;
+              refreshPrepareModalView();
+            } else {
+              draftItems.splice(idx, 1);
+              if (draftItems.length === 0) {
+                closeOrderPrepareConfirmModal(true);
+                return;
+              }
+              refreshPrepareModalView();
+            }
+          };
+        });
+      };
+
+      const refreshPrepareModalView = () => {
+        const updatedBuilt = buildOrderMessage(draftItems);
+        if (!updatedBuilt) return;
+        pendingOrderPayload = updatedBuilt;
+        const visualBodyEl = document.getElementById("confirmPrepareVisualBody");
+        if (visualBodyEl) {
+          visualBodyEl.innerHTML = renderPrepareAllItemsBody();
+          bindPrepareListEvents();
+        }
+      };
 
       openConfirmDialog({
         icon: "✓",
         title: "هل أنت متأكد من إرسال الطلب لتجهيزه؟",
-        sub: "سيتم تسجيل الطلب في «الطلبات السابقة» وتفريغ السلة وإرساله للتجهيز.",
-        visualHtml,
+        sub: "يمكنك تعديل أعداد الأصناف مباشرة، ثم الإرسال لتسجيل الطلب في «الطلبات السابقة».",
+        visualHtml: renderPrepareAllItemsBody(),
         showClose: false,
         cancelText: "مراجعة / تراجع",
         proceedText: "نعم .. إرسال للتجهيز",
         danger: false,
-        onProceed: () => confirmAndDispatchOrder()
+        onProceed: () => {
+          const nextCart = {};
+          draftItems.forEach((it) => {
+            if (it && it.key && it.qty > 0) {
+              nextCart[it.key] = { ...it };
+            }
+          });
+          cart = nextCart;
+          localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+          pendingOrderPayload = buildOrderMessage(draftItems);
+          confirmAndDispatchOrder();
+        }
       });
 
-      const orderImgEl = document.getElementById("confirmOrderSingleImg");
-      if (orderImgEl && firstItem.id) {
-        attachFallbackImageSrc(orderImgEl, firstItem.id, resolveCartItemImageUrl(firstItem));
-      }
+      bindPrepareListEvents();
     }
 
     function closeOrderPrepareConfirmModal(fromUserAction = true) {
@@ -5577,9 +5799,14 @@
       }
     }
 
-    function buildOrderMessage() {
-      syncCartWithLatestProducts();
-      const items = Object.values(cart);
+    function buildOrderMessage(customItems = null) {
+      if (!Array.isArray(customItems)) {
+        syncCartWithLatestProducts();
+      }
+      const items = Array.isArray(customItems)
+        ? customItems.filter((it) => it && (Number(it.qty) || 0) > 0)
+        : Object.values(cart);
+
       if (items.length === 0) {
         showAppToast("من فضلك أضف أصنافاً إلى السلة أولاً.", "warn");
         return null;
@@ -5608,31 +5835,36 @@
 
       const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
       const lines = [
-        "*طلب جديد (قطاعي) - FROZEN SMILE | فروزن سمايل*",
+        "❄️ *FROZEN SMILE • فروزن سمايل*",
+        "🧾 *طلب قطاعي جديد*",
         `🔢 *رقم الطلب:* #${orderRef}`,
         "────────────────────",
-        `📦 *نوع الطلب:* ${orderTypeText}`,
-        `👤 *الاسم:* ${name}`,
-        `📱 *الموبايل:* ${phone}`
+        "📋 *بيانات الطلب:*",
+        `• *النوع:* ${orderTypeText}`,
+        `• *العميل:* ${name}`,
+        `• *الموبايل:* ${phone}`
       ];
-      if (address) lines.push(`📍 *العنوان:* ${address}`);
-      if (notes) lines.push(`📝 *ملاحظات:* ${notes}`);
-      if (selectedOrderType === "delivery" && locUrl) lines.push(`📍 *رابط الموقع:* ${locUrl}`);
-      lines.push("────────────────────", "*الأصناف المطلوبة:*");
+      if (address) lines.push(`• *العنوان:* ${address}`);
+      if (notes) lines.push(`• *ملاحظات:* ${notes}`);
+      if (selectedOrderType === "delivery" && locUrl) lines.push(`• *الموقع:* ${locUrl}`);
+      lines.push("────────────────────", `🛒 *الأصناف المطلوبة (${items.length} أصناف):*`);
 
       items.forEach((item, idx) => {
-        const lineTotal = item.price * item.qty;
-        const unitText = cleanUnitLabel(item.unitLabel || "قطعة") || "قطعة";
-        lines.push(`${idx + 1}. ${item.name} [${unitText}] × ${item.qty} = ${formatPrice(lineTotal)} ج`);
+        const unitPrice = Number(item.price) || 0;
+        const qty = Number(item.qty) || 0;
+        const lineTotal = unitPrice * qty;
+        lines.push("");
+        lines.push(`${idx + 1}️⃣ *${item.name}*`);
+        lines.push(`   سعر القطعة: ${formatPrice(unitPrice)} ج • الكمية: ${qty} قطعة • الإجمالي: ${formatPrice(lineTotal)} ج`);
       });
 
       lines.push(
         "────────────────────",
         `📦 *إجمالي القطع:* ${breakdown.text}`,
-        `💰 *إجمالي الطلب:* ${formatPrice(total)} ج`
+        `💰 *الإجمالي النهائي:* ${formatPrice(total)} ج`
       );
       if (selectedOrderType === "delivery") {
-        lines.push("سيتم اضافه مصاريف التوصيل حسب مكان التوصيل");
+        lines.push("🚚 *ملاحظة:* سيتم إضافة مصاريف التوصيل حسب مكان التوصيل");
       }
       return {
         text: lines.join("\n"),
@@ -6019,7 +6251,9 @@
             browserFingerprint: getBrowserFingerprint(),
             browserInfo: navigator.userAgent || "",
             name: enteredName,
-            phone: enteredPhone
+            phone: enteredPhone,
+            address: enteredAddress,
+            locationUrl: customerLocationUrl || profile.locationUrl || ""
           })
         });
         const data = await res.json();
@@ -6028,93 +6262,88 @@
           return;
         }
         if (!data || data.ok !== true) {
-          showAuthStatus((data && data.message) || "الكود غير صحيح أو غير مطابق لرقم الهاتف.");
+          showAuthStatus((data && data.message) || "كود التفعيل غير صحيح.");
           return;
         }
-        playSuccessSound();
+
+        const sheetName = (data.name || "").trim();
+        const sheetPhone = (data.phone || "").trim();
+        const sheetAddress = (data.address || "").trim();
+        const finalName = sheetName || enteredName;
+        const finalPhone = sheetPhone || enteredPhone;
+        const finalAddress = sheetAddress || enteredAddress;
+
         localStorage.setItem(RETAIL_SESSION_KEY, JSON.stringify({
           unlocked: true,
-          client: data.client || enteredCode,
           code: enteredCode,
-          phone: enteredPhone,
+          phone: finalPhone,
+          name: finalName,
+          address: finalAddress,
           device: currentDevice,
-          central: true
+          ts: Date.now()
         }));
-        saveCustomerProfile({ code: enteredCode });
-        document.getElementById("wholesaleAuthGate")?.classList.remove("active");
+
+        saveCustomerProfile({
+          name: finalName,
+          phone: finalPhone,
+          address: finalAddress,
+          code: enteredCode
+        });
+
+        playSuccessSound();
         document.getElementById("wholesaleBanGate")?.classList.remove("active");
+        document.getElementById("wholesaleAuthGate")?.classList.remove("active");
         syncBodyScrollLock();
+        updateDrawerCustomerCard();
+        refreshCartDeliveryInfoBox();
+        loadProducts();
+        loadOffersFromSheet();
         startWholesaleBanWatcher();
       } catch (_) {
-        showAuthStatus("تعذر الاتصال بخادم التحقق. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
+        showAuthStatus("تعذر التحقق من الكود الآن. حاول مرة أخرى.");
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "تسجيل الدخول"; }
       }
     }
 
     function lockWholesaleSession() {
-      revokeLegacyRegistrations();
       localStorage.removeItem(RETAIL_SESSION_KEY);
-      setRegisteredBannerVisible(false);
-      hideAuthStatus();
-      closeSettingsModal(false);
-      closeProfileModal(false);
-      closePastOrdersModal(false);
-      closeOffersModal(false);
-      closeCartModal(false);
-
       switchAuthGateMode("login");
+      hideAuthStatus();
+      setRegisteredBannerVisible(false);
       refreshGateReloginView();
-
+      const otpInput = document.getElementById("gateOtpInput");
+      if (otpInput) otpInput.value = "";
       document.getElementById("wholesaleAuthGate")?.classList.add("active");
       syncBodyScrollLock();
-      const input = document.getElementById("gateOtpInput");
-      if (input) {
-        input.value = "";
-        input.focus();
-      }
     }
 
-    function bootApp() {
-      try {
-        ensureAppBaseHistoryTrap();
-        revokeLegacyRegistrations();
-        setRegisteredBannerVisible(false);
-        applySupportWhatsappNumber();
-        applyUiSettings();
-        updatePastOrdersBadge();
-        loadCustomerData();
-        loadProducts();
-        loadOffersFromSheet();
-        startHeaderSlider();
-        if (!isWholesaleUnlocked()) {
-          const profile = getCustomerProfile();
-          const hasAccount = Boolean((profile.phone || "").trim() || (profile.name || "").trim());
-          switchAuthGateMode(hasAccount ? "login" : "register");
-          document.getElementById("wholesaleAuthGate")?.classList.add("active");
-        }
-        startWholesaleBanWatcher();
-        setInterval(() => {
-          if (!document.hidden) loadOffersFromSheet();
-        }, 15000);
-        document.addEventListener("visibilitychange", () => {
-          if (!document.hidden) {
-            loadOffersFromSheet();
-            loadProducts();
-          }
-        });
+    function initWholesaleGate() {
+      revokeLegacyRegistrations();
+      const authGate = document.getElementById("wholesaleAuthGate");
+      if (!isWholesaleUnlocked()) {
+        switchAuthGateMode("login");
+        authGate?.classList.add("active");
         syncBodyScrollLock();
-      } catch (err) {
-        console.error("Boot error:", err);
-        safeRenderAll();
+        checkWholesaleBanStatusNow();
+      } else {
+        authGate?.classList.remove("active");
+        syncBodyScrollLock();
+        startWholesaleBanWatcher();
       }
     }
 
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", bootApp, { once: true });
-    } else {
-      bootApp();
-    }
+    ensureAppBaseHistoryTrap();
+    applyUiSettings();
+    applySupportWhatsappNumber();
+    loadCustomerData();
+    updatePastOrdersBadge();
+    startHeaderSlider();
+    initWholesaleGate();
+    loadOffersFromSheet();
+    loadProducts();
+    setInterval(loadProducts, 45000);
+    setInterval(loadOffersFromSheet, 60000);
   </script>
 </body>
 </html>
