@@ -1987,7 +1987,7 @@
       color: var(--text-main);
     }
 
-    /* ==================== عجلة الحظ داخل السلة ==================== */
+    /* ==================== عجلة الحظ داخل السلة (8 خانات • هدية واحدة يومياً لكل فاتورة) ==================== */
     .wheel-card {
       background: linear-gradient(180deg, #ffffff 0%, var(--surface-soft) 100%);
       border: 1.5px solid var(--primary);
@@ -2010,7 +2010,7 @@
       width: 100%;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 6px;
     }
 
@@ -2021,17 +2021,6 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-    }
-
-    .wheel-tier-pill {
-      background: var(--btn-grad);
-      color: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 999px;
-      padding: 2px 10px;
-      font-size: 10.5px;
-      font-weight: 900;
-      white-space: nowrap;
     }
 
     .wheel-tier-hint {
@@ -2150,7 +2139,7 @@
       color: var(--primary-dark);
       font-weight: 900;
     }
-    /* ============================================================ */
+    /* ======================================================================================= */
 
     .checkout-card {
       background: #ffffff;
@@ -3201,13 +3190,12 @@
 
       <div id="cartItemsContainer" class="cart-items-container"></div>
 
-      <!-- عجلة حظ Frozen Smile داخل السلة (تظهر عند بلوغ مبلغ معين وتتحكم بها من الشيت) -->
+      <!-- عجلة حظ Frozen Smile داخل السلة (8 خانات • هدية واحدة يومياً لكل فاتورة) -->
       <div class="wheel-card" id="cartLuckyWheelCard">
         <div class="wheel-card-head">
           <span class="wheel-card-title">🎡 عجلة حظ Frozen Smile</span>
-          <span class="wheel-tier-pill" id="wheelEligibleTierBadge">شريحة 1</span>
         </div>
-        <div class="wheel-tier-hint" id="wheelTierHintText">لف العجلة واكسب هديتك حسب قيمة سلتك!</div>
+        <div class="wheel-tier-hint" id="wheelTierHintText">لف العجلة واكسب هديتك مع فاتورتك!</div>
         <div class="wheel-stage">
           <div class="wheel-pointer"></div>
           <canvas id="luckyWheelCanvas" class="wheel-canvas" width="224" height="224"></canvas>
@@ -3279,7 +3267,7 @@
           <span id="modalWheelDiscountAmount">- 0 ج</span>
         </div>
         <div class="summary-line gift-row" id="modalWheelGiftRow" style="display:none;">
-          <span>مكافأة عجلة الحظ:</span>
+          <span>الهدية:</span>
           <span id="modalWheelGiftValue">—</span>
         </div>
         <div class="summary-line grand">
@@ -3443,13 +3431,18 @@
       DEFAULT_IMG_EXT: ".jpeg"
     };
 
+    const WHEEL_SLICE_COUNT = 8;
+    const WHEEL_DAILY_CLAIM_STORAGE_KEY = "frozen_smile_retail_wheel_daily_claim_v1";
+
     const FALLBACK_WHEEL_TIERS = [
-      { tier: 1, name: "حظ أوفر (نقطة مكافأة)", code: "none", rawValue: "0", numValue: 0, minOrder: 0, maxOrder: 149, weight: 100, active: true },
+      { tier: 1, name: "هدية ترحيبية", code: "gift", rawValue: "باكو فانيليا أو صوص صغير هدية", numValue: 0, minOrder: 0, maxOrder: 149, weight: 100, active: true },
       { tier: 2, name: "خصم 5%", code: "percent", rawValue: "5%", numValue: 5, minOrder: 150, maxOrder: 249, weight: 100, active: true },
-      { tier: 3, name: "توصيل مجاني", code: "free_shipping", rawValue: "شحن مجاني", numValue: 0, minOrder: 250, maxOrder: 349, weight: 100, active: true },
-      { tier: 4, name: "كوبون 20 جنيه", code: "fixed", rawValue: "20 ج.م", numValue: 20, minOrder: 350, maxOrder: 499, weight: 100, active: true },
+      { tier: 3, name: "توصيل مجاني", code: "free_shipping", rawValue: "توصيل مجاني", numValue: 0, minOrder: 250, maxOrder: 349, weight: 100, active: true },
+      { tier: 4, name: "خصم 20 جنيه", code: "fixed", rawValue: "20", numValue: 20, minOrder: 350, maxOrder: 499, weight: 100, active: true },
       { tier: 5, name: "خصم 10%", code: "percent", rawValue: "10%", numValue: 10, minOrder: 500, maxOrder: 699, weight: 100, active: true },
-      { tier: 6, name: "هدية مجانية خاصة", code: "gift", rawValue: "كيس بطاطس فارم فريتس هدية", numValue: 0, minOrder: 700, maxOrder: 99999, weight: 100, active: true }
+      { tier: 6, name: "هدية مجانية", code: "gift", rawValue: "كيس بطاطس فارم فريتس هدية", numValue: 0, minOrder: 700, maxOrder: 999, weight: 100, active: true },
+      { tier: 7, name: "خصم 15%", code: "percent", rawValue: "15%", numValue: 15, minOrder: 1000, maxOrder: 1499, weight: 100, active: true },
+      { tier: 8, name: "هدية كبرى مميزة", code: "gift", rawValue: "بوكس منتجات مجمدات مختارة هدية", numValue: 0, minOrder: 1500, maxOrder: 999999, weight: 100, active: true }
     ];
 
     const WHEEL_SLICE_COLORS = [
@@ -4041,33 +4034,116 @@
       showAppToast(`تمت إضافة «${offer.title}» إلى السلة.`, "success");
     }
 
-    /* ==================== منطق عجلة الحظ المرتبط بالشيت + التحكم في التشغيل ==================== */
+    /* ==================== منطق عجلة الحظ (8 خانات • هدية واحدة في اليوم لكل عميل ولكل فاتورة) ==================== */
+    function getTodayDateKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCustomerWheelIdentityKey() {
+      const profile = getCustomerProfile();
+      let authCode = "";
+      try {
+        const authData = JSON.parse(localStorage.getItem("frozen_smile_retail_auth_v2") || "null");
+        if (authData && authData.code) authCode = String(authData.code).trim();
+      } catch (_) {}
+      const rawId = (profile.phone || "").trim() || authCode || getDeviceId();
+      return `cust_${rawId}`;
+    }
+
+    function loadDailyWheelClaimsMap() {
+      try {
+        const raw = localStorage.getItem(WHEEL_DAILY_CLAIM_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveDailyWheelClaimsMap(mapObj) {
+      try {
+        localStorage.setItem(WHEEL_DAILY_CLAIM_STORAGE_KEY, JSON.stringify(mapObj || {}));
+      } catch (_) {}
+    }
+
+    function getTodayDailyWheelClaim() {
+      const todayKey = getTodayDateKey();
+      const custKey = getCustomerWheelIdentityKey();
+      const claimsMap = loadDailyWheelClaimsMap();
+      const entry = claimsMap[custKey];
+      if (!entry || entry.date !== todayKey || !entry.prize) return null;
+      return entry;
+    }
+
+    function recordTodayDailyWheelClaim(prizeObj) {
+      const todayKey = getTodayDateKey();
+      const custKey = getCustomerWheelIdentityKey();
+      const claimsMap = loadDailyWheelClaimsMap();
+      claimsMap[custKey] = {
+        date: todayKey,
+        claimedAt: Date.now(),
+        prize: { ...prizeObj }
+      };
+      saveDailyWheelClaimsMap(claimsMap);
+    }
+
+    function clearTodayDailyWheelClaim() {
+      const todayKey = getTodayDateKey();
+      const custKey = getCustomerWheelIdentityKey();
+      const claimsMap = loadDailyWheelClaimsMap();
+      if (claimsMap[custKey] && claimsMap[custKey].date === todayKey) {
+        delete claimsMap[custKey];
+        saveDailyWheelClaimsMap(claimsMap);
+      }
+      wonWheelPrize = null;
+      refreshCartWheelState();
+      updateBottomCartBar();
+    }
+
+    function normalizeWheelToEightSlices(rawList) {
+      const source = Array.isArray(rawList) && rawList.length > 0 ? rawList : FALLBACK_WHEEL_TIERS;
+      const result = [];
+      for (let i = 0; i < WHEEL_SLICE_COUNT; i++) {
+        const base = source[i % source.length] || FALLBACK_WHEEL_TIERS[i % FALLBACK_WHEEL_TIERS.length];
+        result.push({
+          ...base,
+          tier: i + 1,
+          active: base.active !== false
+        });
+      }
+      return result;
+    }
+
     function loadCachedWheelConfig() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.WHEEL_CACHE);
-        if (!raw) return { tiers: FALLBACK_WHEEL_TIERS.slice(), enabled: true, minUnlockAmount: 0 };
+        if (!raw) return { tiers: normalizeWheelToEightSlices(FALLBACK_WHEEL_TIERS), enabled: true, minUnlockAmount: 0 };
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
           return {
-            tiers: parsed.length > 0 ? parsed : FALLBACK_WHEEL_TIERS.slice(),
+            tiers: normalizeWheelToEightSlices(parsed),
             enabled: true,
             minUnlockAmount: 0
           };
         }
         return {
-          tiers: Array.isArray(parsed?.tiers) && parsed.tiers.length > 0 ? parsed.tiers : FALLBACK_WHEEL_TIERS.slice(),
+          tiers: normalizeWheelToEightSlices(parsed?.tiers),
           enabled: parsed?.enabled !== false,
           minUnlockAmount: Number(parsed?.minUnlockAmount) || 0
         };
       } catch (_) {
-        return { tiers: FALLBACK_WHEEL_TIERS.slice(), enabled: true, minUnlockAmount: 0 };
+        return { tiers: normalizeWheelToEightSlices(FALLBACK_WHEEL_TIERS), enabled: true, minUnlockAmount: 0 };
       }
     }
 
     function saveCachedWheelConfig(tiers, enabled, minUnlockAmount) {
       try {
         localStorage.setItem(STORAGE_KEYS.WHEEL_CACHE, JSON.stringify({
-          tiers: Array.isArray(tiers) && tiers.length > 0 ? tiers : FALLBACK_WHEEL_TIERS.slice(),
+          tiers: normalizeWheelToEightSlices(tiers),
           enabled: Boolean(enabled),
           minUnlockAmount: Math.max(0, Number(minUnlockAmount) || 0)
         }));
@@ -4076,7 +4152,7 @@
 
     async function loadWheelTiersFromSheet() {
       const cachedCfg = loadCachedWheelConfig();
-      wheelTiers = cachedCfg.tiers;
+      wheelTiers = normalizeWheelToEightSlices(cachedCfg.tiers);
       wheelEnabled = cachedCfg.enabled;
       wheelMinUnlockAmount = cachedCfg.minUnlockAmount;
 
@@ -4219,9 +4295,9 @@
 
         if (parsedTiers.length > 0) {
           parsedTiers.sort((a, b) => a.minOrder - b.minOrder || a.tier - b.tier);
-          wheelTiers = parsedTiers;
+          wheelTiers = normalizeWheelToEightSlices(parsedTiers);
 
-          const activeOnlyList = parsedTiers.filter((t) => t.active !== false);
+          const activeOnlyList = wheelTiers.filter((t) => t.active !== false);
           if (globalMasterToggle !== null) {
             wheelEnabled = globalMasterToggle && activeOnlyList.length > 0;
           } else {
@@ -4250,15 +4326,26 @@
       updateBottomCartBar();
     }
 
-    function getActiveWheelTiers() {
-      const activeList = (Array.isArray(wheelTiers) ? wheelTiers : FALLBACK_WHEEL_TIERS).filter((t) => t && t.active !== false);
-      return activeList.length > 0 ? activeList : FALLBACK_WHEEL_TIERS;
+    function getEightWheelSlices() {
+      const normalized = normalizeWheelToEightSlices(wheelTiers);
+      const activePool = normalized.filter((t) => t && t.active !== false);
+      const source = activePool.length > 0 ? activePool : FALLBACK_WHEEL_TIERS;
+      const slices = [];
+      for (let i = 0; i < WHEEL_SLICE_COUNT; i++) {
+        const item = source[i % source.length];
+        slices.push({
+          ...item,
+          slotIndex: i,
+          tier: i + 1
+        });
+      }
+      return slices;
     }
 
     function getEffectiveWheelUnlockAmount() {
-      const activeList = getActiveWheelTiers();
-      const sheetMin = activeList.length > 0
-        ? Math.min(...activeList.map((t) => Number(t.minOrder) || 0))
+      const slices = getEightWheelSlices();
+      const sheetMin = slices.length > 0
+        ? Math.min(...slices.map((t) => Number(t.minOrder) || 0))
         : 0;
       return Math.max(Number(wheelMinUnlockAmount) || 0, sheetMin);
     }
@@ -4267,27 +4354,20 @@
       return itemsList.reduce((acc, item) => acc + (Number(item?.price) || 0) * (Number(item?.qty) || 0), 0);
     }
 
-    function getEligibleWheelTier(subtotal) {
-      const tiers = getActiveWheelTiers();
-      if (tiers.length === 0) return null;
+    function getEligibleWheelSliceByInvoice(subtotal) {
+      const slices = getEightWheelSlices();
+      if (slices.length === 0) return null;
       const unlockMin = getEffectiveWheelUnlockAmount();
       if (subtotal < unlockMin) return null;
 
-      const exactMatch = tiers.find((t) => subtotal >= Number(t.minOrder) && subtotal <= Number(t.maxOrder));
+      const sortedByMin = [...slices].sort((a, b) => (Number(a.minOrder) || 0) - (Number(b.minOrder) || 0));
+      const exactMatch = sortedByMin.find((t) => subtotal >= Number(t.minOrder) && subtotal <= Number(t.maxOrder));
       if (exactMatch) return exactMatch;
-      const belowMatches = tiers.filter((t) => subtotal >= Number(t.minOrder));
-      if (belowMatches.length > 0) return belowMatches[belowMatches.length - 1];
-      return null;
-    }
 
-    function getNextWheelTierInfo(subtotal) {
-      const tiers = getActiveWheelTiers();
-      const nextTier = tiers.find((t) => Number(t.minOrder) > subtotal);
-      if (!nextTier) return null;
-      return {
-        tier: nextTier,
-        remaining: Math.max(0, Math.ceil(Number(nextTier.minOrder) - subtotal))
-      };
+      const belowMatches = sortedByMin.filter((t) => subtotal >= Number(t.minOrder));
+      if (belowMatches.length > 0) return belowMatches[belowMatches.length - 1];
+
+      return sortedByMin[0];
     }
 
     function computeWheelPrizeEffect(subtotal, prize = wonWheelPrize) {
@@ -4297,32 +4377,36 @@
           discountAmount: 0,
           finalTotal: subtotal,
           freeShipping: false,
-          giftName: "",
+          giftText: "",
           summaryLabel: ""
         };
       }
 
       let discountAmount = 0;
       let freeShipping = false;
-      let giftName = "";
-      let summaryLabel = prize.name || "";
+      let giftText = "";
+      let summaryLabel = prize.name || "هدية مميزة";
 
       if (prize.code === "percent") {
         const pct = Math.max(0, Number(prize.numValue) || 0);
         discountAmount = Math.round((subtotal * pct) / 100);
-        summaryLabel = `${prize.name} (-${formatPrice(discountAmount)} ج)`;
+        giftText = prize.rawValue ? `خصم ${prize.rawValue} (${formatPrice(discountAmount)} ج)` : `خصم ${formatPrice(discountAmount)} ج`;
+        summaryLabel = giftText;
       } else if (prize.code === "fixed") {
         const fixedVal = Math.max(0, Number(prize.numValue) || 0);
         discountAmount = Math.min(subtotal, fixedVal);
-        summaryLabel = `${prize.name} (-${formatPrice(discountAmount)} ج)`;
+        giftText = `خصم ${formatPrice(discountAmount)} ج`;
+        summaryLabel = giftText;
       } else if (prize.code === "free_shipping") {
         freeShipping = true;
-        summaryLabel = `${prize.name} (إعفاء من رسوم التوصيل)`;
+        giftText = prize.rawValue || "توصيل مجاني";
+        summaryLabel = giftText;
       } else if (prize.code === "gift") {
-        giftName = prize.rawValue || prize.name || "هدية مجانية";
-        summaryLabel = `${prize.name}: ${giftName}`;
+        giftText = prize.rawValue || prize.name || "هدية مجانية";
+        summaryLabel = giftText;
       } else {
-        summaryLabel = prize.name || "حظ أوفر (نقطة مكافأة)";
+        giftText = prize.rawValue || prize.name || "هدية مفاجأة";
+        summaryLabel = giftText;
       }
 
       const finalTotal = Math.max(0, subtotal - discountAmount);
@@ -4331,17 +4415,40 @@
         discountAmount,
         finalTotal,
         freeShipping,
-        giftName,
+        giftText,
         summaryLabel
       };
     }
 
+    function syncEffectiveWheelPrizeForCurrentSession(subtotal) {
+      if (!wheelEnabled || subtotal <= 0 || subtotal < getEffectiveWheelUnlockAmount()) {
+        return null;
+      }
+      const dailyClaim = getTodayDailyWheelClaim();
+      if (dailyClaim && dailyClaim.prize) {
+        return {
+          ...dailyClaim.prize,
+          dailyLocked: true
+        };
+      }
+      if (wonWheelPrize && !wonWheelPrize.dailyLocked) {
+        return wonWheelPrize;
+      }
+      return null;
+    }
+
     function resetWheelPrizeIfSubtotalChanged() {
       if (wheelSpinning) return;
-      const subtotal = getCartSubtotalRaw();
-      if (!wonWheelPrize) return;
-      if (!wheelEnabled || subtotal <= 0 || subtotal < getEffectiveWheelUnlockAmount() || wonWheelPrize.qualifiedSubtotal !== subtotal) {
-        wonWheelPrize = null;
+      const dailyClaim = getTodayDailyWheelClaim();
+      if (dailyClaim && dailyClaim.prize) {
+        wonWheelPrize = { ...dailyClaim.prize, dailyLocked: true };
+        return;
+      }
+      if (wonWheelPrize && !wonWheelPrize.dailyLocked) {
+        const subtotal = getCartSubtotalRaw();
+        if (!wheelEnabled || subtotal <= 0 || subtotal < getEffectiveWheelUnlockAmount()) {
+          wonWheelPrize = null;
+        }
       }
     }
 
@@ -4351,10 +4458,8 @@
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      const tiers = getActiveWheelTiers();
-      const count = tiers.length;
-      if (count === 0) return;
-
+      const slices = getEightWheelSlices();
+      const count = WHEEL_SLICE_COUNT;
       const size = canvas.width;
       const cx = size / 2;
       const cy = size / 2;
@@ -4364,6 +4469,7 @@
       ctx.clearRect(0, 0, size, size);
 
       for (let i = 0; i < count; i++) {
+        const item = slices[i] || FALLBACK_WHEEL_TIERS[i % FALLBACK_WHEEL_TIERS.length];
         const startAngle = -Math.PI / 2 + i * arc;
         const endAngle = startAngle + arc;
 
@@ -4384,18 +4490,17 @@
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 10.5px Cairo, sans-serif";
+        ctx.font = "800 10px Cairo, sans-serif";
 
-        let label = String(tiers[i].name || "").trim();
-        if (label.length > 18) label = label.slice(0, 17) + "…";
-        ctx.fillText(label, radius - 12, 0);
+        const sliceLabel = String(item.rawValue || item.name || "هدية").trim();
+        const shortLabel = sliceLabel.length > 15 ? sliceLabel.slice(0, 14) + "…" : sliceLabel;
+        ctx.fillText(shortLabel, radius - 11, 0);
         ctx.restore();
       }
     }
 
     function refreshCartWheelState() {
       const cardEl = document.getElementById("cartLuckyWheelCard");
-      const badgeEl = document.getElementById("wheelEligibleTierBadge");
       const hintEl = document.getElementById("wheelTierHintText");
       const spinBtn = document.getElementById("spinLuckyWheelBtn");
       const bannerEl = document.getElementById("wheelWonBanner");
@@ -4410,41 +4515,31 @@
         return;
       }
 
-      const eligible = getEligibleWheelTier(subtotal);
-      if (!eligible) {
-        cardEl.classList.remove("active");
-        if (bannerEl) bannerEl.classList.remove("show");
-        return;
-      }
-
       cardEl.classList.add("active");
       drawCartLuckyWheel();
 
-      const nextInfo = getNextWheelTierInfo(subtotal);
+      const dailyClaim = getTodayDailyWheelClaim();
+      const activePrize = dailyClaim?.prize
+        ? { ...dailyClaim.prize, dailyLocked: true }
+        : (wonWheelPrize && !wonWheelPrize.dailyLocked ? wonWheelPrize : null);
 
-      if (badgeEl) {
-        badgeEl.textContent = `شريحة ${eligible.tier} • ${eligible.name}`;
-      }
-
-      if (hintEl) {
-        if (nextInfo && nextInfo.remaining > 0) {
-          hintEl.textContent = `سلتك (${formatPrice(subtotal)} ج) مؤهلة لـ «${eligible.name}» — أضف ${formatPrice(nextInfo.remaining)} ج للترقية إلى «${nextInfo.tier.name}»!`;
-        } else {
-          hintEl.textContent = `ممتاز! سلتك (${formatPrice(subtotal)} ج) وصلت لأعلى شريحة: «${eligible.name}» 🎉`;
+      if (activePrize) {
+        const eff = computeWheelPrizeEffect(subtotal, activePrize);
+        if (hintEl) {
+          hintEl.textContent = "لك هدية واحدة فقط في اليوم ولكل فاتورة — تم تسجيل هديتك لليوم.";
         }
-      }
-
-      if (wonWheelPrize && wonWheelPrize.qualifiedSubtotal === subtotal) {
-        const eff = computeWheelPrizeEffect(subtotal, wonWheelPrize);
         if (spinBtn) {
           spinBtn.disabled = true;
-          spinBtn.textContent = "✅ تم لف العجلة وتطبيق الجائزة";
+          spinBtn.textContent = "✓ تم استلام هدية اليوم";
         }
         if (bannerEl) {
-          bannerEl.textContent = `🎉 مبروك! ربحت: ${eff.summaryLabel}`;
+          bannerEl.textContent = `🎁 الهدية: ${eff.summaryLabel}`;
           bannerEl.classList.add("show");
         }
       } else {
+        if (hintEl) {
+          hintEl.textContent = "لف العجلة واكسب هديتك (هدية واحدة في اليوم ولكل فاتورة).";
+        }
         if (spinBtn) {
           spinBtn.disabled = wheelSpinning;
           spinBtn.textContent = wheelSpinning ? "🎡 جاري لف العجلة..." : "🎡 لف العجلة واكسب هديتك";
@@ -4460,20 +4555,25 @@
       const subtotal = getCartSubtotalRaw();
       const unlockMin = getEffectiveWheelUnlockAmount();
       if (subtotal <= 0 || subtotal < unlockMin) {
-        showAppToast(`العجلة متاحة للطلبات من ${formatPrice(unlockMin)} ج فأكثر.`, "warn");
-        return;
-      }
-      if (wonWheelPrize && wonWheelPrize.qualifiedSubtotal === subtotal) {
-        showAppToast("تم تطبيق جائزة العجلة على سلتك بالفعل.", "success");
+        showAppToast("أضف أصنافاً إلى السلة أولاً للف العجلة.", "warn");
         return;
       }
 
-      const tiers = getActiveWheelTiers();
-      const targetTier = getEligibleWheelTier(subtotal);
-      if (!targetTier || tiers.length === 0) return;
+      const existingDailyClaim = getTodayDailyWheelClaim();
+      if (existingDailyClaim && existingDailyClaim.prize) {
+        wonWheelPrize = { ...existingDailyClaim.prize, dailyLocked: true };
+        refreshCartWheelState();
+        updateBottomCartBar();
+        showAppToast("لك هدية واحدة فقط في اليوم ولكل فاتورة.", "warn");
+        return;
+      }
 
-      const targetIndex = Math.max(0, tiers.findIndex((t) => t.tier === targetTier.tier));
-      const sliceDeg = 360 / tiers.length;
+      const slices = getEightWheelSlices();
+      const targetSlice = getEligibleWheelSliceByInvoice(subtotal) || slices[0];
+      if (!targetSlice) return;
+
+      const targetIndex = Math.max(0, Math.min(WHEEL_SLICE_COUNT - 1, Number(targetSlice.slotIndex) || 0));
+      const sliceDeg = 360 / WHEEL_SLICE_COUNT;
       const sliceCenterAngle = targetIndex * sliceDeg + sliceDeg / 2;
       const desiredMod = (360 - sliceCenterAngle) % 360;
       const currentMod = ((wheelCurrentRotation % 360) + 360) % 360;
@@ -4492,15 +4592,17 @@
 
       setTimeout(() => {
         wheelSpinning = false;
-        wonWheelPrize = {
-          ...targetTier,
-          qualifiedSubtotal: subtotal
+        const awardedPrize = {
+          ...targetSlice,
+          dailyLocked: true
         };
+        recordTodayDailyWheelClaim(awardedPrize);
+        wonWheelPrize = awardedPrize;
         playSuccessSound();
         refreshCartWheelState();
         updateBottomCartBar();
         const eff = computeWheelPrizeEffect(subtotal, wonWheelPrize);
-        showAppToast(`🎉 مبروك! ربحت: ${eff.summaryLabel}`, "success", 3200);
+        showAppToast(`🎁 مبروك! الهدية: ${eff.summaryLabel}`, "success", 3200);
       }, 4300);
     }
     /* ======================================================================================= */
@@ -5017,7 +5119,7 @@
 
       const renderPrepareAllItemsBody = () => {
         const subtotalRaw = getCartSubtotalRaw(draftItems);
-        const activePrize = wonWheelPrize && wonWheelPrize.qualifiedSubtotal === subtotalRaw ? wonWheelPrize : null;
+        const activePrize = syncEffectiveWheelPrizeForCurrentSession(subtotalRaw);
         const prizeEffect = computeWheelPrizeEffect(subtotalRaw, activePrize);
         const currentTotal = prizeEffect.finalTotal;
         const breakdown = getCartQuantitiesBreakdown(draftItems);
@@ -5066,7 +5168,7 @@
             </div>
             ${prizeEffect.hasPrize ? `
             <div class="prepare-summary-row" style="color:var(--primary-dark);">
-              <span>🎡 جائزة العجلة:</span>
+              <span>الهدية:</span>
               <span>${prizeEffect.summaryLabel}</span>
             </div>` : ""}
             <div class="prepare-summary-row" style="padding-top:4px;border-top:1px dashed rgba(59,7,20,0.16);">
@@ -5190,7 +5292,7 @@
       pendingConfirmAction = null;
 
       playSuccessSound();
-      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes, built.orderRef);
+      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes, built.orderRef, built.giftLabel);
       clearCartAndSelectionsAfterOrder();
       closeCartModal(false);
       syncBodyScrollLock();
@@ -5384,7 +5486,7 @@
       if (modalBadge) modalBadge.textContent = String(orders.length);
     }
 
-    function recordConfirmedWhatsappOrder(items, total, orderTypeLabel, notes, orderRef = "") {
+    function recordConfirmedWhatsappOrder(items, total, orderTypeLabel, notes, orderRef = "", giftLabel = "") {
       if (!Array.isArray(items) || items.length === 0) return;
       const now = new Date();
       const dateStr = now.toLocaleString("ar-EG", {
@@ -5401,6 +5503,7 @@
         createdAt: dateStr,
         orderType: orderTypeLabel,
         notes: notes || "",
+        giftLabel: giftLabel || "",
         total,
         items: items.map((it) => ({ ...it }))
       };
@@ -5477,6 +5580,7 @@
         body.className = "past-order-items";
         body.innerHTML = itemsText
           + `<br><span style="color:#475569;font-size:10.5px;">📦 القطع: ${breakdown.text}</span>`
+          + (ord.giftLabel ? `<br><span style="color:var(--primary-dark);font-weight:800;">🎁 الهدية: ${ord.giftLabel}</span>` : "")
           + (ord.notes ? `<br><span style="color:var(--primary-dark);">📝 ملاحظات: ${ord.notes}</span>` : "");
 
         const actions = document.createElement("div");
@@ -5506,7 +5610,7 @@
       if (!target || !Array.isArray(target.items)) return;
 
       cart = {};
-      wonWheelPrize = null;
+      resetWheelPrizeIfSubtotalChanged();
       target.items.forEach((item) => {
         if (item && item.key && item.qty > 0) {
           const isOffer = isOfferCartItem(item);
@@ -6165,74 +6269,27 @@
 
     function updateBottomCartBar() {
       const items = Object.values(cart);
-      const subtotalRaw = getCartSubtotalRaw(items);
-      const activePrize = wonWheelPrize && wonWheelPrize.qualifiedSubtotal === subtotalRaw ? wonWheelPrize : null;
-      const prizeEffect = computeWheelPrizeEffect(subtotalRaw, activePrize);
-      const finalTotal = prizeEffect.finalTotal;
-      const formattedFinalTotal = `${formatPrice(finalTotal)} ج`;
-      const breakdown = getCartQuantitiesBreakdown(items);
+      const subtotal = getCartSubtotalRaw(items);
+      const activePrize = syncEffectiveWheelPrizeForCurrentSession(subtotal);
+      const prizeEffect = computeWheelPrizeEffect(subtotal, activePrize);
+      const total = prizeEffect.finalTotal;
 
-      const bottomEl = document.getElementById("bottomCartText");
-      const modalEl = document.getElementById("modalTotalAmount");
-      const badgeEl = document.getElementById("cartItemsCountBadge");
-      const linesEl = document.getElementById("modalLinesCount");
-      const unitsEl = document.getElementById("modalUnitsBreakdown");
-      const btnTotalEl = document.getElementById("cartBtnTotalInline");
-
-      const subRow = document.getElementById("modalSubtotalRow");
-      const subAmt = document.getElementById("modalSubtotalAmount");
-      const discRow = document.getElementById("modalWheelDiscountRow");
-      const discLbl = document.getElementById("modalWheelDiscountLabel");
-      const discAmt = document.getElementById("modalWheelDiscountAmount");
-      const giftRow = document.getElementById("modalWheelGiftRow");
-      const giftVal = document.getElementById("modalWheelGiftValue");
-
-      if (subRow && subAmt) {
-        subRow.style.display = prizeEffect.discountAmount > 0 ? "flex" : "none";
-        subAmt.textContent = `${formatPrice(subtotalRaw)} ج`;
-      }
-      if (discRow && discLbl && discAmt) {
-        discRow.style.display = prizeEffect.discountAmount > 0 ? "flex" : "none";
-        discLbl.textContent = `🎡 ${activePrize ? activePrize.name : "خصم عجلة الحظ"}:`;
-        discAmt.textContent = `- ${formatPrice(prizeEffect.discountAmount)} ج`;
-      }
-      if (giftRow && giftVal) {
-        const showBonus = prizeEffect.hasPrize && (prizeEffect.giftName || prizeEffect.freeShipping || activePrize?.code === "none");
-        giftRow.style.display = showBonus ? "flex" : "none";
-        giftVal.textContent = prizeEffect.giftName
-          ? `🎁 ${prizeEffect.giftName}`
-          : prizeEffect.freeShipping
-            ? "🚚 توصيل مجاني"
-            : (activePrize ? activePrize.name : "—");
-      }
-
-      if (bottomEl) bottomEl.textContent = formattedFinalTotal;
-      if (modalEl) modalEl.textContent = formattedFinalTotal;
-      if (badgeEl) badgeEl.textContent = String(items.length);
-      if (linesEl) linesEl.textContent = `${items.length} صنف`;
-      if (unitsEl) unitsEl.textContent = breakdown.text;
-      if (btnTotalEl) btnTotalEl.textContent = `• ${formattedFinalTotal}`;
+      const textEl = document.getElementById("bottomCartText");
+      const inlineTotalEl = document.getElementById("cartBtnTotalInline");
+      if (textEl) textEl.textContent = `${formatPrice(total)} ج`;
+      if (inlineTotalEl) inlineTotalEl.textContent = `• ${formatPrice(total)} ج`;
       syncCartActionButtonsState();
     }
 
     function openCartModal() {
-      syncCartWithLatestProducts();
-      const saved = getCustomerProfile();
-      selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
-      refreshCartDeliveryInfoBox();
-      refreshDeliveryFeeNotices();
-      const notesInput = document.getElementById("custNotes");
-      if (notesInput) notesInput.value = saved.notes || "";
       renderCartItems();
       refreshCartWheelState();
-      updateBottomCartBar();
-      const modalEl = document.getElementById("cartModal");
-      if (modalEl && !modalEl.classList.contains("open")) {
-        modalEl.classList.add("open");
-        const sheet = modalEl.querySelector(".modal-sheet");
-        if (sheet) sheet.scrollTop = 0;
-        pushOverlayHistoryState();
-      }
+      const modal = document.getElementById("cartModal");
+      if (!modal || modal.classList.contains("open")) return;
+      modal.classList.add("open");
+      const sheet = modal.querySelector(".modal-sheet");
+      if (sheet) sheet.scrollTop = 0;
+      pushOverlayHistoryState();
       syncBodyScrollLock();
     }
 
@@ -6249,37 +6306,157 @@
     }
 
     function resolveCartItemImageUrl(item) {
+      if (item.image) return item.image;
       const prod = allProducts.find((p) => String(p.id) === String(item.id));
-      return prod?.image || item.image || "";
+      return prod?.image || "";
     }
 
     function renderCartItems() {
       const container = document.getElementById("cartItemsContainer");
-      const items = Object.values(cart);
+      const linesEl = document.getElementById("modalLinesCount");
+      const breakdownEl = document.getElementById("modalUnitsBreakdown");
+      const subtotalRowEl = document.getElementById("modalSubtotalRow");
+      const subtotalAmountEl = document.getElementById("modalSubtotalAmount");
+      const discountRowEl = document.getElementById("modalWheelDiscountRow");
+      const discountLabelEl = document.getElementById("modalWheelDiscountLabel");
+      const discountAmountEl = document.getElementById("modalWheelDiscountAmount");
+      const giftRowEl = document.getElementById("modalWheelGiftRow");
+      const giftValueEl = document.getElementById("modalWheelGiftValue");
+      const totalEl = document.getElementById("modalTotalAmount");
+      const countBadge = document.getElementById("cartItemsCountBadge");
       if (!container) return;
 
-      const lastOrders = getPastOrders();
-      let repeatBannerHtml = "";
-      if (items.length === 0 && lastOrders.length > 0) {
-        const latest = lastOrders[0];
-        repeatBannerHtml = `
-          <div class="repeat-order-banner">
-            <span>🔁 تكرار آخر طلب مؤكد (${formatPrice(latest.total)} ج)</span>
-            <button type="button" class="repeat-order-btn" onclick="reorderFromHistory('${latest.id}')">إعادة الطلب</button>
-          </div>
-        `;
+      const items = Object.values(cart);
+      const breakdown = getCartQuantitiesBreakdown(items);
+      const subtotal = getCartSubtotalRaw(items);
+      const activePrize = syncEffectiveWheelPrizeForCurrentSession(subtotal);
+      const prizeEffect = computeWheelPrizeEffect(subtotal, activePrize);
+      const total = prizeEffect.finalTotal;
+
+      if (countBadge) countBadge.textContent = String(items.length);
+      if (linesEl) linesEl.textContent = `${items.length} صنف`;
+      if (breakdownEl) breakdownEl.textContent = breakdown.text;
+
+      if (subtotalRowEl) {
+        subtotalRowEl.style.display = prizeEffect.hasPrize && prizeEffect.discountAmount > 0 ? "flex" : "none";
+      }
+      if (subtotalAmountEl) subtotalAmountEl.textContent = `${formatPrice(subtotal)} ج`;
+
+      if (discountRowEl) {
+        discountRowEl.style.display = prizeEffect.hasPrize && prizeEffect.discountAmount > 0 ? "flex" : "none";
+      }
+      if (discountLabelEl) {
+        discountLabelEl.textContent = activePrize?.code === "percent" ? `خصم عجلة الحظ (${activePrize.rawValue || activePrize.numValue + "%"}):` : "خصم عجلة الحظ:";
+      }
+      if (discountAmountEl) {
+        discountAmountEl.textContent = `- ${formatPrice(prizeEffect.discountAmount)} ج`;
       }
 
+      if (giftRowEl) {
+        giftRowEl.style.display = prizeEffect.hasPrize && prizeEffect.giftText ? "flex" : "none";
+      }
+      if (giftValueEl) {
+        giftValueEl.textContent = prizeEffect.giftText || "—";
+      }
+
+      if (totalEl) totalEl.textContent = `${formatPrice(total)} ج`;
+
+      refreshCartDeliveryInfoBox();
+      refreshDeliveryFeeNotices();
+      syncCartActionButtonsState();
+
       if (items.length === 0) {
-        container.innerHTML = repeatBannerHtml + '<div class="status-msg" style="color:#475569;">السلة فارغة حالياً.</div>';
-        syncCartActionButtonsState();
+        container.innerHTML = '<div class="status-msg" style="color:#475569;">السلة فارغة حالياً. أضف أصنافاً من القائمة.</div>';
+        refreshCartWheelState();
         return;
       }
 
-      container.innerHTML = repeatBannerHtml;
+      container.innerHTML = "";
       items.forEach((item) => {
+        const isOffer = isOfferCartItem(item);
+        const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
+          id: item.id,
+          name: item.name,
+          image: item.image || "",
+          unitPrice: item.price,
+          available: true,
+          isOffer,
+          key: item.key,
+          price: item.price
+        };
+
         const row = document.createElement("div");
         row.className = "cart-item-row";
+
+        const main = document.createElement("div");
+        main.className = "cart-item-main";
+
+        const top = document.createElement("div");
+        top.className = "cart-item-top";
+
+        const title = document.createElement("div");
+        title.className = "cart-item-title";
+        title.textContent = item.name;
+
+        const subrow = document.createElement("div");
+        subrow.className = "cart-item-subrow";
+
+        const badge = document.createElement("span");
+        badge.className = "cart-unit-badge";
+        badge.textContent = cleanUnitLabel(item.unitLabel || (isOffer ? "عرض" : "قطعة"));
+
+        const lineTotal = document.createElement("span");
+        lineTotal.className = "cart-item-line-total";
+        lineTotal.textContent = `${formatPrice(item.price * item.qty)} ج`;
+
+        subrow.append(badge, lineTotal);
+        top.append(title, subrow);
+
+        const bottom = document.createElement("div");
+        bottom.className = "cart-item-bottom";
+
+        const qtyBox = document.createElement("div");
+        qtyBox.className = "qty-controls";
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "qty-btn";
+        plusBtn.textContent = "+";
+        plusBtn.onclick = () => updateCartQty(prod, "unit", 1);
+
+        const qVal = document.createElement("span");
+        qVal.className = "qty-val";
+        qVal.textContent = String(item.qty);
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "qty-btn minus";
+        minusBtn.textContent = "−";
+        minusBtn.onclick = () => updateCartQty(prod, "unit", -1);
+
+        qtyBox.append(plusBtn, qVal, minusBtn);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "cart-remove-btn";
+        removeBtn.title = "حذف الصنف";
+        removeBtn.setAttribute("aria-label", "حذف الصنف");
+        removeBtn.textContent = "🗑";
+        removeBtn.onclick = () => {
+          delete cart[item.key];
+          localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+          resetWheelPrizeIfSubtotalChanged();
+          playRemoveSound();
+          if (!isOffer) {
+            renderSingleProductLeftControl(prod, "unit");
+          }
+          updateBottomCartBar();
+          renderCartItems();
+          refreshCartWheelState();
+        };
+
+        bottom.append(qtyBox, removeBtn);
+        main.append(top, bottom);
 
         const rightCol = document.createElement("div");
         rightCol.className = "cart-item-right-col";
@@ -6289,120 +6466,22 @@
         thumb.alt = item.name;
         attachFallbackImageSrc(thumb, item.id, resolveCartItemImageUrl(item));
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "cart-remove-btn";
-        delBtn.title = "حذف الصنف";
-        delBtn.textContent = "🗑";
-        delBtn.onclick = () => {
-          delete cart[item.key];
-          localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
-          resetWheelPrizeIfSubtotalChanged();
-          playRemoveSound();
-          renderProducts();
-          renderCartItems();
-          refreshCartWheelState();
-          updateBottomCartBar();
-        };
-
-        rightCol.append(thumb, delBtn);
-
-        const mainCol = document.createElement("div");
-        mainCol.className = "cart-item-main";
-
-        const topBlock = document.createElement("div");
-        topBlock.className = "cart-item-top";
-
-        const titleEl = document.createElement("div");
-        titleEl.className = "cart-item-title";
-        titleEl.textContent = item.name;
-
-        const subRow = document.createElement("div");
-        subRow.className = "cart-item-subrow";
-
-        const unitBadge = document.createElement("span");
-        unitBadge.className = "cart-unit-badge";
-        const isOffer = isOfferCartItem(item);
-        const unitDisplay = cleanUnitLabel(item.unitLabel || (isOffer ? "عرض" : "قطعة")) || "قطعة";
-        unitBadge.textContent = `${unitDisplay} • ${formatPrice(item.price)} ج`;
-
-        const lineTotal = document.createElement("span");
-        lineTotal.className = "cart-item-line-total";
-        lineTotal.textContent = `${formatPrice(item.price * item.qty)} ج`;
-
-        subRow.append(unitBadge, lineTotal);
-        topBlock.append(titleEl, subRow);
-
-        const bottomBlock = document.createElement("div");
-        bottomBlock.className = "cart-item-bottom";
-
-        const controls = document.createElement("div");
-        controls.className = "qty-controls";
-
-        const minus = document.createElement("button");
-        minus.type = "button";
-        minus.className = "qty-btn minus";
-        minus.textContent = "-";
-        minus.onclick = () => {
-          if (isOffer) {
-            updateCartQty({ ...item, isOffer: true }, "offer", -1);
-            return;
-          }
-          const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
-            id: item.id,
-            name: item.name,
-            unitPrice: item.price
-          };
-          updateCartQty(prod, "unit", -1);
-        };
-
-        const val = document.createElement("span");
-        val.className = "qty-val";
-        val.textContent = String(item.qty);
-
-        const plus = document.createElement("button");
-        plus.type = "button";
-        plus.className = "qty-btn";
-        plus.textContent = "+";
-        plus.onclick = () => {
-          if (isOffer) {
-            updateCartQty({ ...item, isOffer: true }, "offer", 1);
-            return;
-          }
-          const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
-            id: item.id,
-            name: item.name,
-            unitPrice: item.price
-          };
-          updateCartQty(prod, "unit", 1);
-        };
-
-        controls.append(plus, val, minus);
-
-        const unitRateHint = document.createElement("span");
-        unitRateHint.style.cssText = "font-size:10.5px;font-weight:700;color:#64748b;";
-        unitRateHint.textContent = `الكمية: ${item.qty}`;
-
-        bottomBlock.append(controls, unitRateHint);
-        mainCol.append(topBlock, bottomBlock);
-
-        row.append(rightCol, mainCol);
+        rightCol.append(thumb);
+        row.append(main, rightCol);
         container.appendChild(row);
       });
-      syncCartActionButtonsState();
+      refreshCartWheelState();
     }
 
     function clearCart() {
-      const keys = Object.keys(cart);
-      if (keys.length === 0) return;
-
+      if (Object.keys(cart).length === 0) return;
       openConfirmDialog({
         icon: "🗑",
-        title: "هل تريد حذف جميع الأصناف من السلة؟",
-        sub: "سيتم تفريغ السلة بالكامل وإعادة تعيين الاختيارات.",
+        title: "هل تريد إفراغ السلة بالكامل؟",
+        sub: "سيتم حذف جميع الأصناف المضافة حالياً من السلة.",
         showClose: false,
         cancelText: "تراجع",
-        proceedText: "نعم .. حذف الكل",
+        proceedText: "نعم .. إفراغ السلة",
         danger: true,
         onProceed: () => {
           closeOrderPrepareConfirmModal(true);
@@ -6411,10 +6490,10 @@
           localStorage.removeItem(STORAGE_KEYS.CART);
           playRemoveSound();
           renderProducts();
+          updateBottomCartBar();
           renderCartItems();
           refreshCartWheelState();
-          updateBottomCartBar();
-          showAppToast("تم إفراغ السلة بنجاح.", "success");
+          showAppToast("تم إفراغ السلة.", "success");
         }
       });
     }
@@ -6429,107 +6508,88 @@
 
     function saveCustomerProfile(partial) {
       const current = getCustomerProfile();
-      const updated = { ...current, ...partial };
-      localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(updated));
-      return updated;
+      const next = { ...current, ...partial };
+      localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(next));
+      return next;
     }
 
-    function saveOrderNotesOnly() {
-      const notes = (document.getElementById("custNotes")?.value || "").trim();
-      saveCustomerProfile({ notes, orderType: selectedOrderType });
+    function syncProfileFromGate() {
+      const name = (document.getElementById("gateNameInput")?.value || "").trim();
+      const phone = (document.getElementById("gatePhoneInput")?.value || "").trim();
+      const address = (document.getElementById("gateAddressInput")?.value || "").trim();
+      const village = extractVillageFromAddress(address);
+      saveCustomerProfile({ name, phone, village, address });
     }
 
-    function selectZoneForInput(inputId, rowId, zoneName, btnEl) {
-      const addrInput = document.getElementById(inputId);
-      if (!addrInput) return;
-      const currentVal = addrInput.value.trim();
+    function syncPhoneFromLoginInput() {
+      const loginPhone = (document.getElementById("gateLoginPhoneInput")?.value || "").trim();
+      if (loginPhone) {
+        saveCustomerProfile({ phone: loginPhone });
+      }
+      refreshReloginBannerUi();
+    }
 
-      document.querySelectorAll(`#${rowId} .zone-chip`).forEach((c) => c.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
+    function refreshReloginBannerUi() {
+      const card = document.getElementById("gateReloginSummaryCard");
+      const nameEl = document.getElementById("gateReloginNameText");
+      const phoneEl = document.getElementById("gateReloginPhoneText");
+      const phoneWrap = document.getElementById("gateLoginPhoneFieldWrap");
+      const phoneInput = document.getElementById("gateLoginPhoneInput");
+      if (!card || !nameEl || !phoneEl || !phoneWrap || !phoneInput) return;
 
-      const cleanedCurrent = currentVal.replace(/^(الكشح|دير النغاميش|الخيام|دار السلام|النغاميش)\s*[-–—،,]?\s*/u, "").trim();
-      addrInput.value = cleanedCurrent ? `${zoneName} - ${cleanedCurrent}` : `${zoneName} - `;
-      addrInput.focus();
+      const profile = getCustomerProfile();
+      const savedPhone = (profile.phone || "").trim();
+      const savedName = (profile.name || "").trim();
 
-      if (inputId === "gateAddressInput") {
-        syncProfileFromGate();
+      if (savedPhone) {
+        if (!phoneInput.value.trim()) phoneInput.value = savedPhone;
+        nameEl.textContent = savedName || "عميل قطاعي مسجل";
+        phoneEl.textContent = `رقم الهاتف: ${savedPhone}`;
+        card.style.display = "flex";
+        phoneWrap.style.display = "none";
+      } else {
+        card.style.display = "none";
+        phoneWrap.style.display = "block";
       }
     }
 
-    function syncActiveZoneChip(addressText, rowId) {
-      const clean = (addressText || "").trim();
-      document.querySelectorAll(`#${rowId} .zone-chip`).forEach((chip) => {
-        const z = chip.textContent.trim();
-        chip.classList.toggle("active", clean.startsWith(z));
-      });
-    }
-
-    function captureCustomerLocation(context = "edit") {
-      const statusEl = document.getElementById(context === "gate" ? "gateLocationStatusText" : "editLocationStatusText");
-      const btnEl = document.getElementById(context === "gate" ? "gateLocationBtn" : "editLocationBtn");
-      if (!navigator.geolocation) {
-        if (statusEl) {
-          statusEl.style.display = "block";
-          statusEl.className = "loc-status err";
-          statusEl.textContent = "المتصفح لا يدعم تحديد الموقع تلقائياً.";
-        }
-        return;
+    function editLoginPhoneInGate() {
+      const card = document.getElementById("gateReloginSummaryCard");
+      const phoneWrap = document.getElementById("gateLoginPhoneFieldWrap");
+      const phoneInput = document.getElementById("gateLoginPhoneInput");
+      if (card) card.style.display = "none";
+      if (phoneWrap) phoneWrap.style.display = "block";
+      if (phoneInput) {
+        phoneInput.focus();
       }
-      if (btnEl) btnEl.disabled = true;
-      if (statusEl) {
-        statusEl.style.display = "block";
-        statusEl.className = "loc-status";
-        statusEl.textContent = "جاري تحديد موقعك بدقة عبر GPS...";
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          customerLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
-          saveCustomerProfile({ locationUrl: customerLocationUrl });
-          if (statusEl) {
-            statusEl.className = "loc-status";
-            statusEl.textContent = `✅ تم حفظ الموقع بنجاح (${lat}, ${lng})`;
-          }
-          if (btnEl) btnEl.disabled = false;
-        },
-        () => {
-          if (statusEl) {
-            statusEl.className = "loc-status err";
-            statusEl.textContent = "تعذر الوصول للموقع. تأكد من تفعيل GPS والسماح للمتصفح.";
-          }
-          if (btnEl) btnEl.disabled = false;
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-      );
     }
 
     function openProfileEditorModal() {
       closeSideDrawer(false);
-      const saved = getCustomerProfile();
-      selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
-      refreshDeliveryFeeNotices();
-      if (document.getElementById("editCustName")) document.getElementById("editCustName").value = saved.name || "";
-      if (document.getElementById("editCustPhone")) document.getElementById("editCustPhone").value = saved.phone || "";
-      const addrVal = saved.address || saved.place || "";
-      if (document.getElementById("editCustAddress")) document.getElementById("editCustAddress").value = addrVal;
-      syncActiveZoneChip(addrVal, "deliveryZonesRow");
+      const profile = getCustomerProfile();
+      document.getElementById("editCustName").value = profile.name || "";
+      document.getElementById("editCustPhone").value = profile.phone || "";
+      document.getElementById("editCustAddress").value = profile.address || profile.place || "";
+      selectOrderType(profile.orderType || selectedOrderType || "delivery");
+      syncZoneChipsForAddress("deliveryZonesRow", profile.address || profile.place || "");
 
-      if (saved.locationUrl) {
-        customerLocationUrl = saved.locationUrl;
-        const st = document.getElementById("editLocationStatusText");
-        if (st) {
-          st.style.display = "block";
-          st.className = "loc-status";
-          st.textContent = "✅ يوجد موقع جغرافي محفوظ";
+      const locStatus = document.getElementById("editLocationStatusText");
+      if (locStatus) {
+        if (profile.locationUrl) {
+          customerLocationUrl = profile.locationUrl;
+          locStatus.style.display = "block";
+          locStatus.className = "loc-status";
+          locStatus.textContent = "✅ تم حفظ رابط الموقع الحالي";
+        } else {
+          locStatus.style.display = "none";
+          locStatus.textContent = "";
         }
       }
-      const profileModal = document.getElementById("profileModal");
-      if (profileModal && !profileModal.classList.contains("open")) {
-        profileModal.classList.add("open");
-        pushOverlayHistoryState();
-      }
+
+      const modal = document.getElementById("profileModal");
+      if (!modal || modal.classList.contains("open")) return;
+      modal.classList.add("open");
+      pushOverlayHistoryState();
       syncBodyScrollLock();
     }
 
@@ -6545,14 +6605,95 @@
       if (e.target.id === "profileModal") closeProfileModal(true);
     }
 
-    function saveProfileFromModal() {
+    function selectZoneForInput(inputId, rowId, zoneName, chipEl) {
+      const input = document.getElementById(inputId);
+      if (input) {
+        const currentVal = (input.value || "").trim();
+        const withoutOldZone = currentVal.replace(/^(الكشح|دير النغاميش|الخيام|دار السلام|النغاميش)\s*[-–—،,]?\s*/u, "").trim();
+        input.value = withoutOldZone ? `${zoneName} - ${withoutOldZone}` : zoneName;
+        input.dispatchEvent(new Event("input"));
+      }
+      const row = document.getElementById(rowId);
+      if (row) {
+        row.querySelectorAll(".zone-chip").forEach((btn) => btn.classList.remove("active"));
+      }
+      if (chipEl) chipEl.classList.add("active");
+    }
+
+    function syncZoneChipsForAddress(rowId, addressText) {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      const clean = (addressText || "").trim();
+      row.querySelectorAll(".zone-chip").forEach((btn) => {
+        const z = (btn.textContent || "").trim();
+        btn.classList.toggle("active", Boolean(z) && clean.startsWith(z));
+      });
+    }
+
+    function captureCustomerLocation(targetScope = "edit") {
+      const isGate = targetScope === "gate";
+      const statusEl = document.getElementById(isGate ? "gateLocationStatusText" : "editLocationStatusText");
+      const btnEl = document.getElementById(isGate ? "gateLocationBtn" : "editLocationBtn");
+
+      if (!navigator.geolocation) {
+        if (statusEl) {
+          statusEl.style.display = "block";
+          statusEl.className = "loc-status err";
+          statusEl.textContent = "المتصفح لا يدعم تحديد الموقع الجغرافي.";
+        }
+        return;
+      }
+
+      if (btnEl) {
+        btnEl.disabled = true;
+      }
+      if (statusEl) {
+        statusEl.style.display = "block";
+        statusEl.className = "loc-status";
+        statusEl.textContent = "جاري تحديد موقعك الحالي...";
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          customerLocationUrl = `https://maps.google.com/?q=${lat},${lng}`;
+          saveCustomerProfile({ locationUrl: customerLocationUrl });
+          if (btnEl) btnEl.disabled = false;
+          if (statusEl) {
+            statusEl.style.display = "block";
+            statusEl.className = "loc-status";
+            statusEl.textContent = `✅ تم إرفاق الموقع (${lat}, ${lng})`;
+          }
+        },
+        () => {
+          if (btnEl) btnEl.disabled = false;
+          if (statusEl) {
+            statusEl.style.display = "block";
+            statusEl.className = "loc-status err";
+            statusEl.textContent = "تعذر تحديد الموقع، تأكد من تفعيل GPS أو أكمل العنوان كتابة.";
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    async function saveProfileFromModal() {
       const name = (document.getElementById("editCustName")?.value || "").trim();
       const phone = (document.getElementById("editCustPhone")?.value || "").trim();
       const address = (document.getElementById("editCustAddress")?.value || "").trim();
       const village = extractVillageFromAddress(address);
 
-      if (!name || !phone || !address) {
-        showAppToast("يرجى إدخال الاسم ورقم الموبايل والعنوان بالتفصيل.", "warn");
+      if (!name) {
+        showAppToast("من فضلك أدخل الاسم بالكامل.", "warn");
+        return;
+      }
+      if (!phone) {
+        showAppToast("من فضلك أدخل رقم الموبايل / واتساب.", "warn");
+        return;
+      }
+      if (selectedOrderType === "delivery" && !address) {
+        showAppToast("من فضلك أدخل عنوان التوصيل بالتفصيل.", "warn");
         return;
       }
 
@@ -6562,8 +6703,36 @@
         village,
         address,
         orderType: selectedOrderType,
-        locationUrl: customerLocationUrl
+        locationUrl: customerLocationUrl || getCustomerProfile().locationUrl || ""
       });
+
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      let code = getCustomerProfile().code || "";
+      if (!code) {
+        try {
+          const authData = JSON.parse(localStorage.getItem("frozen_smile_retail_auth_v2") || "null");
+          if (authData && authData.code) code = authData.code;
+        } catch (_) {}
+      }
+
+      if (scriptUrl && phone) {
+        try {
+          await fetch(scriptUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "update_profile",
+              name,
+              phone,
+              village,
+              address,
+              locationUrl: customerLocationUrl || getCustomerProfile().locationUrl || "",
+              code,
+              deviceId: getDeviceId()
+            })
+          });
+        } catch (_) {}
+      }
 
       updateDrawerCustomerCard();
       refreshCartDeliveryInfoBox();
@@ -6571,9 +6740,14 @@
       showAppToast("تم حفظ بيانات التوصيل بنجاح.", "success");
     }
 
-    function buildOrderMessage(itemsOverride = null) {
-      const items = Array.isArray(itemsOverride) ? itemsOverride : Object.values(cart);
-      if (items.length === 0) {
+    function saveOrderNotesOnly() {
+      const notes = (document.getElementById("custNotes")?.value || "").trim();
+      saveCustomerProfile({ notes });
+    }
+
+    function buildOrderMessage(customItems = null) {
+      const items = Array.isArray(customItems) ? customItems : Object.values(cart);
+      if (!items || items.length === 0) {
         showAppToast("من فضلك أضف أصنافاً إلى السلة أولاً.", "warn");
         return null;
       }
@@ -6582,62 +6756,65 @@
       const name = (profile.name || "").trim();
       const phone = (profile.phone || "").trim();
       const address = (profile.address || profile.place || "").trim();
-      const notes = (document.getElementById("custNotes")?.value || profile.notes || "").trim();
-      const orderTypeLabel = getOrderTypeLabel();
-      const orderRef = generateOrderRefCode();
-
-      if (!name || !phone) {
-        showAppToast("يرجى استكمال الاسم ورقم الموبايل من «بياناتي وعنوان التوصيل».", "warn", 2600);
-        openProfileEditorModal();
-        return null;
-      }
+      const notes = (document.getElementById("custNotes")?.value || "").trim();
+      const locationUrl = customerLocationUrl || profile.locationUrl || "";
 
       if (selectedOrderType === "delivery" && !address) {
-        showAppToast("يرجى كتابة عنوان التوصيل بالتفصيل قبل إرسال الطلب.", "warn", 2600);
+        showAppToast("من فضلك حدد عنوان التوصيل أولاً من «بيانات التوصيل».", "warn");
         openProfileEditorModal();
         return null;
       }
 
-      const subtotalRaw = getCartSubtotalRaw(items);
-      const activePrize = wonWheelPrize && wonWheelPrize.qualifiedSubtotal === subtotalRaw ? wonWheelPrize : null;
-      const prizeEffect = computeWheelPrizeEffect(subtotalRaw, activePrize);
+      const orderRef = generateOrderRefCode();
+      const orderTypeLabel = getOrderTypeLabel();
+      let subtotal = 0;
+      const lines = items.map((item) => {
+        const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+        subtotal += lineTotal;
+        const unitName = cleanUnitLabel(item.unitLabel || (isOfferCartItem(item) ? "عرض" : "قطعة")) || "قطعة";
+        return `• ${item.name} (${unitName}) × ${item.qty} = ${formatPrice(lineTotal)} ج`;
+      });
+
+      const activePrize = syncEffectiveWheelPrizeForCurrentSession(subtotal);
+      const prizeEffect = computeWheelPrizeEffect(subtotal, activePrize);
       const total = prizeEffect.finalTotal;
       const breakdown = getCartQuantitiesBreakdown(items);
 
-      saveCustomerProfile({ name, phone, address, notes, orderType: selectedOrderType, locationUrl: customerLocationUrl });
-
-      const lines = items.map((item, idx) => {
-        const lineTotal = item.price * item.qty;
-        const unitPart = item.unitLabel ? ` (${cleanUnitLabel(item.unitLabel)})` : "";
-        return `${idx + 1}. ${item.name}${unitPart}\n   الكمية: ${item.qty} × ${formatPrice(item.price)} ج = ${formatPrice(lineTotal)} ج`;
-      });
-
-      let msg = `طلب جديد (قطاعي) - FROZEN SMILE ❄️\n`;
-      msg += `رقم الطلب: #${orderRef}\n`;
-      msg += `نوع الطلب: ${orderTypeLabel}\n`;
-      msg += `الاسم: ${name}\n`;
-      msg += `الموبايل: ${phone}\n`;
+      let msg = `🧊 *طلب جديد - FROZEN SMILE قطاعي*\n`;
+      msg += `🧾 *رقم الطلب:* #${orderRef}\n`;
+      msg += `🚚 *نوع الطلب:* ${orderTypeLabel}\n`;
+      if (name) msg += `👤 *الاسم:* ${name}\n`;
+      if (phone) msg += `📞 *الموبايل:* ${phone}\n`;
+      if (selectedOrderType === "delivery" && address) {
+        msg += `📍 *العنوان:* ${address}\n`;
+      }
+      msg += `────────────────────\n`;
+      msg += `${lines.join("\n")}\n`;
+      msg += `────────────────────\n`;
+      msg += `📦 *إجمالي القطع:* ${breakdown.text}\n`;
+      if (prizeEffect.hasPrize && prizeEffect.discountAmount > 0) {
+        msg += `💵 *المجموع قبل الخصم:* ${formatPrice(subtotal)} ج\n`;
+      }
+      if (prizeEffect.hasPrize && prizeEffect.giftText) {
+        msg += `🎁 *الهدية:* ${prizeEffect.giftText}\n`;
+      }
+      msg += `💰 *الإجمالي النهائي:* *${formatPrice(total)} ج*\n`;
       if (selectedOrderType === "delivery") {
-        msg += `العنوان: ${address}\n`;
-        msg += `ملاحظة التوصيل: سيتم اضافة مصاريف التوصيل حسب مكان التوصيل\n`;
-      } else {
-        msg += `طريقة الاستلام: استلام مباشر من الفرع\n`;
+        msg += `🚚 *مصاريف التوصيل:* يتم إضافتها حسب مكان التوصيل\n`;
       }
-      if (selectedOrderType === "delivery" && customerLocationUrl) {
-        msg += `الموقع على الخريطة: ${customerLocationUrl}\n`;
-      }
-      if (notes) msg += `ملاحظات: ${notes}\n`;
-      msg += `--------------------\n`;
-      msg += lines.join("\n");
-      msg += `\n--------------------\n`;
-      msg += `إجمالي القطع: ${breakdown.text}\n`;
-      if (prizeEffect.hasPrize) {
-        msg += `المجموع قبل الخصم: ${formatPrice(subtotalRaw)} ج\n`;
-        msg += `🎡 جائزة عجلة الحظ: ${prizeEffect.summaryLabel}\n`;
-      }
-      msg += `الإجمالي النهائي: ${formatPrice(total)} جنيه مصري`;
+      if (locationUrl) msg += `🗺️ *الموقع على الخريطة:* ${locationUrl}\n`;
+      if (notes) msg += `📝 *ملاحظات:* ${notes}\n`;
 
-      return { text: msg, items, total, orderTypeLabel, notes, orderRef };
+      return {
+        text: msg,
+        total,
+        subtotal,
+        items,
+        orderTypeLabel,
+        notes,
+        orderRef,
+        giftLabel: prizeEffect.hasPrize ? prizeEffect.giftText : ""
+      };
     }
 
     function copyOrderText() {
@@ -6645,85 +6822,89 @@
       if (!built) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(built.text).then(() => {
-          showAppToast("تم نسخ تفاصيل الطلب بنجاح.", "success");
+          showAppToast("تم نسخ نص الطلب بنجاح.", "success");
+        }).catch(() => {
+          showAppToast("تعذر النسخ التلقائي.", "error");
         });
+      } else {
+        showAppToast("النسخ غير مدعوم في هذا المتصفح.", "warn");
       }
     }
 
     function handleSearchInput() {
       const input = document.getElementById("searchInput");
       const clearBtn = document.getElementById("clearSearchBtn");
-      if (clearBtn && input) clearBtn.style.display = input.value.trim() ? "flex" : "none";
+      if (clearBtn && input) {
+        clearBtn.style.display = input.value.trim().length > 0 ? "flex" : "none";
+      }
       renderProducts();
     }
 
     function clearSearch() {
       const input = document.getElementById("searchInput");
-      const clearBtn = document.getElementById("clearSearchBtn");
       if (input) input.value = "";
-      if (clearBtn) clearBtn.style.display = "none";
-      renderProducts();
+      handleSearchInput();
     }
 
     function toggleAvailableOnly() {
       availableOnly = !availableOnly;
-      document.getElementById("availOnlyBtn")?.classList.toggle("active", availableOnly);
+      const btn = document.getElementById("availOnlyBtn");
+      if (btn) btn.classList.toggle("active", availableOnly);
       renderProducts();
     }
 
-    function getUiSettings() {
+    function loadUiSettings() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.UI_SETTINGS) || "null");
-        return { ...DEFAULT_UI_SETTINGS, ...(saved || {}) };
+        const raw = localStorage.getItem(STORAGE_KEYS.UI_SETTINGS);
+        if (!raw) return { ...DEFAULT_UI_SETTINGS };
+        return { ...DEFAULT_UI_SETTINGS, ...JSON.parse(raw) };
       } catch (_) {
         return { ...DEFAULT_UI_SETTINGS };
       }
     }
 
-    function saveUiSettings(next) {
-      const merged = { ...getUiSettings(), ...next };
-      localStorage.setItem(STORAGE_KEYS.UI_SETTINGS, JSON.stringify(merged));
-      return merged;
-    }
-
     function applyUiSettings() {
-      const settings = getUiSettings();
-      const theme = THEMES[settings.theme] || THEMES["frozen-burgundy"];
+      const settings = loadUiSettings();
+      const theme = THEMES[settings.theme] ? settings.theme : "frozen-burgundy";
+      const t = THEMES[theme];
       const root = document.documentElement;
-      root.style.setProperty("--primary", theme.primary);
-      root.style.setProperty("--primary-dark", theme.primaryDark);
-      root.style.setProperty("--accent", theme.accent);
-      root.style.setProperty("--header-grad", theme.headerGrad);
-      root.style.setProperty("--page-bg", theme.pageBg);
-      root.style.setProperty("--bg-page", theme.primaryDark);
-      root.style.setProperty("--card-bg", theme.cardBg);
-      root.style.setProperty("--surface-soft", theme.surfaceSoft);
-      root.style.setProperty("--surface-accent", theme.surfaceAccent);
-      root.style.setProperty("--warn-bg", theme.warnBg);
-      root.style.setProperty("--warn-border", theme.warnBorder);
-      root.style.setProperty("--warn-text", theme.warnText);
-      root.style.setProperty("--text-main", theme.textMain);
-      root.style.setProperty("--text-muted", theme.textMuted);
-      root.style.setProperty("--border-light", theme.borderLight);
-      root.style.setProperty("--footer-bg", theme.footerBg);
-      root.style.setProperty("--cta-grad", theme.ctaGrad);
-      root.style.setProperty("--btn-grad", theme.btnGrad);
-      root.style.setProperty("--btn-shadow", theme.btnShadow);
-      root.style.setProperty("--sheet-grad", theme.sheetGrad);
+
+      root.style.setProperty("--primary", t.primary);
+      root.style.setProperty("--primary-dark", t.primaryDark);
+      root.style.setProperty("--accent", t.accent);
+      root.style.setProperty("--header-grad", t.headerGrad);
+      root.style.setProperty("--page-bg", t.pageBg);
+      root.style.setProperty("--bg-page", t.primaryDark);
+      root.style.setProperty("--card-bg", t.cardBg);
+      root.style.setProperty("--surface-soft", t.surfaceSoft);
+      root.style.setProperty("--surface-accent", t.surfaceAccent);
+      root.style.setProperty("--warn-bg", t.warnBg);
+      root.style.setProperty("--warn-border", t.warnBorder);
+      root.style.setProperty("--warn-text", t.warnText);
+      root.style.setProperty("--text-main", t.textMain);
+      root.style.setProperty("--text-muted", t.textMuted);
+      root.style.setProperty("--border-light", t.borderLight);
+      root.style.setProperty("--footer-bg", t.footerBg);
+      root.style.setProperty("--cta-grad", t.ctaGrad);
+      root.style.setProperty("--btn-grad", t.btnGrad);
+      root.style.setProperty("--btn-shadow", t.btnShadow);
+      root.style.setProperty("--sheet-grad", t.sheetGrad);
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", theme.themeColor);
+      if (metaTheme) metaTheme.setAttribute("content", t.themeColor);
 
       document.querySelectorAll(".theme-chip").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-theme") === settings.theme);
+        btn.classList.toggle("active", btn.getAttribute("data-theme") === theme);
       });
+      drawCartLuckyWheel();
     }
 
-    function setTheme(themeKey) {
-      if (!THEMES[themeKey]) return;
-      saveUiSettings({ theme: themeKey });
+    function setTheme(themeName) {
+      if (!THEMES[themeName]) return;
+      const current = loadUiSettings();
+      current.theme = themeName;
+      localStorage.setItem(STORAGE_KEYS.UI_SETTINGS, JSON.stringify(current));
       applyUiSettings();
-      drawCartLuckyWheel();
     }
 
     function closeSettingsModal(fromUserAction = true) {
@@ -6738,201 +6919,57 @@
       if (e.target.id === "settingsModal") closeSettingsModal(true);
     }
 
-    function showDrawerPriceToast() {
-      const toast = document.getElementById("drawerPriceUpdatedMsg");
-      if (!toast) return;
-      toast.classList.add("show");
-      if (drawerToastTimer) clearTimeout(drawerToastTimer);
-      drawerToastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 2200);
-    }
-
-    async function forceRefreshSheet() {
-      showDrawerPriceToast();
-      await Promise.all([loadProducts(), loadOffersFromSheet(), loadWheelTiersFromSheet()]);
+    function forceRefreshSheet() {
+      const msgEl = document.getElementById("drawerPriceUpdatedMsg");
+      if (msgEl) {
+        msgEl.textContent = "تم تحديث السعر";
+        msgEl.classList.add("show");
+        if (drawerToastTimer) clearTimeout(drawerToastTimer);
+        drawerToastTimer = setTimeout(() => {
+          msgEl.classList.remove("show");
+        }, 2000);
+      }
+      Promise.all([loadProducts(), loadOffersFromSheet(), loadWheelTiersFromSheet()]);
     }
 
     function shareCatalogLink() {
-      const url = window.location.href;
+      const shareUrl = window.location.href;
+      const shareTitle = "FROZEN SMILE قطاعي | قائمة الأسعار والطلبات";
       if (navigator.share) {
-        navigator.share({
-          title: "FROZEN SMILE | فروزن سمايل - قطاعي",
-          text: "تصفح قائمة الأسعار والطلبات من FROZEN SMILE",
-          url
-        }).catch(() => {});
+        navigator.share({ title: shareTitle, url: shareUrl }).catch(() => {});
       } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(() => {
-          showAppToast("تم نسخ رابط التطبيق بنجاح.", "success");
-        });
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showAppToast("تم نسخ رابط التطبيق للمشاركة.", "success");
+        }).catch(() => {});
       }
     }
 
-    function switchAuthGateMode(mode) {
-      currentAuthGateMode = mode === "register" ? "register" : "login";
-      const isLogin = currentAuthGateMode === "login";
-      document.getElementById("tabLoginModeBtn")?.classList.toggle("active", isLogin);
-      document.getElementById("tabRegisterModeBtn")?.classList.toggle("active", !isLogin);
-      document.getElementById("authLoginSection")?.classList.toggle("active", isLogin);
-      document.getElementById("authRegisterSection")?.classList.toggle("active", !isLogin);
-      hideAuthStatus();
-      if (isLogin) {
-        syncReloginGateView();
-        syncLoginButtonState();
-      }
-    }
-
-    function editLoginPhoneInGate() {
-      const summaryCard = document.getElementById("gateReloginSummaryCard");
-      const phoneWrap = document.getElementById("gateLoginPhoneFieldWrap");
-      const phoneInput = document.getElementById("gateLoginPhoneInput");
-      if (summaryCard) summaryCard.style.display = "none";
-      if (phoneWrap) phoneWrap.style.display = "block";
-      if (phoneInput) {
-        phoneInput.focus();
-        phoneInput.select();
-      }
-      syncLoginButtonState();
-    }
-
-    function syncReloginGateView() {
-      const profile = getCustomerProfile();
-      const summaryCard = document.getElementById("gateReloginSummaryCard");
-      const phoneWrap = document.getElementById("gateLoginPhoneFieldWrap");
-      const nameText = document.getElementById("gateReloginNameText");
-      const phoneText = document.getElementById("gateReloginPhoneText");
-      const loginPhoneInput = document.getElementById("gateLoginPhoneInput");
-
-      if (loginPhoneInput && profile.phone && !loginPhoneInput.value.trim()) {
-        loginPhoneInput.value = profile.phone;
-      }
-
-      if (profile.phone && summaryCard && phoneWrap) {
-        summaryCard.style.display = "flex";
-        phoneWrap.style.display = "none";
-        if (nameText) nameText.textContent = profile.name || "عميل قطاعي";
-        if (phoneText) phoneText.textContent = profile.phone;
-      } else if (summaryCard && phoneWrap) {
-        summaryCard.style.display = "none";
-        phoneWrap.style.display = "block";
-      }
-    }
-
-    function syncPhoneFromLoginInput() {
-      const phone = (document.getElementById("gateLoginPhoneInput")?.value || "").trim();
-      if (phone) saveCustomerProfile({ phone });
-    }
-
-    function syncProfileFromGate() {
-      const name = (document.getElementById("gateNameInput")?.value || "").trim();
-      const phone = (document.getElementById("gatePhoneInput")?.value || "").trim();
-      const address = (document.getElementById("gateAddressInput")?.value || "").trim();
-      const village = extractVillageFromAddress(address);
-      saveCustomerProfile({ name, phone, village, address });
-      if (document.getElementById("gateLoginPhoneInput") && phone) {
-        document.getElementById("gateLoginPhoneInput").value = phone;
-      }
-      syncLoginButtonState();
-    }
-
-    const AUTH_SESSION_KEY = "frozen_smile_retail_auth_v2";
-    const AUTH_DEVICE_KEY = "frozen_smile_retail_device_id_v1";
+    const WHOLESALE_AUTH_KEY = "frozen_smile_retail_auth_v2";
+    const WHOLESALE_DEVICE_KEY = "frozen_smile_retail_device_id_v1";
 
     function getDeviceId() {
-      let id = localStorage.getItem(AUTH_DEVICE_KEY);
+      let id = localStorage.getItem(WHOLESALE_DEVICE_KEY);
       if (!id) {
-        id = "DEV-" + Math.random().toString(36).slice(2, 10).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
-        localStorage.setItem(AUTH_DEVICE_KEY, id);
+        id = "dev_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+        localStorage.setItem(WHOLESALE_DEVICE_KEY, id);
       }
       return id;
     }
 
-    function showBanGateOverlay(customMsg) {
-      stopBanStatusPolling();
-      localStorage.removeItem(AUTH_SESSION_KEY);
-      const gate = document.getElementById("wholesaleAuthGate");
-      if (gate) gate.classList.remove("active");
-      const titleEl = document.getElementById("banGateTitleText");
-      if (titleEl) {
-        titleEl.textContent = customMsg || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره";
-      }
-      const banGate = document.getElementById("wholesaleBanGate");
-      if (banGate) banGate.classList.add("active");
-      syncBodyScrollLock();
-    }
-
-    function hideBanGateOverlay() {
-      const banGate = document.getElementById("wholesaleBanGate");
-      if (banGate) banGate.classList.remove("active");
-      syncBodyScrollLock();
-    }
-
-    function goToLoginFromBanGate() {
-      hideBanGateOverlay();
-      localStorage.removeItem(AUTH_SESSION_KEY);
-      openAuthGateModal("login", false);
-    }
-
-    function startBanStatusPolling() {
-      stopBanStatusPolling();
-      const intervalMs = Math.max(5000, Number(CONFIG.BAN_POLL_MS) || 10000);
-      banPollTimer = setInterval(async () => {
-        const session = getSavedAuthSession();
-        if (!session) {
-          stopBanStatusPolling();
-          return;
-        }
-        try {
-          const res = await fetch(CONFIG.AUTH_SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "verify",
-              code: session.code,
-              phone: session.phone || "",
-              deviceId: getDeviceId(),
-              singleDevice: CONFIG.SINGLE_DEVICE_PER_CODE
-            })
-          });
-          const data = await res.json();
-          if (data && (data.banned === true || data.status === "blocked")) {
-            showBanGateOverlay(data.message || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
-          }
-        } catch (_) {}
-      }, intervalMs);
-    }
-
-    function stopBanStatusPolling() {
-      if (banPollTimer) {
-        clearInterval(banPollTimer);
-        banPollTimer = null;
-      }
-    }
-
-    function getSavedAuthSession() {
+    function getSavedWholesaleAuth() {
       try {
-        const raw = localStorage.getItem(AUTH_SESSION_KEY);
-        if (!raw) return null;
-        const data = JSON.parse(raw);
-        if (!data || !data.code || !data.verifiedAt) return null;
-        if (data.expiresAt && Date.now() > Number(data.expiresAt)) {
-          localStorage.removeItem(AUTH_SESSION_KEY);
-          return null;
-        }
-        return data;
+        return JSON.parse(localStorage.getItem(WHOLESALE_AUTH_KEY) || "null");
       } catch (_) {
         return null;
       }
     }
 
-    function saveAuthSession(payload) {
-      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
-        code: payload.code,
-        phone: payload.phone || "",
-        customerName: payload.customerName || "",
-        verifiedAt: Date.now(),
-        expiresAt: payload.expiresAt || null
-      }));
+    function setSavedWholesaleAuth(obj) {
+      localStorage.setItem(WHOLESALE_AUTH_KEY, JSON.stringify(obj));
+    }
+
+    function clearSavedWholesaleAuth() {
+      localStorage.removeItem(WHOLESALE_AUTH_KEY);
     }
 
     function showAuthStatus(msg, isOk = false) {
@@ -6945,61 +6982,120 @@
     function hideAuthStatus() {
       const box = document.getElementById("gateStatusBox");
       if (!box) return;
-      box.className = "auth-status-box";
       box.textContent = "";
+      box.className = "auth-status-box";
     }
 
-    function setRegisteredBannerVisible(visible, text) {
-      const banner = document.getElementById("gateRegisteredSuccessMsg");
-      if (!banner) return;
-      if (text) banner.textContent = text;
-      banner.classList.toggle("show", Boolean(visible));
+    function setRegisteredBannerVisible(visible) {
+      const el = document.getElementById("gateRegisteredSuccessMsg");
+      if (!el) return;
+      el.classList.toggle("show", Boolean(visible));
     }
 
-    function openAuthGateModal(preferredMode = null, isAfterLogout = false) {
-      stopBanStatusPolling();
-      hideBanGateOverlay();
+    function switchAuthGateMode(mode) {
+      currentAuthGateMode = mode === "register" ? "register" : "login";
+      const loginTab = document.getElementById("tabLoginModeBtn");
+      const registerTab = document.getElementById("tabRegisterModeBtn");
+      const loginSec = document.getElementById("authLoginSection");
+      const registerSec = document.getElementById("authRegisterSection");
+
+      if (loginTab) loginTab.classList.toggle("active", currentAuthGateMode === "login");
+      if (registerTab) registerTab.classList.toggle("active", currentAuthGateMode === "register");
+      if (loginSec) loginSec.classList.toggle("active", currentAuthGateMode === "login");
+      if (registerSec) registerSec.classList.toggle("active", currentAuthGateMode === "register");
+
+      hideAuthStatus();
+      setRegisteredBannerVisible(false);
+      if (currentAuthGateMode === "login") {
+        refreshReloginBannerUi();
+        syncLoginButtonState();
+      }
+    }
+
+    function showBanGateOverlay(messageText = "") {
+      const banGate = document.getElementById("wholesaleBanGate");
+      const titleEl = document.getElementById("banGateTitleText");
+      if (titleEl && messageText) {
+        titleEl.textContent = messageText;
+      }
+      if (banGate) banGate.classList.add("active");
+      document.getElementById("wholesaleAuthGate")?.classList.remove("active");
+      syncBodyScrollLock();
+    }
+
+    function goToLoginFromBanGate() {
+      clearSavedWholesaleAuth();
+      document.getElementById("wholesaleBanGate")?.classList.remove("active");
+      showWholesaleAuthGate("تسجيل الدخول");
+      switchAuthGateMode("login");
+      const otpInput = document.getElementById("gateOtpInput");
+      if (otpInput) {
+        otpInput.value = "";
+        otpInput.focus();
+      }
+      syncLoginButtonState();
+    }
+
+    function showWholesaleAuthGate(reasonMsg = "") {
+      document.getElementById("wholesaleBanGate")?.classList.remove("active");
       const gate = document.getElementById("wholesaleAuthGate");
-      if (!gate) return;
-      const saved = getCustomerProfile();
+      if (gate) gate.classList.add("active");
 
-      if (document.getElementById("gateNameInput")) document.getElementById("gateNameInput").value = saved.name || "";
-      if (document.getElementById("gatePhoneInput")) document.getElementById("gatePhoneInput").value = saved.phone || "";
-      if (document.getElementById("gateLoginPhoneInput")) document.getElementById("gateLoginPhoneInput").value = saved.phone || "";
-      const savedAddr = saved.address || saved.place || "";
-      if (document.getElementById("gateAddressInput")) document.getElementById("gateAddressInput").value = savedAddr;
-      syncActiveZoneChip(savedAddr, "gateZonesRow");
-
-      if (saved.locationUrl) {
-        customerLocationUrl = saved.locationUrl;
-        const st = document.getElementById("gateLocationStatusText");
-        if (st) {
-          st.style.display = "block";
-          st.className = "loc-status";
-          st.textContent = "✅ يوجد موقع جغرافي محفوظ";
-        }
+      const profile = getCustomerProfile();
+      if (document.getElementById("gateNameInput") && profile.name) {
+        document.getElementById("gateNameInput").value = profile.name;
+      }
+      if (document.getElementById("gatePhoneInput") && profile.phone) {
+        document.getElementById("gatePhoneInput").value = profile.phone;
+      }
+      if (document.getElementById("gateLoginPhoneInput") && profile.phone) {
+        document.getElementById("gateLoginPhoneInput").value = profile.phone;
+      }
+      if (document.getElementById("gateAddressInput") && (profile.address || profile.place)) {
+        document.getElementById("gateAddressInput").value = profile.address || profile.place;
+        syncZoneChipsForAddress("gateZonesRow", profile.address || profile.place);
       }
 
-      if (document.getElementById("gateOtpInput")) document.getElementById("gateOtpInput").value = "";
-      setRegisteredBannerVisible(false);
-
-      const defaultMode = preferredMode || (isAfterLogout || saved.phone ? "login" : "register");
-      switchAuthGateMode(defaultMode);
-      syncReloginGateView();
+      refreshReloginBannerUi();
       syncLoginButtonState();
-
-      gate.classList.add("active");
+      if (reasonMsg) showAuthStatus(reasonMsg);
+      else hideAuthStatus();
       syncBodyScrollLock();
     }
 
-    function closeAuthGateModal() {
+    function hideWholesaleAuthGate() {
       const gate = document.getElementById("wholesaleAuthGate");
       if (gate) gate.classList.remove("active");
-      hideBanGateOverlay();
+      document.getElementById("wholesaleBanGate")?.classList.remove("active");
+      hideAuthStatus();
+      setRegisteredBannerVisible(false);
       updateDrawerCustomerCard();
-      refreshCartDeliveryInfoBox();
       syncBodyScrollLock();
-      startBanStatusPolling();
+    }
+
+    function confirmLogoutSession() {
+      openConfirmDialog({
+        icon: "🚪",
+        title: "هل تريد تسجيل الخروج من الحساب؟",
+        sub: "سيتم إنهاء الجلسة الحالية وستحتاج لإدخال كود التفعيل للدخول مرة أخرى.",
+        showClose: false,
+        cancelText: "تراجع",
+        proceedText: "نعم .. تسجيل الخروج",
+        danger: true,
+        onProceed: () => {
+          closeOrderPrepareConfirmModal(true);
+          logoutWholesaleSession();
+        }
+      });
+    }
+
+    function logoutWholesaleSession() {
+      clearSavedWholesaleAuth();
+      const otpInput = document.getElementById("gateOtpInput");
+      if (otpInput) otpInput.value = "";
+      syncLoginButtonState();
+      showWholesaleAuthGate("تم تسجيل الخروج. أدخل كود التفعيل للدخول مرة أخرى.");
+      switchAuthGateMode("login");
     }
 
     async function submitPhoneToSheet() {
@@ -7010,21 +7106,34 @@
       const address = (document.getElementById("gateAddressInput")?.value || "").trim();
       const village = extractVillageFromAddress(address);
 
-      if (!name || !phone || !address) {
-        showAuthStatus("من فضلك اكتب الاسم ورقم الهاتف والعنوان بالكامل أولاً.");
+      if (!name) {
+        showAuthStatus("من فضلك اكتب الاسم بالكامل أولاً.");
+        document.getElementById("gateNameInput")?.focus();
         return;
       }
+      if (!phone) {
+        showAuthStatus("من فضلك اكتب رقم الهاتف أولاً.");
+        document.getElementById("gatePhoneInput")?.focus();
+        return;
+      }
+      if (!address) {
+        showAuthStatus("من فضلك اكتب العنوان بالتفصيل أولاً.");
+        document.getElementById("gateAddressInput")?.focus();
+        return;
+      }
+
+      saveCustomerProfile({ name, phone, village, address, locationUrl: customerLocationUrl });
+      updateDrawerCustomerCard();
+
       const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
       if (!scriptUrl) {
         showAuthStatus("رابط السكربت غير مضبوط.");
         return;
       }
 
-      saveCustomerProfile({ name, phone, village, address, locationUrl: customerLocationUrl });
-
       const btn = document.getElementById("gateRegisterPhoneBtn");
       const deviceId = getDeviceId();
-      if (btn) { btn.disabled = true; btn.textContent = "جاري حفظ البيانات..."; }
+      if (btn) { btn.disabled = true; btn.textContent = "جاري التسجيل..."; }
 
       try {
         const extraInfo = [
@@ -7038,7 +7147,7 @@
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            action: "register",
+            action: "register_phone",
             name,
             phone,
             village,
@@ -7049,17 +7158,36 @@
           })
         });
         const data = await res.json();
+
         if (data && (data.banned === true || data.status === "blocked")) {
           showBanGateOverlay(data.message || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
           return;
         }
-        if (data && data.ok === false) {
-          showAuthStatus(data.message || "تعذر تسجيل الرقم حالياً.");
+        if (!data || !data.ok) {
+          showAuthStatus((data && data.message) || "تعذر تسجيل الرقم، حاول مرة أخرى.");
           return;
         }
-        setRegisteredBannerVisible(true, "✅ تم التسجيل وحفظ بياناتك بنجاح، اضغط «استلم كود التفعيل» لاستلام الكود فوراً");
-      } catch (err) {
-        showAuthStatus("تعذر الاتصال بالسكربت لتسجيل الرقم. حاول مرة أخرى.");
+
+        if (data.code) {
+          const autoCode = String(data.code).trim();
+          saveCustomerProfile({ name, phone, village, address, code: autoCode });
+          switchAuthGateMode("login");
+          if (document.getElementById("gateLoginPhoneInput")) {
+            document.getElementById("gateLoginPhoneInput").value = phone;
+          }
+          const otpInput = document.getElementById("gateOtpInput");
+          if (otpInput) {
+            otpInput.value = autoCode;
+            syncLoginButtonState();
+          }
+          showAuthStatus(`✅ تم تسجيل حسابك وإصدار كود التفعيل (${autoCode}) تلقائياً. اضغط «تسجيل الدخول».`, true);
+          return;
+        }
+
+        setRegisteredBannerVisible(true);
+        showAuthStatus("✅ تم التسجيل وحفظ بياناتك بنجاح، سيصلك كود التفعيل قريباً", true);
+      } catch (_) {
+        showAuthStatus("تعذر الاتصال بالسكربت. تأكد من نشر Web App بصلاحية Anyone.");
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "تسجيل حساب جديد"; }
       }
@@ -7067,33 +7195,40 @@
 
     async function verifyWholesaleOtp() {
       hideAuthStatus();
-      const code = (document.getElementById("gateOtpInput")?.value || "").trim();
-      const loginPhoneVal = (document.getElementById("gateLoginPhoneInput")?.value || "").trim();
-      const regPhoneVal = (document.getElementById("gatePhoneInput")?.value || "").trim();
-      const savedProfile = getCustomerProfile();
-      const phone = loginPhoneVal || regPhoneVal || (savedProfile.phone || "").trim();
-      const name = (document.getElementById("gateNameInput")?.value || savedProfile.name || "").trim();
+      const otpInput = document.getElementById("gateOtpInput");
+      const code = (otpInput?.value || "").trim();
+      const profile = getCustomerProfile();
+      const phone = (document.getElementById("gateLoginPhoneInput")?.value || profile.phone || "").trim();
 
       if (!phone) {
-        showAuthStatus("من فضلك اكتب رقم الهاتف المسجل.");
+        showAuthStatus("من فضلك اكتب رقم الهاتف المسجل أولاً.");
+        document.getElementById("gateLoginPhoneInput")?.focus();
+        syncLoginButtonState();
         return;
       }
       if (!code) {
-        showAuthStatus("من فضلك اكتب كود التفعيل أولاً.");
+        showAuthStatus("من فضلك أدخل كود التفعيل.");
+        otpInput?.focus();
+        syncLoginButtonState();
         return;
       }
 
       const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      if (!scriptUrl) {
+        showAuthStatus("رابط التحقق غير مضبوط.");
+        return;
+      }
+
       const btn = document.getElementById("gateVerifyBtn");
       const deviceId = getDeviceId();
-      if (btn) { btn.disabled = true; btn.textContent = "جاري التحقق من الكود..."; }
+      if (btn) { btn.disabled = true; btn.textContent = "جاري التحقق..."; }
 
       try {
         const res = await fetch(scriptUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            action: "verify",
+            action: "verify_code",
             code,
             phone,
             deviceId,
@@ -7101,116 +7236,166 @@
           })
         });
         const data = await res.json();
+
         if (data && (data.banned === true || data.status === "blocked")) {
           showBanGateOverlay(data.message || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
           return;
         }
-        if (!data || data.ok !== true) {
-          showAuthStatus((data && data.message) || "كود التفعيل غير صحيح أو غير مفعّل.");
+
+        if (!data || !data.valid) {
+          showAuthStatus((data && data.message) || "كود التفعيل غير صحيح أو غير مفعل.");
           return;
         }
 
-        const resolvedName = data.customerName || name || savedProfile.name || "";
-        const resolvedAddress = data.address || savedProfile.address || "";
-        const resolvedVillage = extractVillageFromAddress(resolvedAddress) || savedProfile.village || "";
+        const resolvedName = (data.name || profile.name || "").trim();
+        const resolvedPhone = (data.phone || phone || "").trim();
+        const resolvedAddress = (data.address || profile.address || profile.place || "").trim();
+        const resolvedVillage = (data.village || extractVillageFromAddress(resolvedAddress) || profile.village || "").trim();
+
         saveCustomerProfile({
           name: resolvedName,
-          phone,
+          phone: resolvedPhone,
           village: resolvedVillage,
           address: resolvedAddress,
           code
         });
 
-        saveAuthSession({
+        setSavedWholesaleAuth({
           code,
-          phone,
-          customerName: resolvedName,
-          expiresAt: data.expiresAt || null
+          phone: resolvedPhone,
+          name: resolvedName,
+          deviceId,
+          verifiedAt: Date.now()
         });
-        closeAuthGateModal();
-        await Promise.all([loadProducts(), loadOffersFromSheet(), loadWheelTiersFromSheet()]);
-      } catch (err) {
-        showAuthStatus("تعذر التحقق من الكود. تأكد من الإنترنت وحاول مرة أخرى.");
+        hideWholesaleAuthGate();
+        startBanPolling();
+        safeRenderAll();
+      } catch (_) {
+        showAuthStatus("تعذر الاتصال بخادم التفعيل. حاول مرة أخرى.");
       } finally {
         if (btn) { btn.textContent = "تسجيل الدخول"; }
         syncLoginButtonState();
       }
     }
 
-    function confirmLogoutSession() {
-      openConfirmDialog({
-        icon: "🚪",
-        title: "هل تريد تسجيل الخروج من التطبيق؟",
-        sub: "سيتم إغلاق الجلسة الحالية والعودة إلى شاشة تسجيل الدخول.",
-        showClose: false,
-        cancelText: "إلغاء",
-        proceedText: "نعم .. تسجيل الخروج",
-        danger: true,
-        onProceed: () => {
-          closeOrderPrepareConfirmModal(true);
-          stopBanStatusPolling();
-          localStorage.removeItem(AUTH_SESSION_KEY);
-          openAuthGateModal("login", true);
-        }
-      });
-    }
-
-    async function enforceWholesaleAccessGate() {
-      const saved = getCustomerProfile();
-      if (saved.locationUrl) customerLocationUrl = saved.locationUrl;
-
-      const session = getSavedAuthSession();
-      if (!session) {
-        openAuthGateModal(null, false);
-        return false;
-      }
-
-      closeAuthGateModal();
+    async function checkBanStatusSilently() {
+      const saved = getSavedWholesaleAuth();
       const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
-      if (!scriptUrl) return true;
+      if (!saved || !saved.code || !scriptUrl) return;
 
-      fetch(scriptUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "verify",
-          code: session.code,
-          phone: session.phone || "",
-          deviceId: getDeviceId(),
-          singleDevice: CONFIG.SINGLE_DEVICE_PER_CODE
-        })
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data && (data.banned === true || data.status === "blocked")) {
-            showBanGateOverlay(data.message || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
-          } else if (data && data.ok === false) {
-            localStorage.removeItem(AUTH_SESSION_KEY);
-            openAuthGateModal("login", true);
-            showAuthStatus(data.message || "انتهت صلاحية الجلسة أو تم إيقاف الكود.");
-          }
-        })
-        .catch(() => {});
-
-      return true;
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "check_status",
+            code: saved.code,
+            phone: saved.phone || "",
+            deviceId: saved.deviceId || getDeviceId()
+          })
+        });
+        const data = await res.json();
+        if (data && (data.banned === true || data.status === "blocked" || data.valid === false)) {
+          clearSavedWholesaleAuth();
+          showBanGateOverlay((data && data.message) || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
+        }
+      } catch (_) {}
     }
 
-    (async function initApp() {
-      applyUiSettings();
-      ensureAppBaseHistoryTrap();
-      startHeaderSlider();
-      updatePastOrdersBadge();
-      attachOffersBannerFallback();
-      const cached = loadCachedProducts();
-      if (Array.isArray(cached) && cached.length > 0) {
-        allProducts = cached;
-        safeRenderAll();
+    function startBanPolling() {
+      if (banPollTimer) clearInterval(banPollTimer);
+      banPollTimer = setInterval(checkBanStatusSilently, CONFIG.BAN_POLL_MS || 10000);
+    }
+
+    async function initWholesaleAuthGate() {
+      const saved = getSavedWholesaleAuth();
+      const currentDeviceId = getDeviceId();
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+
+      if (!saved || !saved.code) {
+        showWholesaleAuthGate("");
+        return;
       }
-      const allowed = await enforceWholesaleAccessGate();
-      if (allowed) {
-        await Promise.all([loadProducts(), loadOffersFromSheet(), loadWheelTiersFromSheet()]);
+
+      if (CONFIG.SINGLE_DEVICE_PER_CODE && saved.deviceId && saved.deviceId !== currentDeviceId) {
+        clearSavedWholesaleAuth();
+        showWholesaleAuthGate("هذا الكود مفعل على جهاز آخر.");
+        return;
       }
-    })();
+
+      if (!scriptUrl) {
+        hideWholesaleAuthGate();
+        startBanPolling();
+        return;
+      }
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "check_status",
+            code: saved.code,
+            phone: saved.phone || "",
+            deviceId: saved.deviceId || currentDeviceId
+          })
+        });
+        const data = await res.json();
+        if (data && (data.banned === true || data.status === "blocked")) {
+          clearSavedWholesaleAuth();
+          showBanGateOverlay((data && data.message) || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
+          return;
+        }
+        if (data && data.valid === false) {
+          clearSavedWholesaleAuth();
+          showWholesaleAuthGate((data && data.message) || "انتهت صلاحية الكود أو تم إيقافه.");
+          return;
+        }
+        if (data && (data.name || data.phone || data.address || data.village)) {
+          const cur = getCustomerProfile();
+          const nextAddr = (data.address || cur.address || cur.place || "").trim();
+          const nextVil = (data.village || extractVillageFromAddress(nextAddr) || cur.village || "").trim();
+          saveCustomerProfile({
+            name: (data.name || cur.name || "").trim(),
+            phone: (data.phone || saved.phone || cur.phone || "").trim(),
+            address: nextAddr,
+            village: nextVil,
+            code: saved.code
+          });
+        }
+        hideWholesaleAuthGate();
+        startBanPolling();
+      } catch (_) {
+        hideWholesaleAuthGate();
+        startBanPolling();
+      }
+    }
+
+    const supportBtn = document.getElementById("supportWhatsappBtn");
+    if (supportBtn) {
+      supportBtn.href = `https://wa.me/${CONFIG.SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent("السلام عليكم، لدي استفسار بخصوص المنتجات")}`;
+    }
+
+    const initialProfile = getCustomerProfile();
+    if (initialProfile.notes && document.getElementById("custNotes")) {
+      document.getElementById("custNotes").value = initialProfile.notes;
+    }
+    if (initialProfile.locationUrl) {
+      customerLocationUrl = initialProfile.locationUrl;
+    }
+    selectOrderType(initialProfile.orderType || "delivery");
+
+    ensureAppBaseHistoryTrap();
+    applyUiSettings();
+    updatePastOrdersBadge();
+    updateDrawerCustomerCard();
+    drawCartLuckyWheel();
+    refreshCartWheelState();
+    startHeaderSlider();
+    loadOffersFromSheet();
+    loadWheelTiersFromSheet();
+    loadProducts();
+    initWholesaleAuthGate();
   </script>
 </body>
 </html>
