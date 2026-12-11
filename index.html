@@ -7151,19 +7151,26 @@
       }
 
       try {
-        const sep = url.includes("?") ? "&" : "?";
-        const bustUrl = `${url}${sep}_t=${Date.now()}&_r=${Math.random().toString(36).slice(2, 7)}`;
-        const res = await fetch(bustUrl, {
-          cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache"
-          }
-        });
-        if (!res.ok) throw new Error("Wheel CSV fetch failed");
-        const csvText = await res.text();
-        if (!csvText || /^\s*<!doctype html/i.test(csvText) || /^\s*<html/i.test(csvText)) {
-          throw new Error("Wheel CSV returned HTML");
+        const candidateUrls = [
+          url,
+          "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%A6%D8%B2"
+        ];
+        let csvText = "";
+        for (const u of [...new Set(candidateUrls)]) {
+          try {
+            const sep = u.includes("?") ? "&" : "?";
+            const bustUrl = `${u}${sep}_t=${Date.now()}&_r=${Math.random().toString(36).slice(2, 7)}`;
+            const res = await fetch(bustUrl, { cache: "no-store" });
+            if (!res.ok) continue;
+            const txt = await res.text();
+            if (txt && !/^\s*<!doctype html/i.test(txt) && !/^\s*<html/i.test(txt)) {
+              csvText = txt;
+              break;
+            }
+          } catch (_) {}
+        }
+        if (!csvText) {
+          throw new Error("Wheel CSV fetch failed");
         }
 
         const rows = parseCSV(csvText);
@@ -7329,6 +7336,9 @@
         wheelConfig = nextConfig;
         saveCachedWheelConfig(nextConfig);
         refreshWheelUISummaries();
+        if (document.getElementById("wheelModal")?.classList.contains("open")) {
+          renderWheelModalContent();
+        }
       } catch (err) {
         console.warn("Wheel config load error:", err.message || err);
       }
