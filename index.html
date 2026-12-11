@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2691,6 +2692,213 @@
       font-weight: 900;
       cursor: pointer;
     }
+
+    /* ==================== عجلة الحظ (Wheel of Fortune) ==================== */
+    .wheel-cart-card {
+      background: linear-gradient(135deg, #fffdf6 0%, var(--surface-soft) 100%);
+      border: 1.5px solid var(--primary);
+      border-radius: 20px;
+      padding: 12px 13px;
+      margin-bottom: var(--space-section);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(59, 7, 20, 0.08);
+    }
+    .wheel-cart-card.visible {
+      display: flex;
+    }
+    .wheel-cart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wheel-cart-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wheel-cart-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.45;
+      text-align: right;
+    }
+    .wheel-open-btn {
+      background: var(--btn-grad);
+      color: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 13px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.16);
+    }
+    .wheel-open-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .wheel-won-pill {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+      border-radius: 13px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wheel-modal-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .wheel-order-badge {
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 11.5px;
+      font-weight: 900;
+      box-shadow: 0 2px 8px rgba(59, 7, 20, 0.06);
+    }
+    .wheel-stage {
+      position: relative;
+      width: min(78vw, 310px);
+      height: min(78vw, 310px);
+      margin: 6px auto 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--primary-dark);
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+    }
+    .wheel-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid #ffffff;
+      box-shadow: 0 0 0 3px var(--primary), 0 14px 30px rgba(36, 3, 12, 0.28);
+      display: block;
+    }
+    .wheel-center-cap {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--btn-grad);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .wheel-spin-btn {
+      width: 100%;
+      max-width: 300px;
+      background: var(--btn-grad);
+      color: #ffffff;
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--btn-shadow);
+    }
+    .wheel-spin-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .wheel-result-box {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--primary);
+      border-radius: 16px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      display: none;
+      line-height: 1.5;
+    }
+    .wheel-result-box.show {
+      display: block;
+    }
+    .wheel-tiers-list {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: right;
+    }
+    .wheel-tiers-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+    .wheel-tier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+    }
+    .wheel-tier-row.locked {
+      opacity: 0.55;
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+    .wheel-tier-badge {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -2825,6 +3033,14 @@
           <span class="drawer-item-left">
             <span>📍</span>
             <span>بياناتي وعنوان التوصيل</span>
+          </span>
+          <span class="drawer-arrow">‹</span>
+        </button>
+
+        <button type="button" class="drawer-menu-item" id="drawerWheelMenuBtn" style="display:none;" onclick="closeSideDrawer(false); openWheelModal();">
+          <span class="drawer-item-left">
+            <span>🎡</span>
+            <span>عجلة الحظ والهدايا</span>
           </span>
           <span class="drawer-arrow">‹</span>
         </button>
@@ -3074,6 +3290,18 @@
         <input type="text" id="custNotes" placeholder="مثال: التوصيل بعد المغرب..." oninput="saveOrderNotesOnly()" />
       </div>
 
+      <div class="wheel-cart-card" id="cartWheelCard">
+        <div class="wheel-cart-head">
+          <span class="wheel-cart-title">🎡 عجلة الحظ — هدية على طلبك</span>
+          <button type="button" class="wheel-open-btn" id="cartOpenWheelBtn" onclick="openWheelModal()">لف العجلة 🎡</button>
+        </div>
+        <div class="wheel-cart-sub" id="cartWheelSubText">لك لفة واحدة يومياً — الهدية تتحدد حسب قيمة طلبك!</div>
+        <div class="wheel-won-pill" id="cartWheelWonPill" style="display:none;">
+          <span id="cartWheelWonText"></span>
+          <span style="font-size:10.5px;color:#64748b;">مضافة للطلب ✓</span>
+        </div>
+      </div>
+
       <div class="cart-summary-box">
         <div class="summary-line">
           <span>نوع الطلب:</span>
@@ -3087,6 +3315,10 @@
           <span>إجمالي القطع:</span>
           <span id="modalUnitsBreakdown">0 قطعة</span>
         </div>
+        <div class="summary-line" id="cartGiftSummaryRow" style="display:none;">
+          <span>هدية عجلة الحظ:</span>
+          <span id="cartGiftSummaryVal" style="color:var(--primary-dark);"></span>
+        </div>
         <div class="summary-line grand">
           <span>الإجمالي النهائي:</span>
           <span id="modalTotalAmount">0 ج</span>
@@ -3099,6 +3331,32 @@
           <span>✓ تأكيد الطلب</span>
           <span id="cartBtnTotalInline">• 0 ج</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="wheelModal" onclick="closeWheelModalOnBg(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-header-right">
+          <div class="modal-title">🎡 عجلة الحظ</div>
+        </div>
+        <button class="close-modal" type="button" onclick="closeWheelModal(true)">✕</button>
+      </div>
+
+      <div class="wheel-modal-body">
+        <div class="wheel-stage">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" class="wheel-canvas" width="320" height="320"></canvas>
+          <div class="wheel-center-cap">🎁</div>
+        </div>
+
+        <div class="wheel-result-box" id="wheelResultBox"></div>
+
+        <button type="button" class="wheel-spin-btn" id="wheelSpinBtn" onclick="spinLuckyWheel()">
+          🎡 لف العجلة واكسب هديتك
+        </button>
+
       </div>
     </div>
   </div>
@@ -3237,6 +3495,7 @@
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
+      WHEEL_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%A6%D8%B2",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx7mTbXas75Bwl40vX9BxHJ9QIjRrw5FDE1eWMM_lKZ1f16icBc5nSRH0LlhiCHIqJg7A/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
@@ -3273,11 +3532,25 @@
       }
     ];
 
+    const FALLBACK_WHEEL_CONFIG = {
+      enabled: true,
+      gifts: [
+        { id: "w_1", title: "علبة صوص هدية", minOrder: 150, maxOrder: 0, weight: 3, color: "#9f1239" },
+        { id: "w_2", title: "خصم 15 ج", minOrder: 200, maxOrder: 0, weight: 2, color: "#be123c" },
+        { id: "w_3", title: "بطاطس 500 جم", minOrder: 350, maxOrder: 0, weight: 2, color: "#881337" },
+        { id: "w_4", title: "خصم 30 ج", minOrder: 500, maxOrder: 0, weight: 1, color: "#4c0519" },
+        { id: "w_5", title: "توصيل مجاني", minOrder: 400, maxOrder: 0, weight: 2, color: "#b45309" },
+        { id: "w_6", title: "هدية مفاجأة", minOrder: 250, maxOrder: 0, weight: 2, color: "#0f766e" }
+      ]
+    };
+
     const STORAGE_KEYS = {
       CART: "frozen_smile_retail_cart_v1",
       CUSTOMER: "frozen_smile_retail_customer_v1",
       PRODUCTS_CACHE: "frozen_smile_retail_products_cache_v1",
       OFFERS_CACHE: "frozen_smile_retail_offers_cache_v1",
+      WHEEL_CACHE: "frozen_smile_retail_wheel_cache_v1",
+      WHEEL_STATE: "frozen_smile_retail_wheel_spin_v1",
       UI_SETTINGS: "frozen_smile_retail_ui_settings_v1",
       PAST_ORDERS: "frozen_smile_retail_whatsapp_confirmed_orders_v1",
       FAVORITES: "frozen_smile_retail_favorites_v1"
@@ -3401,6 +3674,12 @@
 
     let allProducts = [];
     let activeOffers = FALLBACK_OFFERS.slice();
+    let wheelConfig = {
+      enabled: FALLBACK_WHEEL_CONFIG.enabled,
+      gifts: FALLBACK_WHEEL_CONFIG.gifts.map((g) => ({ ...g }))
+    };
+    let wheelCurrentRotation = 0;
+    let isWheelSpinning = false;
     let selectedCategory = "الكل";
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
     let favoriteIds = loadFavorites();
@@ -4329,6 +4608,7 @@
         const breakdown = getCartQuantitiesBreakdown(draftItems);
         const profile = getCustomerProfile();
         const addr = (profile.address || profile.place || "").trim();
+        const activeGift = getActiveWheelGiftForOrder(currentTotal);
 
         const rowsHtml = draftItems.map((it, idx) => {
           const linePrice = (Number(it.price) || 0) * (Number(it.qty) || 0);
@@ -4370,6 +4650,11 @@
               <span>الأصناف والقطع:</span>
               <span>${draftItems.length} صنف (${breakdown.text})</span>
             </div>
+            ${activeGift ? `
+            <div class="prepare-summary-row">
+              <span>🎁 هدية عجلة الحظ:</span>
+              <span style="color:var(--primary-dark);font-weight:900;">${activeGift}</span>
+            </div>` : ""}
             <div class="prepare-summary-row" style="padding-top:4px;border-top:1px dashed rgba(59,7,20,0.16);">
               <span>الإجمالي النهائي:</span>
               <span class="confirm-price-pill">${formatPrice(currentTotal)} ج</span>
@@ -4490,7 +4775,8 @@
       pendingConfirmAction = null;
 
       playSuccessSound();
-      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes, built.orderRef);
+      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes, built.orderRef, built.wheelGift || "");
+      markTodayWheelGiftConsumed();
       clearCartAndSelectionsAfterOrder();
       closeCartModal(false);
       syncBodyScrollLock();
@@ -4568,6 +4854,11 @@
         syncBodyScrollLock();
         return true;
       }
+      if (document.getElementById("wheelModal")?.classList.contains("open")) {
+        document.getElementById("wheelModal").classList.remove("open");
+        syncBodyScrollLock();
+        return true;
+      }
       if (document.getElementById("offersModal")?.classList.contains("open")) {
         document.getElementById("offersModal").classList.remove("open");
         syncBodyScrollLock();
@@ -4618,6 +4909,7 @@
         document.getElementById("wholesaleBanGate")?.classList.contains("active") ||
         document.getElementById("wholesaleAuthGate")?.classList.contains("active") ||
         document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
+        document.getElementById("wheelModal")?.classList.contains("open") ||
         document.getElementById("offersModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
         document.getElementById("profileModal")?.classList.contains("open") ||
@@ -4684,7 +4976,7 @@
       if (modalBadge) modalBadge.textContent = String(orders.length);
     }
 
-    function recordConfirmedWhatsappOrder(items, total, orderTypeLabel, notes, orderRef = "") {
+    function recordConfirmedWhatsappOrder(items, total, orderTypeLabel, notes, orderRef = "", wheelGift = "") {
       if (!Array.isArray(items) || items.length === 0) return;
       const now = new Date();
       const dateStr = now.toLocaleString("ar-EG", {
@@ -4701,6 +4993,7 @@
         createdAt: dateStr,
         orderType: orderTypeLabel,
         notes: notes || "",
+        wheelGift: wheelGift || "",
         total,
         items: items.map((it) => ({ ...it }))
       };
@@ -4775,6 +5068,7 @@
         body.className = "past-order-items";
         body.innerHTML = itemsText
           + `<br><span style="color:#475569;font-size:10.5px;">📦 القطع: ${breakdown.text}</span>`
+          + (ord.wheelGift ? `<br><span style="color:var(--primary-dark);font-weight:900;">🎁 هدية عجلة الحظ: ${ord.wheelGift}</span>` : "")
           + (ord.notes ? `<br><span style="color:var(--primary-dark);">📝 ملاحظات: ${ord.notes}</span>` : "");
 
         const actions = document.createElement("div");
@@ -4901,6 +5195,7 @@
     function openSideDrawer() {
       updateDrawerCustomerCard();
       updatePastOrdersBadge();
+      refreshWheelUISummaries();
       const overlay = document.getElementById("sideDrawerOverlay");
       if (!overlay || overlay.classList.contains("open")) return;
       overlay.classList.add("open");
@@ -5476,6 +5771,7 @@
       if (unitsEl) unitsEl.textContent = breakdown.text;
       if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal}`;
       syncCartActionButtonsState();
+      refreshWheelUISummaries();
     }
 
     function openCartModal() {
@@ -6034,6 +6330,8 @@
       }
 
       const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const wheelGift = getActiveWheelGiftForOrder(total);
+
       const lines = [
         "❄️ *FROZEN SMILE • فروزن سمايل*",
         "🧾 *طلب قطاعي جديد*",
@@ -6065,6 +6363,9 @@
         `📦 *إجمالي القطع:* ${breakdown.text}`,
         `💰 *الإجمالي النهائي:* ${formatPrice(total)} ج`
       );
+      if (wheelGift) {
+        lines.push(`🎁 *هدية عجلة الحظ:* ${wheelGift}`);
+      }
       if (selectedOrderType === "delivery") {
         lines.push("🚚 *ملاحظة:* سيتم إضافة مصاريف التوصيل حسب مكان التوصيل");
       }
@@ -6074,7 +6375,8 @@
         total,
         orderTypeLabel: orderTypeText,
         notes,
-        orderRef
+        orderRef,
+        wheelGift
       };
     }
 
@@ -6163,8 +6465,8 @@
     }
 
     async function forceRefreshSheet() {
-      await Promise.all([loadProducts(), loadOffersFromSheet()]);
-      showDrawerPriceToast("تم تحديث الأسعار والعروض");
+      await Promise.all([loadProducts(), loadOffersFromSheet(), loadWheelConfigFromSheet()]);
+      showDrawerPriceToast("تم تحديث الأسعار والعروض والعجلة");
     }
 
     function closeSettingsModal(fromUserAction = true) {
@@ -6284,6 +6586,7 @@
       document.getElementById("wholesaleAuthGate")?.classList.remove("active");
       document.getElementById("sideDrawerOverlay")?.classList.remove("open");
       document.getElementById("cartModal")?.classList.remove("open");
+      document.getElementById("wheelModal")?.classList.remove("open");
       document.getElementById("offersModal")?.classList.remove("open");
       document.getElementById("profileModal")?.classList.remove("open");
       document.getElementById("pastOrdersModal")?.classList.remove("open");
@@ -6584,6 +6887,577 @@
       }
     }
 
+    /* ==================== منطق عجلة الحظ (Wheel of Fortune) ==================== */
+    const WHEEL_PALETTE = ["#9f1239", "#0f766e", "#b45309", "#0284c7", "#881337", "#be123c", "#065f46", "#db2777"];
+
+    function getLocalDateKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getWheelCustomerKey() {
+      const profile = getCustomerProfile();
+      const saved = getSavedAuthSession();
+      const phone = String(profile.phone || saved?.phone || "guest").replace(/\D/g, "") || "guest";
+      return `${phone}__${getLocalDateKey()}`;
+    }
+
+    function getTodayWheelState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.WHEEL_STATE);
+        const map = raw ? JSON.parse(raw) : {};
+        const key = getWheelCustomerKey();
+        return map && typeof map === "object" ? (map[key] || null) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveTodayWheelState(stateObj) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.WHEEL_STATE);
+        const map = raw ? JSON.parse(raw) : {};
+        const safeMap = map && typeof map === "object" ? map : {};
+        const today = getLocalDateKey();
+        Object.keys(safeMap).forEach((k) => {
+          if (!k.endsWith(`__${today}`)) delete safeMap[k];
+        });
+        safeMap[getWheelCustomerKey()] = stateObj;
+        localStorage.setItem(STORAGE_KEYS.WHEEL_STATE, JSON.stringify(safeMap));
+      } catch (_) {}
+    }
+
+    function markTodayWheelGiftConsumed() {
+      const st = getTodayWheelState();
+      if (!st || !st.spunToday || st.consumedInOrder) return;
+      saveTodayWheelState({ ...st, consumedInOrder: true });
+      refreshWheelUISummaries();
+    }
+
+    function getCurrentCartTotal() {
+      return Object.values(cart).reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
+    }
+
+    function getEligibleWheelGifts(orderTotal) {
+      const gifts = Array.isArray(wheelConfig.gifts) ? wheelConfig.gifts : [];
+      return gifts.filter((g) => {
+        const minOk = orderTotal >= (Number(g.minOrder) || 0);
+        const maxVal = Number(g.maxOrder) || 0;
+        const maxOk = maxVal <= 0 || orderTotal <= maxVal;
+        return minOk && maxOk;
+      });
+    }
+
+    function getLowestWheelMinOrder() {
+      const gifts = Array.isArray(wheelConfig.gifts) ? wheelConfig.gifts : [];
+      if (gifts.length === 0) return 0;
+      return Math.min(...gifts.map((g) => Math.max(0, Number(g.minOrder) || 0)));
+    }
+
+    function getActiveWheelGiftForOrder(orderTotal = getCurrentCartTotal()) {
+      if (!wheelConfig.enabled) return "";
+      const st = getTodayWheelState();
+      if (!st || !st.spunToday || st.consumedInOrder || !st.giftTitle) return "";
+      const minRequired = Number(st.minOrder) || 0;
+      if (orderTotal < minRequired) return "";
+      return String(st.giftTitle).trim();
+    }
+
+    function loadCachedWheelConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.WHEEL_CACHE);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.enabled === "boolean" && Array.isArray(parsed.gifts)) {
+          return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function saveCachedWheelConfig(cfg) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.WHEEL_CACHE, JSON.stringify(cfg));
+      } catch (_) {}
+    }
+
+    function parseBoolFlag(val, defaultVal = true) {
+      const s = String(val ?? "").trim().toLowerCase();
+      if (!s) return defaultVal;
+      if (["لا", "no", "false", "0", "off", "متوقف", "متوقفة", "إيقاف", "ايقاف", "مغلق"].includes(s)) return false;
+      if (["نعم", "yes", "true", "1", "on", "نشط", "شغال", "مفعل", "تفعيل"].includes(s)) return true;
+      return defaultVal;
+    }
+
+    async function loadWheelConfigFromSheet() {
+      const cached = loadCachedWheelConfig();
+      if (cached) {
+        wheelConfig = cached;
+      } else {
+        wheelConfig = {
+          enabled: FALLBACK_WHEEL_CONFIG.enabled,
+          gifts: FALLBACK_WHEEL_CONFIG.gifts.map((g) => ({ ...g }))
+        };
+      }
+      refreshWheelUISummaries();
+
+      const url = String(CONFIG.WHEEL_SHEET_CSV_URL || "").trim();
+      if (!url || !/\/pub\b|output=csv|format=csv|out:csv/i.test(url)) {
+        return;
+      }
+
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const bustUrl = `${url}${sep}_t=${Date.now()}&_r=${Math.random().toString(36).slice(2, 7)}`;
+        const res = await fetch(bustUrl, {
+          cache: "no-store",
+          headers: {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache"
+          }
+        });
+        if (!res.ok) throw new Error("Wheel CSV fetch failed");
+        const csvText = await res.text();
+        if (!csvText || /^\s*<!doctype html/i.test(csvText) || /^\s*<html/i.test(csvText)) {
+          throw new Error("Wheel CSV returned HTML");
+        }
+
+        const rows = parseCSV(csvText);
+        if (!Array.isArray(rows) || rows.length < 2) {
+          return;
+        }
+
+        const giftHeaderNames = ["اسم الجائزة على العجلة", "الهدية", "اسم الهدية", "gift", "title", "prize"];
+        let headerRowIdx = -1;
+        for (let rIdx = 0; rIdx < Math.min(rows.length, 20); rIdx++) {
+          const cells = (rows[rIdx] || []).map((c) => String(c || "").replace(/^\uFEFF/, "").trim());
+          if (cells.some((c) => giftHeaderNames.some((n) => c.toLowerCase() === n.toLowerCase()))) {
+            headerRowIdx = rIdx;
+            break;
+          }
+        }
+        if (headerRowIdx < 0) return;
+
+        let masterEnabled = true;
+        for (let rIdx = 0; rIdx < headerRowIdx; rIdx++) {
+          const rowText = (rows[rIdx] || []).join(" ").trim();
+          if (/إيقاف العجلة|العجلة متوقفة|غير مفعل|مغلق حالياً/.test(rowText)) {
+            masterEnabled = false;
+            break;
+          }
+        }
+
+        const headers = rows[headerRowIdx].map((h) => String(h || "").replace(/^\uFEFF/, "").trim());
+        const findCol = (names) => {
+          for (const n of names) {
+            const idx = headers.findIndex((h) => h.toLowerCase() === n.toLowerCase());
+            if (idx >= 0) return idx;
+          }
+          return -1;
+        };
+
+        const idxEnabled = findCol(["تشغيل العجلة", "تفعيل العجلة", "حالة العجلة", "wheel_enabled", "enabled"]);
+        const idxGift = findCol(giftHeaderNames);
+        const idxCode = findCol(["نوع الجائزة (System Code)", "نوع الجائزة", "type", "code"]);
+        const idxValue = findCol(["القيمة أو الهدية", "القيمة", "value"]);
+        const idxMin = findCol(["الحد الأدنى للطلب (جنيه)", "الحد الأدنى للطلب", "الحد الادنى للطلب", "الحد الأدنى", "min_order", "minOrder", "min"]);
+        const idxMax = findCol(["الحد الأقصى للطلب (جنيه)", "الحد الأقصى للطلب", "الحد الاقصى للطلب", "الحد الأقصى", "max_order", "maxOrder", "max"]);
+        const idxWeight = findCol(["وزن الاحتمال (%)", "الوزن", "النسبة", "الاحتمال", "weight"]);
+        const idxStatus = findCol(["الحالة", "status", "active"]);
+        const idxColor = findCol(["اللون", "color"]);
+
+        if (idxGift < 0 && idxEnabled < 0) return;
+
+        if (idxEnabled >= 0) {
+          for (let i = headerRowIdx + 1; i < rows.length; i++) {
+            const cell = String(rows[i]?.[idxEnabled] ?? "").trim();
+            if (cell !== "") {
+              masterEnabled = parseBoolFlag(cell, true);
+              break;
+            }
+          }
+        }
+
+        const parseAmountClean = (rawVal) => {
+          const cleaned = String(rawVal ?? "")
+            .replace(/[٬,]/g, "")
+            .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+          return parseNumber(cleaned);
+        };
+
+        const parsedGifts = [];
+        for (let i = headerRowIdx + 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!Array.isArray(r)) continue;
+          const rawTitle = idxGift >= 0 ? String(r[idxGift] || "").trim() : "";
+          if (!rawTitle || rawTitle.startsWith("🧪")) continue;
+
+          const rowActive = idxStatus >= 0 ? parseBoolFlag(r[idxStatus], true) : true;
+          if (!rowActive) continue;
+
+          const prizeType = idxCode >= 0 ? String(r[idxCode] || "").trim().toLowerCase() : "";
+          const prizeVal = idxValue >= 0 ? String(r[idxValue] || "").trim() : "";
+          const title = (prizeType === "gift" && prizeVal && !rawTitle.includes(prizeVal))
+            ? `${rawTitle}: ${prizeVal}`
+            : rawTitle;
+
+          const minOrder = idxMin >= 0 ? Math.max(0, parseAmountClean(r[idxMin])) : 0;
+          const maxOrder = idxMax >= 0 ? Math.max(0, parseAmountClean(r[idxMax])) : 0;
+          const weightRaw = idxWeight >= 0 ? parseAmountClean(r[idxWeight]) : 1;
+          const weight = weightRaw > 0 ? weightRaw : 1;
+          const color = idxColor >= 0 && String(r[idxColor] || "").trim()
+            ? String(r[idxColor]).trim()
+            : WHEEL_PALETTE[(parsedGifts.length) % WHEEL_PALETTE.length];
+
+          parsedGifts.push({
+            id: `wg_${i}`,
+            title,
+            prizeType,
+            prizeVal,
+            minOrder,
+            maxOrder,
+            weight,
+            color
+          });
+        }
+
+        const nextConfig = {
+          enabled: masterEnabled && parsedGifts.length > 0,
+          gifts: parsedGifts
+        };
+
+        wheelConfig = nextConfig;
+        saveCachedWheelConfig(nextConfig);
+        refreshWheelUISummaries();
+      } catch (err) {
+        console.warn("Wheel config load error:", err.message || err);
+      }
+    }
+
+    function refreshWheelUISummaries() {
+      const enabled = Boolean(wheelConfig.enabled && Array.isArray(wheelConfig.gifts) && wheelConfig.gifts.length > 0);
+      const drawerBtn = document.getElementById("drawerWheelMenuBtn");
+      if (drawerBtn) drawerBtn.style.display = enabled ? "flex" : "none";
+
+      const cartCard = document.getElementById("cartWheelCard");
+      const cartOpenBtn = document.getElementById("cartOpenWheelBtn");
+      const cartSub = document.getElementById("cartWheelSubText");
+      const cartWonPill = document.getElementById("cartWheelWonPill");
+      const cartWonText = document.getElementById("cartWheelWonText");
+      const giftSummaryRow = document.getElementById("cartGiftSummaryRow");
+      const giftSummaryVal = document.getElementById("cartGiftSummaryVal");
+
+      const total = getCurrentCartTotal();
+      const todayState = getTodayWheelState();
+      const activeGift = getActiveWheelGiftForOrder(total);
+
+      if (cartCard) {
+        cartCard.classList.toggle("visible", enabled);
+      }
+
+      if (!enabled) {
+        if (giftSummaryRow) giftSummaryRow.style.display = "none";
+        return;
+      }
+
+      if (todayState && todayState.spunToday) {
+        if (todayState.consumedInOrder) {
+          if (cartOpenBtn) {
+            cartOpenBtn.disabled = true;
+            cartOpenBtn.textContent = "تم استخدام لفة اليوم ✓";
+          }
+          if (cartSub) {
+            cartSub.textContent = `لقد حصلت اليوم على هديتك (${todayState.giftTitle}) مع طلبك السابق. لفة جديدة متاحة غداً!`;
+          }
+          if (cartWonPill) cartWonPill.style.display = "none";
+          if (giftSummaryRow) giftSummaryRow.style.display = "none";
+        } else if (activeGift) {
+          if (cartOpenBtn) {
+            cartOpenBtn.disabled = false;
+            cartOpenBtn.textContent = "عرض العجلة";
+          }
+          if (cartSub) {
+            cartSub.textContent = "مبروك! تم ربط هدية اليوم بطلبك الحالي تلقائياً.";
+          }
+          if (cartWonPill && cartWonText) {
+            cartWonPill.style.display = "flex";
+            cartWonText.textContent = `🎁 ${activeGift}`;
+          }
+          if (giftSummaryRow && giftSummaryVal) {
+            giftSummaryRow.style.display = "flex";
+            giftSummaryVal.textContent = `🎁 ${activeGift}`;
+          }
+        } else {
+          const minNeeded = Number(todayState.minOrder) || 0;
+          if (cartOpenBtn) {
+            cartOpenBtn.disabled = false;
+            cartOpenBtn.textContent = "عرض العجلة";
+          }
+          if (cartSub) {
+            cartSub.textContent = `هديتك اليوم (${todayState.giftTitle}) تتطلب أن يكون إجمالي الطلب ${formatPrice(minNeeded)} ج على الأقل.`;
+          }
+          if (cartWonPill) cartWonPill.style.display = "none";
+          if (giftSummaryRow) giftSummaryRow.style.display = "none";
+        }
+      } else {
+        const eligible = getEligibleWheelGifts(total);
+        const lowestMin = getLowestWheelMinOrder();
+        if (cartWonPill) cartWonPill.style.display = "none";
+        if (giftSummaryRow) giftSummaryRow.style.display = "none";
+
+        if (total <= 0) {
+          if (cartOpenBtn) {
+            cartOpenBtn.disabled = false;
+            cartOpenBtn.textContent = "عرض العجلة";
+          }
+          if (cartSub) cartSub.textContent = "أضف أصنافاً للسلة أولاً لتحديد هديتك حسب قيمة الأوردر (لفة واحدة يومياً).";
+        } else if (eligible.length === 0) {
+          if (cartOpenBtn) {
+            cartOpenBtn.disabled = false;
+            cartOpenBtn.textContent = "شروط الهدايا";
+          }
+          if (cartSub) {
+            const diff = Math.max(0, lowestMin - total);
+            cartSub.textContent = "لك لفة واحدة يومياً — لف العجلة واكسب هديتك!";
+          }
+        } else {
+          if (cartOpenBtn) {
+            cartOpenBtn.disabled = false;
+            cartOpenBtn.textContent = "لف العجلة 🎡";
+          }
+          if (cartSub) cartSub.textContent = "لك لفة واحدة يومياً — لف العجلة واكسب هديتك!";
+        }
+      }
+
+      if (document.getElementById("wheelModal")?.classList.contains("open")) {
+        renderWheelModalContent();
+      }
+    }
+
+    function openWheelModal() {
+      if (!wheelConfig.enabled || !Array.isArray(wheelConfig.gifts) || wheelConfig.gifts.length === 0) {
+        showAppToast("عجلة الحظ متوقفة حالياً من الإدارة.", "warn");
+        return;
+      }
+      renderWheelModalContent();
+      const modal = document.getElementById("wheelModal");
+      if (!modal || modal.classList.contains("open")) return;
+      modal.classList.add("open");
+      const sheet = modal.querySelector(".modal-sheet");
+      if (sheet) sheet.scrollTop = 0;
+      pushOverlayHistoryState();
+      syncBodyScrollLock();
+    }
+
+    function closeWheelModal(fromUserAction = true) {
+      if (isWheelSpinning) return;
+      const el = document.getElementById("wheelModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
+      syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
+    }
+
+    function closeWheelModalOnBg(e) {
+      if (e.target.id === "wheelModal") closeWheelModal(true);
+    }
+
+    function renderWheelModalContent() {
+      const total = getCurrentCartTotal();
+      const eligible = getEligibleWheelGifts(total);
+      const todayState = getTodayWheelState();
+      const spinBtn = document.getElementById("wheelSpinBtn");
+      const resultBox = document.getElementById("wheelResultBox");
+
+      drawWheelCanvas(wheelCurrentRotation);
+
+      if (resultBox) {
+        if (todayState && todayState.spunToday) {
+          resultBox.classList.add("show");
+          if (todayState.consumedInOrder) {
+            resultBox.innerHTML = `✅ لقد استخدمت لفة اليوم بالفعل وفزت بـ: <span style="color:var(--primary);">${todayState.giftTitle}</span><br><span style="font-size:11px;color:#64748b;">يمكنك اللف مرة أخرى غداً إن شاء الله.</span>`;
+          } else {
+            resultBox.innerHTML = `🎉 مبروك! هديتك اليوم: <span style="color:var(--primary);">${todayState.giftTitle}</span><br><span style="font-size:11px;color:#475569;">تمت إضافتها تلقائياً لطلبك الحالي عند التأكيد على واتساب.</span>`;
+          }
+        } else {
+          resultBox.classList.remove("show");
+          resultBox.innerHTML = "";
+        }
+      }
+
+      if (spinBtn) {
+        if (isWheelSpinning) {
+          spinBtn.disabled = true;
+          spinBtn.textContent = "جاري لف العجلة...";
+        } else if (todayState && todayState.spunToday) {
+          spinBtn.disabled = true;
+          spinBtn.textContent = "تم استخدام لفة اليوم ✓";
+        } else if (total <= 0) {
+          spinBtn.disabled = true;
+          spinBtn.textContent = "أضف منتجات للسلة أولاً";
+        } else if (eligible.length === 0) {
+          spinBtn.disabled = true;
+          spinBtn.textContent = "غير متاح لهذه القيمة";
+        } else {
+          spinBtn.disabled = false;
+          spinBtn.textContent = "🎡 لف العجلة واكسب هديتك";
+        }
+      }
+    }
+
+    function drawWheelCanvas(rotationRad = 0) {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const gifts = Array.isArray(wheelConfig.gifts) && wheelConfig.gifts.length > 0
+        ? wheelConfig.gifts
+        : FALLBACK_WHEEL_CONFIG.gifts;
+      const count = gifts.length;
+      const size = canvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = cx - 4;
+      const arc = (2 * Math.PI) / count;
+      const orderTotal = getCurrentCartTotal();
+
+      ctx.clearRect(0, 0, size, size);
+
+      for (let i = 0; i < count; i++) {
+        const g = gifts[i];
+        const startAngle = rotationRad + i * arc - Math.PI / 2;
+        const endAngle = startAngle + arc;
+        const isEligible = orderTotal >= (Number(g.minOrder) || 0) && ((Number(g.maxOrder) || 0) <= 0 || orderTotal <= Number(g.maxOrder));
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = g.color || WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+        ctx.fill();
+
+
+
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 12px Cairo, sans-serif";
+        const label = g.title.length > 16 ? g.title.slice(0, 15) + "…" : g.title;
+        ctx.fillText(label, radius - 14, 0);
+        ctx.restore();
+      }
+    }
+
+    function pickWeightedGiftIndex(gifts, eligibleIndices) {
+      let totalWeight = 0;
+      eligibleIndices.forEach((idx) => {
+        totalWeight += Math.max(0.1, Number(gifts[idx].weight) || 1);
+      });
+      let r = Math.random() * totalWeight;
+      for (const idx of eligibleIndices) {
+        r -= Math.max(0.1, Number(gifts[idx].weight) || 1);
+        if (r <= 0) return idx;
+      }
+      return eligibleIndices[0];
+    }
+
+    function spinLuckyWheel() {
+      if (isWheelSpinning) return;
+      if (!wheelConfig.enabled) {
+        showAppToast("عجلة الحظ متوقفة حالياً من الإدارة.", "warn");
+        return;
+      }
+      const existing = getTodayWheelState();
+      if (existing && existing.spunToday) {
+        showAppToast("لك لفة واحدة فقط في اليوم.", "warn");
+        return;
+      }
+
+      const total = getCurrentCartTotal();
+      const gifts = wheelConfig.gifts || [];
+      const eligibleIndices = [];
+      gifts.forEach((g, idx) => {
+        const minOk = total >= (Number(g.minOrder) || 0);
+        const maxVal = Number(g.maxOrder) || 0;
+        const maxOk = maxVal <= 0 || total <= maxVal;
+        if (minOk && maxOk) eligibleIndices.push(idx);
+      });
+
+      if (eligibleIndices.length === 0) {
+        const lowest = getLowestWheelMinOrder();
+        showAppToast(`قيمة الأوردر الحالية أقل من الحد الأدنى (${formatPrice(lowest)} ج).`, "warn");
+        return;
+      }
+
+      const winIdx = pickWeightedGiftIndex(gifts, eligibleIndices);
+      const wonGift = gifts[winIdx];
+      const count = gifts.length;
+      const arc = (2 * Math.PI) / count;
+
+      // الزاوية المستهدفة بحيث يكون مركز القطعة الفائزة تحت السهم العلوي (-PI/2)
+      const sliceCenterOffset = winIdx * arc + arc / 2;
+      const desiredMod = ((-sliceCenterOffset) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      const currentMod = ((wheelCurrentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const deltaMod = (desiredMod - currentMod + 2 * Math.PI) % (2 * Math.PI);
+      const extraSpins = (5 + Math.floor(Math.random() * 2)) * 2 * Math.PI;
+      const jitter = (Math.random() - 0.5) * arc * 0.45;
+      const targetRotation = wheelCurrentRotation + extraSpins + deltaMod + jitter;
+
+      const startRotation = wheelCurrentRotation;
+      const durationMs = 4200;
+      const startTime = performance.now();
+      let lastTickSlice = -1;
+
+      isWheelSpinning = true;
+      renderWheelModalContent();
+
+      function animateFrame(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        wheelCurrentRotation = startRotation + (targetRotation - startRotation) * eased;
+        drawWheelCanvas(wheelCurrentRotation);
+
+        const currentSlice = Math.floor(((((-wheelCurrentRotation) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / arc);
+        if (currentSlice !== lastTickSlice) {
+          lastTickSlice = currentSlice;
+          playTone(540 + (progress * 180), 0.03, "triangle", 0.035, 0);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animateFrame);
+        } else {
+          isWheelSpinning = false;
+          saveTodayWheelState({
+            date: getLocalDateKey(),
+            spunToday: true,
+            giftTitle: wonGift.title,
+            minOrder: Number(wonGift.minOrder) || 0,
+            orderTotalAtSpin: total,
+            consumedInOrder: false,
+            wonAt: Date.now()
+          });
+          playSuccessSound();
+          refreshWheelUISummaries();
+          renderWheelModalContent();
+          showAppToast(`🎉 مبروك! كسبت: ${wonGift.title}`, "success", 3200);
+        }
+      }
+
+      requestAnimationFrame(animateFrame);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       ensureAppBaseHistoryTrap();
       applyUiSettings();
@@ -6596,6 +7470,7 @@
       initWholesaleGate();
       loadProducts();
       loadOffersFromSheet();
+      loadWheelConfigFromSheet();
     });
   </script>
 </body>
