@@ -7205,8 +7205,11 @@
           const rowActive = idxStatus >= 0 ? parseBoolFlag(r[idxStatus], true) : true;
           if (!rowActive) continue;
 
-          const prizeType = idxCode >= 0 ? String(r[idxCode] || "").trim().toLowerCase() : "";
+          let prizeType = idxCode >= 0 ? String(r[idxCode] || "").trim().toLowerCase() : "";
           const prizeVal = idxValue >= 0 ? String(r[idxValue] || "").trim() : "";
+          if ((prizeType === "percent" || prizeType === "fixed") && prizeVal && !/\d|[\u0660-\u0669]/.test(prizeVal)) {
+            prizeType = "gift";
+          }
           const title = (prizeType === "gift" && prizeVal && !rawTitle.includes(prizeVal))
             ? `${rawTitle}: ${prizeVal}`
             : rawTitle;
