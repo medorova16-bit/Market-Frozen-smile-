@@ -6989,12 +6989,20 @@
 
     function getEligibleWheelGifts(orderTotal) {
       const gifts = Array.isArray(wheelConfig.gifts) ? wheelConfig.gifts : [];
-      return gifts.filter((g) => {
+      const matched = gifts.filter((g) => {
         const minOk = orderTotal >= (Number(g.minOrder) || 0);
         const maxVal = Number(g.maxOrder) || 0;
         const maxOk = maxVal <= 0 || orderTotal <= maxVal;
         return minOk && maxOk;
       });
+      if (matched.length > 0 || gifts.length === 0 || orderTotal <= 0) {
+        return matched;
+      }
+      const maxMin = Math.max(...gifts.map((g) => Number(g.minOrder) || 0));
+      if (orderTotal >= maxMin) {
+        return gifts.filter((g) => (Number(g.minOrder) || 0) === maxMin);
+      }
+      return [];
     }
 
     function getLowestWheelMinOrder() {
@@ -7173,11 +7181,19 @@
           }
         }
 
-        const headers = rows[headerRowIdx].map((h) => String(h || "").replace(/^\uFEFF/, "").trim());
+        const headers = rows[headerRowIdx].map((h) =>
+          String(h || "").replace(/^\uFEFF/, "").replace(/[\r\n]+|\s+/g, " ").trim()
+        );
         const findCol = (names) => {
           for (const n of names) {
-            const idx = headers.findIndex((h) => h.toLowerCase() === n.toLowerCase());
-            if (idx >= 0) return idx;
+            const nNorm = n.replace(/\s+/g, " ").trim().toLowerCase();
+            const exact = headers.findIndex((h) => h.toLowerCase() === nNorm);
+            if (exact >= 0) return exact;
+          }
+          for (const n of names) {
+            const nNorm = n.replace(/\s+/g, " ").trim().toLowerCase();
+            const partial = headers.findIndex((h) => h.toLowerCase().includes(nNorm));
+            if (partial >= 0) return partial;
           }
           return -1;
         };
@@ -7223,7 +7239,7 @@
 
           let prizeType = idxCode >= 0 ? String(r[idxCode] || "").trim().toLowerCase() : "";
           const prizeVal = idxValue >= 0 ? String(r[idxValue] || "").trim() : "";
-          if ((prizeType === "percent" || prizeType === "fixed") && prizeVal && !/\d|[\u0660-\u0669]/.test(prizeVal)) {
+          if ((!prizeType || prizeType === "percent" || prizeType === "fixed") && prizeVal && !/\d|[\u0660-\u0669]/.test(prizeVal) && !/توصيل/.test(prizeVal)) {
             prizeType = "gift";
           }
           const title = (prizeType === "gift" && prizeVal && !rawTitle.includes(prizeVal))
