@@ -3315,9 +3315,13 @@
           <span>إجمالي القطع:</span>
           <span id="modalUnitsBreakdown">0 قطعة</span>
         </div>
+        <div class="summary-line" id="cartSubtotalSummaryRow" style="display:none;">
+          <span>الإجمالي قبل الخصم:</span>
+          <span id="cartSubtotalSummaryVal">0 ج</span>
+        </div>
         <div class="summary-line" id="cartGiftSummaryRow" style="display:none;">
-          <span>هدية عجلة الحظ:</span>
-          <span id="cartGiftSummaryVal" style="color:var(--primary-dark);"></span>
+          <span id="cartGiftSummaryLabel">هدية عجلة الحظ:</span>
+          <span id="cartGiftSummaryVal" style="color:#15803d;font-weight:900;"></span>
         </div>
         <div class="summary-line grand">
           <span>الإجمالي النهائي:</span>
@@ -4604,11 +4608,14 @@
       pendingOrderPayload = built;
 
       const renderPrepareAllItemsBody = () => {
-        const currentTotal = draftItems.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
+        const subtotal = draftItems.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
+        const totals = getOrderTotalsSummary(subtotal);
+        const currentTotal = totals.finalTotal;
+        const activeReward = totals.reward;
+        const activeGift = activeReward ? activeReward.title : "";
         const breakdown = getCartQuantitiesBreakdown(draftItems);
         const profile = getCustomerProfile();
         const addr = (profile.address || profile.place || "").trim();
-        const activeGift = getActiveWheelGiftForOrder(currentTotal);
 
         const rowsHtml = draftItems.map((it, idx) => {
           const linePrice = (Number(it.price) || 0) * (Number(it.qty) || 0);
@@ -4650,11 +4657,19 @@
               <span>الأصناف والقطع:</span>
               <span>${draftItems.length} صنف (${breakdown.text})</span>
             </div>
-            ${activeGift ? `
+            ${activeReward && activeReward.discountAmount > 0 ? `
+            <div class="prepare-summary-row">
+              <span>الإجمالي قبل الخصم:</span>
+              <span>${formatPrice(subtotal)} ج</span>
+            </div>
+            <div class="prepare-summary-row">
+              <span>🎁 خصم عجلة الحظ (${activeGift}):</span>
+              <span style="color:#15803d;font-weight:900;">-${formatPrice(activeReward.discountAmount)} ج</span>
+            </div>` : (activeGift ? `
             <div class="prepare-summary-row">
               <span>🎁 هدية عجلة الحظ:</span>
               <span style="color:var(--primary-dark);font-weight:900;">${activeGift}</span>
-            </div>` : ""}
+            </div>` : "")}
             <div class="prepare-summary-row" style="padding-top:4px;border-top:1px dashed rgba(59,7,20,0.16);">
               <span>الإجمالي النهائي:</span>
               <span class="confirm-price-pill">${formatPrice(currentTotal)} ج</span>
@@ -5753,8 +5768,9 @@
 
     function updateBottomCartBar() {
       const items = Object.values(cart);
-      const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
-      const formattedTotal = `${formatPrice(total)} ج`;
+      const subtotal = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const summary = getOrderTotalsSummary(subtotal);
+      const formattedFinal = `${formatPrice(summary.finalTotal)} ج`;
       const breakdown = getCartQuantitiesBreakdown(items);
 
       const bottomEl = document.getElementById("bottomCartText");
@@ -5764,12 +5780,12 @@
       const unitsEl = document.getElementById("modalUnitsBreakdown");
       const btnTotalEl = document.getElementById("cartBtnTotalInline");
 
-      if (bottomEl) bottomEl.textContent = formattedTotal;
-      if (modalEl) modalEl.textContent = formattedTotal;
+      if (bottomEl) bottomEl.textContent = formattedFinal;
+      if (modalEl) modalEl.textContent = formattedFinal;
       if (badgeEl) badgeEl.textContent = String(items.length);
       if (linesEl) linesEl.textContent = `${items.length} صنف`;
       if (unitsEl) unitsEl.textContent = breakdown.text;
-      if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal}`;
+      if (btnTotalEl) btnTotalEl.textContent = `• ${formattedFinal}`;
       syncCartActionButtonsState();
       refreshWheelUISummaries();
     }
@@ -6329,8 +6345,11 @@
         return null;
       }
 
-      const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
-      const wheelGift = getActiveWheelGiftForOrder(total);
+      const subtotal = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const totals = getOrderTotalsSummary(subtotal);
+      const total = totals.finalTotal;
+      const discountAmount = totals.discountAmount;
+      const wheelGift = totals.reward ? totals.reward.title : "";
 
       const lines = [
         "❄️ *FROZEN SMILE • فروزن سمايل*",
@@ -6360,12 +6379,15 @@
 
       lines.push(
         "────────────────────",
-        `📦 *إجمالي القطع:* ${breakdown.text}`,
-        `💰 *الإجمالي النهائي:* ${formatPrice(total)} ج`
+        `📦 *إجمالي القطع:* ${breakdown.text}`
       );
-      if (wheelGift) {
+      if (discountAmount > 0 && wheelGift) {
+        lines.push(`💵 *الإجمالي قبل الخصم:* ${formatPrice(subtotal)} ج`);
+        lines.push(`🎁 *خصم عجلة الحظ (${wheelGift}):* -${formatPrice(discountAmount)} ج`);
+      } else if (wheelGift) {
         lines.push(`🎁 *هدية عجلة الحظ:* ${wheelGift}`);
       }
+      lines.push(`💰 *الإجمالي النهائي:* ${formatPrice(total)} ج`);
       if (selectedOrderType === "delivery") {
         lines.push("🚚 *ملاحظة:* سيتم إضافة مصاريف التوصيل حسب مكان التوصيل");
       }
@@ -6957,13 +6979,74 @@
       return Math.min(...gifts.map((g) => Math.max(0, Number(g.minOrder) || 0)));
     }
 
-    function getActiveWheelGiftForOrder(orderTotal = getCurrentCartTotal()) {
-      if (!wheelConfig.enabled) return "";
+    function getActiveWheelRewardForOrder(orderTotal = getCurrentCartTotal()) {
+      if (!wheelConfig.enabled) return null;
       const st = getTodayWheelState();
-      if (!st || !st.spunToday || st.consumedInOrder || !st.giftTitle) return "";
+      if (!st || !st.spunToday || st.consumedInOrder || !st.giftTitle) return null;
       const minRequired = Number(st.minOrder) || 0;
-      if (orderTotal < minRequired) return "";
-      return String(st.giftTitle).trim();
+      if (orderTotal < minRequired) return null;
+
+      const title = String(st.giftTitle).trim();
+      let prizeType = String(st.prizeType || "").trim().toLowerCase();
+      let prizeVal = String(st.prizeVal || "").trim();
+
+      if (!prizeType) {
+        const pctMatch = title.match(/(\d+(?:\.\d+)?)\s*%/);
+        const fixedMatch = title.match(/(\d+(?:\.\d+)?)\s*(?:جنيه|ج\.م|ج\b)/);
+        if (pctMatch) {
+          prizeType = "percent";
+          prizeVal = pctMatch[1];
+        } else if (fixedMatch) {
+          prizeType = "fixed";
+          prizeVal = fixedMatch[1];
+        } else if (title.includes("توصيل مجاني")) {
+          prizeType = "free_shipping";
+        } else if (title.includes("حظ أوفر")) {
+          prizeType = "none";
+        } else {
+          prizeType = "gift";
+        }
+      }
+
+      let discountAmount = 0;
+      if (prizeType === "percent") {
+        const pct = parseNumber(prizeVal || title);
+        if (pct > 0 && pct <= 100) {
+          discountAmount = Math.round((orderTotal * (pct / 100)) * 100) / 100;
+        }
+      } else if (prizeType === "fixed") {
+        const amt = parseNumber(prizeVal || title);
+        if (amt > 0) {
+          discountAmount = Math.min(orderTotal, amt);
+        }
+      }
+
+      const finalTotal = Math.max(0, Math.round((orderTotal - discountAmount) * 100) / 100);
+      return {
+        title,
+        prizeType,
+        prizeVal,
+        discountAmount,
+        subtotal: orderTotal,
+        finalTotal
+      };
+    }
+
+    function getActiveWheelGiftForOrder(orderTotal = getCurrentCartTotal()) {
+      const reward = getActiveWheelRewardForOrder(orderTotal);
+      return reward ? reward.title : "";
+    }
+
+    function getOrderTotalsSummary(subtotal = getCurrentCartTotal()) {
+      const reward = getActiveWheelRewardForOrder(subtotal);
+      const discountAmount = reward ? reward.discountAmount : 0;
+      const finalTotal = reward ? reward.finalTotal : subtotal;
+      return {
+        subtotal,
+        discountAmount,
+        finalTotal,
+        reward
+      };
     }
 
     function loadCachedWheelConfig() {
@@ -7147,12 +7230,25 @@
       const cartSub = document.getElementById("cartWheelSubText");
       const cartWonPill = document.getElementById("cartWheelWonPill");
       const cartWonText = document.getElementById("cartWheelWonText");
+      const subtotalSummaryRow = document.getElementById("cartSubtotalSummaryRow");
+      const subtotalSummaryVal = document.getElementById("cartSubtotalSummaryVal");
       const giftSummaryRow = document.getElementById("cartGiftSummaryRow");
+      const giftSummaryLabel = document.getElementById("cartGiftSummaryLabel");
       const giftSummaryVal = document.getElementById("cartGiftSummaryVal");
 
       const total = getCurrentCartTotal();
       const todayState = getTodayWheelState();
-      const activeGift = getActiveWheelGiftForOrder(total);
+      const activeReward = getActiveWheelRewardForOrder(total);
+      const activeGift = activeReward ? activeReward.title : "";
+
+      if (subtotalSummaryRow && subtotalSummaryVal) {
+        if (activeReward && activeReward.discountAmount > 0) {
+          subtotalSummaryRow.style.display = "flex";
+          subtotalSummaryVal.textContent = `${formatPrice(activeReward.subtotal)} ج`;
+        } else {
+          subtotalSummaryRow.style.display = "none";
+        }
+      }
 
       if (cartCard) {
         cartCard.classList.toggle("visible", enabled);
@@ -7188,7 +7284,12 @@
           }
           if (giftSummaryRow && giftSummaryVal) {
             giftSummaryRow.style.display = "flex";
-            giftSummaryVal.textContent = `🎁 ${activeGift}`;
+            if (giftSummaryLabel) {
+              giftSummaryLabel.textContent = activeReward.discountAmount > 0 ? `🎁 خصم (${activeGift}):` : "هدية عجلة الحظ:";
+            }
+            giftSummaryVal.textContent = activeReward.discountAmount > 0
+              ? `-${formatPrice(activeReward.discountAmount)} ج`
+              : `🎁 ${activeGift}`;
           }
         } else {
           const minNeeded = Number(todayState.minOrder) || 0;
@@ -7443,6 +7544,8 @@
             date: getLocalDateKey(),
             spunToday: true,
             giftTitle: wonGift.title,
+            prizeType: wonGift.prizeType || "",
+            prizeVal: wonGift.prizeVal || "",
             minOrder: Number(wonGift.minOrder) || 0,
             orderTotalAtSpin: total,
             consumedInOrder: false,
