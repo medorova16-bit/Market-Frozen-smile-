@@ -342,9 +342,8 @@
 
     .header-custom-img {
       width: 100%;
-      height: auto;
-      max-height: 220px;
-      object-fit: contain;
+      height: 185px;
+      object-fit: cover;
       object-position: center;
       border-radius: 16px;
       display: block;
@@ -3502,7 +3501,7 @@
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
-      WHEEL_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%A6%D8%B2",
+      WHEEL_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/export?format=csv&gid=0",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx7mTbXas75Bwl40vX9BxHJ9QIjRrw5FDE1eWMM_lKZ1f16icBc5nSRH0LlhiCHIqJg7A/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
@@ -4376,17 +4375,28 @@
       }
 
       if (idStr) {
-        urls.push(`./${idStr}.jpeg`);
-        urls.push(`./${idStr}.jpg`);
-        urls.push(`./${idStr}.png`);
-        if (CONFIG.IMAGES_FOLDER) {
-          const cleanFolder = CONFIG.IMAGES_FOLDER.replace(/^\/+|\/+$/g, "");
-          urls.push(`./${cleanFolder}/${idStr}.jpeg`);
-          urls.push(`./${cleanFolder}/${idStr}.jpg`);
+        if (/\.(jpe?g|png|webp)$/i.test(idStr)) {
+          urls.push(`./${idStr}`);
+          if (CONFIG.IMAGES_FOLDER) {
+            const cleanFolder = CONFIG.IMAGES_FOLDER.replace(/^\/+|\/+$/g, "");
+            urls.push(`./${cleanFolder}/${idStr}`);
+          }
+        } else {
+          urls.push(`./${idStr}.jpeg`);
+          urls.push(`./${idStr}.jpg`);
+          urls.push(`./${idStr}.png`);
+          urls.push(`./${idStr}.webp`);
+          if (CONFIG.IMAGES_FOLDER) {
+            const cleanFolder = CONFIG.IMAGES_FOLDER.replace(/^\/+|\/+$/g, "");
+            urls.push(`./${cleanFolder}/${idStr}.jpeg`);
+            urls.push(`./${cleanFolder}/${idStr}.jpg`);
+            urls.push(`./${cleanFolder}/${idStr}.png`);
+          }
         }
       }
 
       urls.push("./111.jpeg");
+      urls.push("./icon-512.png");
       return [...new Set(urls)];
     }
 
@@ -4399,7 +4409,7 @@
           this.src = candidates[idx++];
         } else {
           this.onerror = null;
-          this.src = "./111.jpeg";
+          this.src = "./icon-512.png";
         }
       };
     }
@@ -6940,7 +6950,23 @@
         const raw = localStorage.getItem(STORAGE_KEYS.WHEEL_STATE);
         const map = raw ? JSON.parse(raw) : {};
         const key = getWheelCustomerKey();
-        return map && typeof map === "object" ? (map[key] || null) : null;
+        const st = map && typeof map === "object" ? (map[key] || null) : null;
+        if (st && st.spunToday && Array.isArray(wheelConfig?.gifts)) {
+          const liveGift =
+            wheelConfig.gifts.find((g) => g.id === st.giftId) ||
+            wheelConfig.gifts.find((g) => st.giftTitle && (g.title === st.giftTitle || g.title.startsWith(st.giftTitle + ":")));
+          if (liveGift) {
+            return {
+              ...st,
+              giftTitle: liveGift.title,
+              prizeType: liveGift.prizeType || st.prizeType,
+              prizeVal: liveGift.prizeVal || st.prizeVal,
+              giftImageCode: liveGift.giftImageCode || st.giftImageCode || "",
+              giftImageCustom: liveGift.giftImageCustom || st.giftImageCustom || ""
+            };
+          }
+        }
+        return st;
       } catch (_) {
         return null;
       }
@@ -6973,12 +6999,20 @@
 
     function getEligibleWheelGifts(orderTotal) {
       const gifts = Array.isArray(wheelConfig.gifts) ? wheelConfig.gifts : [];
-      return gifts.filter((g) => {
+      const matched = gifts.filter((g) => {
         const minOk = orderTotal >= (Number(g.minOrder) || 0);
         const maxVal = Number(g.maxOrder) || 0;
         const maxOk = maxVal <= 0 || orderTotal <= maxVal;
         return minOk && maxOk;
       });
+      if (matched.length > 0 || gifts.length === 0 || orderTotal <= 0) {
+        return matched;
+      }
+      const maxMin = Math.max(...gifts.map((g) => Number(g.minOrder) || 0));
+      if (orderTotal >= maxMin) {
+        return gifts.filter((g) => (Number(g.minOrder) || 0) === maxMin);
+      }
+      return [];
     }
 
     function getLowestWheelMinOrder() {
@@ -7157,11 +7191,19 @@
           }
         }
 
-        const headers = rows[headerRowIdx].map((h) => String(h || "").replace(/^\uFEFF/, "").trim());
+        const headers = rows[headerRowIdx].map((h) =>
+          String(h || "").replace(/^\uFEFF/, "").replace(/[\r\n]+|\s+/g, " ").trim()
+        );
         const findCol = (names) => {
           for (const n of names) {
-            const idx = headers.findIndex((h) => h.toLowerCase() === n.toLowerCase());
-            if (idx >= 0) return idx;
+            const nNorm = n.replace(/\s+/g, " ").trim().toLowerCase();
+            const exact = headers.findIndex((h) => h.toLowerCase() === nNorm);
+            if (exact >= 0) return exact;
+          }
+          for (const n of names) {
+            const nNorm = n.replace(/\s+/g, " ").trim().toLowerCase();
+            const partial = headers.findIndex((h) => h.toLowerCase().includes(nNorm));
+            if (partial >= 0) return partial;
           }
           return -1;
         };
@@ -7175,6 +7217,7 @@
         const idxWeight = findCol(["وزن الاحتمال (%)", "الوزن", "النسبة", "الاحتمال", "weight"]);
         const idxStatus = findCol(["الحالة", "status", "active"]);
         const idxColor = findCol(["اللون", "color"]);
+        const idxImgCode = findCol(["كود الصورة", "كود الصنف", "كود المنتج", "الصورة", "image", "img", "product_id"]);
 
         if (idxGift < 0 && idxEnabled < 0) return;
 
@@ -7206,10 +7249,51 @@
           if (!rowActive) continue;
 
           let prizeType = idxCode >= 0 ? String(r[idxCode] || "").trim().toLowerCase() : "";
-          const prizeVal = idxValue >= 0 ? String(r[idxValue] || "").trim() : "";
-          if ((prizeType === "percent" || prizeType === "fixed") && prizeVal && !/\d|[\u0660-\u0669]/.test(prizeVal)) {
+          let prizeVal = idxValue >= 0 ? String(r[idxValue] || "").trim() : "";
+          let giftImageCode = idxImgCode >= 0 ? String(r[idxImgCode] || "").trim() : "";
+          let giftImageCustom = "";
+
+          const knownTypes = new Set(["none", "percent", "fixed", "free_shipping", "gift"]);
+          if (prizeType && !knownTypes.has(prizeType)) {
+            if (!giftImageCode && /\.(jpe?g|png|webp)$/i.test(prizeType) || /^[a-zA-Z0-9_-]+$/.test(prizeType)) {
+              giftImageCode = prizeType;
+            }
             prizeType = "gift";
           }
+
+          if ((!prizeType || prizeType === "percent" || prizeType === "fixed") && prizeVal && !/^\s*\d+\s*%?\s*$/.test(prizeVal) && !/\d+\s*ج/.test(prizeVal) && !/توصيل/.test(prizeVal)) {
+            prizeType = "gift";
+          }
+
+          if (prizeType === "gift" && prizeVal) {
+            if (prizeVal.includes("|")) {
+              const parts = prizeVal.split("|").map((s) => s.trim()).filter(Boolean);
+              if (parts.length >= 2) {
+                prizeVal = parts[0];
+                if (!giftImageCode) giftImageCode = parts[1];
+              }
+            } else {
+              const imgFileMatch = prizeVal.match(/\b([a-zA-Z0-9_-]+\.(?:jpe?g|png|webp))\b/i);
+              if (imgFileMatch) {
+                if (!giftImageCode) giftImageCode = imgFileMatch[1];
+                prizeVal = prizeVal.replace(imgFileMatch[0], "").replace(/\s+/g, " ").trim();
+              } else if (!giftImageCode && /^[a-zA-Z0-9_-]+$/.test(prizeVal)) {
+                giftImageCode = prizeVal;
+              }
+            }
+          }
+
+          if (giftImageCode && Array.isArray(products) && products.length > 0) {
+            const matchedProd = products.find((pr) => String(pr.id || "").trim().toLowerCase() === giftImageCode.toLowerCase());
+            if (matchedProd) {
+              if (!prizeVal || prizeVal === giftImageCode) {
+                prizeVal = matchedProd.name || prizeVal;
+              }
+              giftImageCustom = matchedProd.image || "";
+            }
+          }
+
+          const wheelLabel = rawTitle;
           const title = (prizeType === "gift" && prizeVal && !rawTitle.includes(prizeVal))
             ? `${rawTitle}: ${prizeVal}`
             : rawTitle;
@@ -7224,9 +7308,12 @@
 
           parsedGifts.push({
             id: `wg_${i}`,
+            wheelLabel,
             title,
             prizeType,
             prizeVal,
+            giftImageCode,
+            giftImageCustom,
             minOrder,
             maxOrder,
             weight,
@@ -7405,10 +7492,24 @@
       if (resultBox) {
         if (todayState && todayState.spunToday) {
           resultBox.classList.add("show");
-          if (todayState.consumedInOrder) {
-            resultBox.innerHTML = `✅ لقد استخدمت لفة اليوم بالفعل وفزت بـ: <span style="color:var(--primary);">${todayState.giftTitle}</span><br><span style="font-size:11px;color:#64748b;">يمكنك اللف مرة أخرى غداً إن شاء الله.</span>`;
-          } else {
-            resultBox.innerHTML = `🎉 مبروك! هديتك اليوم: <span style="color:var(--primary);">${todayState.giftTitle}</span><br><span style="font-size:11px;color:#475569;">تمت إضافتها تلقائياً لطلبك الحالي عند التأكيد على واتساب.</span>`;
+          const hasImg = Boolean(todayState.giftImageCode || todayState.giftImageCustom);
+          const imgHtml = hasImg
+            ? `<img id="wheelResultGiftImg" alt="${todayState.giftTitle}" style="width:58px;height:58px;border-radius:12px;object-fit:cover;border:1.5px solid var(--border);flex-shrink:0;background:#fff;" />`
+            : "";
+          const subText = todayState.consumedInOrder
+            ? `<span style="font-size:11px;color:#64748b;">يمكنك اللف مرة أخرى غداً إن شاء الله.</span>`
+            : `<span style="font-size:11px;color:#475569;">تمت إضافتها تلقائياً لطلبك الحالي عند التأكيد على واتساب.</span>`;
+          const headline = todayState.consumedInOrder
+            ? `✅ لقد استخدمت لفة اليوم بالفعل وفزت بـ: <span style="color:var(--primary);">${todayState.giftTitle}</span>`
+            : `🎉 مبروك! هديتك اليوم: <span style="color:var(--primary);">${todayState.giftTitle}</span>`;
+
+          resultBox.innerHTML = hasImg
+            ? `<div style="display:flex;align-items:center;gap:12px;text-align:right;">${imgHtml}<div style="flex:1;">${headline}<br>${subText}</div></div>`
+            : `${headline}<br>${subText}`;
+
+          if (hasImg) {
+            const imgEl = document.getElementById("wheelResultGiftImg");
+            if (imgEl) attachFallbackImageSrc(imgEl, todayState.giftImageCode || "", todayState.giftImageCustom || "");
           }
         } else {
           resultBox.classList.remove("show");
@@ -7481,7 +7582,8 @@
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#ffffff";
         ctx.font = "900 12px Cairo, sans-serif";
-        const label = g.title.length > 16 ? g.title.slice(0, 15) + "…" : g.title;
+        const rawSliceLabel = g.wheelLabel || g.title;
+        const label = rawSliceLabel.length > 16 ? rawSliceLabel.slice(0, 15) + "…" : rawSliceLabel;
         ctx.fillText(label, radius - 14, 0);
         ctx.restore();
       }
@@ -7514,12 +7616,10 @@
 
       const total = getCurrentCartTotal();
       const gifts = wheelConfig.gifts || [];
+      const eligibleSet = new Set(getEligibleWheelGifts(total).map((g) => g.id));
       const eligibleIndices = [];
       gifts.forEach((g, idx) => {
-        const minOk = total >= (Number(g.minOrder) || 0);
-        const maxVal = Number(g.maxOrder) || 0;
-        const maxOk = maxVal <= 0 || total <= maxVal;
-        if (minOk && maxOk) eligibleIndices.push(idx);
+        if (eligibleSet.has(g.id)) eligibleIndices.push(idx);
       });
 
       if (eligibleIndices.length === 0) {
@@ -7570,9 +7670,12 @@
           saveTodayWheelState({
             date: getLocalDateKey(),
             spunToday: true,
+            giftId: wonGift.id,
             giftTitle: wonGift.title,
             prizeType: wonGift.prizeType || "",
             prizeVal: wonGift.prizeVal || "",
+            giftImageCode: wonGift.giftImageCode || "",
+            giftImageCustom: wonGift.giftImageCustom || "",
             minOrder: Number(wonGift.minOrder) || 0,
             orderTotalAtSpin: total,
             consumedInOrder: false,
