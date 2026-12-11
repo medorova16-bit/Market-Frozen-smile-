@@ -3843,8 +3843,11 @@
         const otpInput = document.getElementById("gateOtpInput");
         if (otpInput) {
           otpInput.value = issuedCode;
+          otpInput.blur();
           syncLoginButtonState();
-          otpInput.focus();
+        }
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
         }
         showAuthStatus(`✅ تم إصدار كود التفعيل (${issuedCode}) وكتابته تلقائياً. اضغط «تسجيل الدخول» الآن.`, true);
       } catch (_) {
@@ -6907,7 +6910,9 @@
         checkLiveBanStatusOnce();
       } else {
         try { localStorage.removeItem(RETAIL_SESSION_KEY); } catch (_) {}
-        switchAuthGateMode("login");
+        const savedProfile = getCustomerProfile();
+        const hasRegisteredPhone = Boolean((savedProfile && savedProfile.phone || "").trim());
+        switchAuthGateMode(hasRegisteredPhone ? "login" : "register");
         showWholesaleAuthGate(true);
       }
     }
