@@ -2930,7 +2930,7 @@
     <div class="auth-gate-card">
       <img src="./icon-512.png" alt="FROZEN SMILE" class="auth-gate-logo" onerror="this.src='./111.jpeg';this.onerror=null;" />
       <div class="auth-gate-title">FROZEN SMILE قطاعي</div>
-      <div class="auth-gate-subtitle">مرحباً بك في بوابة طلبات القطاعي</div>
+      <div class="auth-gate-subtitle">مرحباً بك في طلبات القطاعي</div>
 
       <div class="auth-mode-tabs" role="tablist">
         <button type="button" class="auth-mode-tab active" id="tabLoginModeBtn" onclick="switchAuthGateMode('login')">
@@ -3291,13 +3291,12 @@
         <label for="custNotes">ملاحظات على الطلب (اختياري)</label>
         <input type="text" id="custNotes" placeholder="مثال: التوصيل بعد المغرب..." oninput="saveOrderNotesOnly()" />
       </div>
-
       <div class="wheel-cart-card" id="cartWheelCard">
         <div class="wheel-cart-head">
           <span class="wheel-cart-title">🎡 عجلة الحظ — هدية على طلبك</span>
           <button type="button" class="wheel-open-btn" id="cartOpenWheelBtn" onclick="openWheelModal()">لف العجلة 🎡</button>
         </div>
-        <div class="wheel-cart-sub" id="cartWheelSubText">لك لفة واحدة يومياً — الهدية تتحدد حسب قيمة طلبك!</div>
+        <div class="wheel-cart-sub" id="cartWheelSubText">ليك لفة واحدة يومياً — !</div>
         <div class="wheel-won-pill" id="cartWheelWonPill" style="display:none;">
           <span id="cartWheelWonText"></span>
           <span style="font-size:10.5px;color:#64748b;">مضافة للطلب ✓</span>
@@ -7666,7 +7665,7 @@
             cartOpenBtn.disabled = false;
             cartOpenBtn.textContent = "عرض العجلة";
           }
-          if (cartSub) cartSub.textContent = "أضف أصنافاً للسلة أولاً لتحديد هديتك حسب قيمة الأوردر (لفة واحدة يومياً).";
+          if (cartSub) cartSub.textContent = "أضف أصنافاً للسلة أولاً لتحديد هديتك (لفة واحدة يومياً).";
         } else if (eligible.length === 0) {
           if (cartOpenBtn) {
             cartOpenBtn.disabled = false;
@@ -7834,7 +7833,7 @@
       }
       const existing = getTodayWheelState();
       if (existing && existing.spunToday) {
-        showAppToast("لك لفة واحدة فقط في اليوم.", "warn");
+        showAppToast("ليك لفة واحدة فقط في اليوم.", "warn");
         return;
       }
 
