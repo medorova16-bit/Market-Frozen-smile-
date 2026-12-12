@@ -4835,11 +4835,49 @@
       }
 
       const isSessionValid = await verifyLiveSessionBeforeOrder();
+      if (!isSessionValid) {
+        if (proceedBtn) {
+          proceedBtn.disabled = false;
+          proceedBtn.textContent = prevBtnText || "نعم .. إرسال للتجهيز";
+        }
+        return;
+      }
+
+      if (proceedBtn) {
+        proceedBtn.textContent = "جاري التحقق من الأسعار والمخزون...";
+      }
+      try {
+        await loadProducts();
+      } catch (_) {}
+
+      const stockIssues = [];
+      const priceIssues = [];
+      (built.items || []).forEach((it) => {
+        if (typeof isOfferCartItem === "function" && isOfferCartItem(it)) return;
+        const prod = allProducts.find((p) => String(p.id) === String(it.productId || it.id));
+        if (!prod || !prod.available) {
+          stockIssues.push(`• ${it.name}: نفذت الكمية حالياً`);
+        } else if (prod.stockQty !== null && Number(it.qty) > prod.stockQty) {
+          stockIssues.push(`• ${it.name}: المتاح حالياً ${prod.stockQty} فقط`);
+        } else if (prod.unitPrice > 0 && Number(prod.unitPrice) !== Number(it.price)) {
+          priceIssues.push(`• ${it.name}: تغيّر السعر إلى ${formatPrice(prod.unitPrice)} ج`);
+        }
+      });
+
       if (proceedBtn) {
         proceedBtn.disabled = false;
         proceedBtn.textContent = prevBtnText || "نعم .. إرسال للتجهيز";
       }
-      if (!isSessionValid) {
+
+      if (stockIssues.length > 0 || priceIssues.length > 0) {
+        syncCartWithLatestProducts();
+        closeOrderPrepareConfirmModal(true);
+        if (typeof renderCartModal === "function") renderCartModal();
+        safeRenderAll();
+        const parts = [];
+        if (stockIssues.length > 0) parts.push("تم تحديث المخزون للتو:\n" + stockIssues.join("\n"));
+        if (priceIssues.length > 0) parts.push("تم تحديث الأسعار للتو:\n" + priceIssues.join("\n"));
+        alert("عذراً، " + parts.join("\n\n") + "\n\nتم تحديث السلة، يرجى المراجعة ثم إعادة المحاولة.");
         return;
       }
 
@@ -5448,7 +5486,9 @@
       }
     }
 
+    let lastProductsFetchAt = 0;
     async function loadProducts() {
+      lastProductsFetchAt = Date.now();
       const cached = loadCachedProducts();
       if (Array.isArray(cached) && cached.length > 0) {
         allProducts = [...cached];
@@ -6967,6 +7007,7 @@
         showWholesaleAuthGate(false);
         playSuccessSound();
         startBanStatusMonitor();
+        syncWheelStateFromServer();
       } catch (_) {
         showAuthStatus("تعذر الاتصال بخادم التحقق حالياً.");
       } finally {
@@ -7013,6 +7054,9 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && isWholesaleUnlocked()) {
         checkLiveBanStatusOnce();
+        if (Date.now() - lastProductsFetchAt > 60000) {
+          loadProducts();
+        }
       }
     });
 
@@ -7025,6 +7069,7 @@
         showWholesaleAuthGate(false);
         startBanStatusMonitor();
         checkLiveBanStatusOnce();
+        syncWheelStateFromServer();
       } else {
         try { localStorage.removeItem(RETAIL_SESSION_KEY); } catch (_) {}
         const savedProfile = getCustomerProfile();
@@ -7091,11 +7136,88 @@
       } catch (_) {}
     }
 
+    async function syncWheelStateFromServer() {
+      const saved = getSavedAuthSession();
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      if (!saved || saved.unlocked !== true || !saved.phone || !scriptUrl) return;
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "get_wheel_spin",
+            phone: saved.phone,
+            code: saved.code || "",
+            deviceId: saved.device || getDeviceId(),
+            date: getLocalDateKey()
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok === true && data.spunToday && data.spin) {
+          saveTodayWheelState({
+            date: data.spin.date || getLocalDateKey(),
+            spunToday: true,
+            giftId: data.spin.giftId || "",
+            giftTitle: data.spin.giftTitle || "",
+            prizeType: data.spin.prizeType || "",
+            prizeVal: data.spin.prizeVal || "",
+            minOrder: Number(data.spin.minOrder) || 0,
+            orderTotalAtSpin: Number(data.spin.orderTotalAtSpin) || 0,
+            consumedInOrder: Boolean(data.spin.consumedInOrder),
+            wonAt: Number(data.spin.wonAt) || Date.now()
+          });
+          refreshWheelUISummaries();
+        }
+      } catch (_) {}
+    }
+
+    async function saveWheelSpinToServer(spinObj) {
+      const saved = getSavedAuthSession();
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      if (!saved || saved.unlocked !== true || !saved.phone || !scriptUrl) {
+        return { ok: true, localOnly: true };
+      }
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_wheel_spin",
+            phone: saved.phone,
+            code: saved.code || "",
+            deviceId: saved.device || getDeviceId(),
+            spin: spinObj
+          })
+        });
+        return await res.json();
+      } catch (_) {
+        return { ok: true, offlineFallback: true };
+      }
+    }
+
     function markTodayWheelGiftConsumed() {
       const st = getTodayWheelState();
       if (!st || !st.spunToday || st.consumedInOrder) return;
       saveTodayWheelState({ ...st, consumedInOrder: true });
       refreshWheelUISummaries();
+
+      const saved = getSavedAuthSession();
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      if (saved && saved.unlocked === true && saved.phone && scriptUrl) {
+        fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "consume_wheel_gift",
+            phone: saved.phone,
+            code: saved.code || "",
+            deviceId: saved.device || getDeviceId(),
+            date: getLocalDateKey()
+          })
+        }).catch(() => {});
+      }
     }
 
     function getCurrentCartTotal() {
@@ -7517,6 +7639,7 @@
         showAppToast("عجلة الحظ متوقفة حالياً من الإدارة.", "warn");
         return;
       }
+      syncWheelStateFromServer();
       renderWheelModalContent();
       const modal = document.getElementById("wheelModal");
       if (!modal || modal.classList.contains("open")) return;
@@ -7647,7 +7770,7 @@
       return eligibleIndices[0];
     }
 
-    function spinLuckyWheel() {
+    async function spinLuckyWheel() {
       if (isWheelSpinning) return;
       if (!wheelConfig.enabled) {
         showAppToast("عجلة الحظ متوقفة حالياً من الإدارة.", "warn");
@@ -7676,6 +7799,45 @@
 
       const winIdx = pickWeightedGiftIndex(gifts, eligibleIndices);
       const wonGift = gifts[winIdx];
+      const spinPayload = {
+        date: getLocalDateKey(),
+        spunToday: true,
+        giftId: wonGift.id || "",
+        giftTitle: wonGift.title,
+        prizeType: wonGift.prizeType || "",
+        prizeVal: wonGift.prizeVal || "",
+        minOrder: Number(wonGift.minOrder) || 0,
+        orderTotalAtSpin: total,
+        consumedInOrder: false,
+        wonAt: Date.now()
+      };
+
+      isWheelSpinning = true;
+      renderWheelModalContent();
+
+      const serverRes = await saveWheelSpinToServer(spinPayload);
+      if (serverRes && serverRes.alreadySpun === true) {
+        isWheelSpinning = false;
+        if (serverRes.spin) {
+          saveTodayWheelState({
+            date: serverRes.spin.date || getLocalDateKey(),
+            spunToday: true,
+            giftId: serverRes.spin.giftId || "",
+            giftTitle: serverRes.spin.giftTitle || "",
+            prizeType: serverRes.spin.prizeType || "",
+            prizeVal: serverRes.spin.prizeVal || "",
+            minOrder: Number(serverRes.spin.minOrder) || 0,
+            orderTotalAtSpin: Number(serverRes.spin.orderTotalAtSpin) || 0,
+            consumedInOrder: Boolean(serverRes.spin.consumedInOrder),
+            wonAt: Number(serverRes.spin.wonAt) || Date.now()
+          });
+        }
+        refreshWheelUISummaries();
+        renderWheelModalContent();
+        showAppToast("لك لفة واحدة فقط في اليوم.", "warn");
+        return;
+      }
+
       const count = gifts.length;
       const arc = (2 * Math.PI) / count;
 
@@ -7692,9 +7854,6 @@
       const durationMs = 4200;
       const startTime = performance.now();
       let lastTickSlice = -1;
-
-      isWheelSpinning = true;
-      renderWheelModalContent();
 
       function animateFrame(now) {
         const elapsed = now - startTime;
@@ -7713,17 +7872,7 @@
           requestAnimationFrame(animateFrame);
         } else {
           isWheelSpinning = false;
-          saveTodayWheelState({
-            date: getLocalDateKey(),
-            spunToday: true,
-            giftTitle: wonGift.title,
-            prizeType: wonGift.prizeType || "",
-            prizeVal: wonGift.prizeVal || "",
-            minOrder: Number(wonGift.minOrder) || 0,
-            orderTotalAtSpin: total,
-            consumedInOrder: false,
-            wonAt: Date.now()
-          });
+          saveTodayWheelState(spinPayload);
           playSuccessSound();
           refreshWheelUISummaries();
           renderWheelModalContent();
