@@ -3383,6 +3383,21 @@
     </div>
   </div>
 
+  <div class="confirm-modal-overlay" id="liveSyncAlertModal" onclick="if(event.target.id==='liveSyncAlertModal') closeLiveSyncAlertModal()">
+    <div class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="liveSyncAlertTitle">
+      <div class="confirm-dialog-top-row">
+        <button type="button" class="confirm-dialog-close" onclick="closeLiveSyncAlertModal()" title="إغلاق">✕</button>
+        <div class="confirm-dialog-icon">⚠️</div>
+      </div>
+      <div class="confirm-dialog-title" id="liveSyncAlertTitle">تم تحديث الأسعار والمخزون</div>
+      <div class="confirm-dialog-sub" id="liveSyncAlertSub">تم تحديث السلة تلقائياً بالأسعار والكميات المتاحة حالياً، يرجى المراجعة قبل الإرسال.</div>
+      <div id="liveSyncAlertBody" style="background:var(--surface-soft); border:1.5px solid var(--border-light); border-radius:14px; padding:10px 12px; margin:10px 0 14px; text-align:right; font-size:12px; font-weight:800; line-height:1.7; color:var(--text-main); max-height:200px; overflow-y:auto;"></div>
+      <div class="confirm-dialog-actions">
+        <button type="button" class="confirm-proceed-btn" onclick="closeLiveSyncAlertModal()" style="width:100%;">حسناً، مراجعة السلة</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="pastOrdersModal" onclick="closePastOrdersModalOnBg(event)">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -4820,6 +4835,50 @@
       }
     }
 
+    function showLiveSyncAlertModal(stockIssues = [], priceIssues = []) {
+      const modal = document.getElementById("liveSyncAlertModal");
+      const body = document.getElementById("liveSyncAlertBody");
+      const title = document.getElementById("liveSyncAlertTitle");
+      if (!modal || !body) return;
+      if (title) {
+        if (stockIssues.length > 0 && priceIssues.length > 0) {
+          title.textContent = "تم تحديث الأسعار والمخزون";
+        } else if (priceIssues.length > 0) {
+          title.textContent = "تم تحديث الأسعار للتو";
+        } else {
+          title.textContent = "تم تحديث المخزون للتو";
+        }
+      }
+      body.innerHTML = "";
+      const addSection = (heading, items) => {
+        if (!items || items.length === 0) return;
+        const h = document.createElement("div");
+        h.style.cssText = "color:var(--primary-dark); font-weight:900; margin-bottom:4px;";
+        h.textContent = heading;
+        body.appendChild(h);
+        items.forEach((line) => {
+          const row = document.createElement("div");
+          row.textContent = line;
+          body.appendChild(row);
+        });
+      };
+      addSection("📦 تنبيهات المخزون:", stockIssues);
+      if (stockIssues.length > 0 && priceIssues.length > 0) {
+        const sep = document.createElement("div");
+        sep.style.cssText = "height:1px; background:var(--border-light); margin:8px 0;";
+        body.appendChild(sep);
+      }
+      addSection("💰 تحديثات الأسعار:", priceIssues);
+      modal.classList.add("open");
+      syncBodyScrollLock();
+    }
+
+    function closeLiveSyncAlertModal() {
+      const modal = document.getElementById("liveSyncAlertModal");
+      if (modal) modal.classList.remove("open");
+      syncBodyScrollLock();
+    }
+
     async function confirmAndDispatchOrder() {
       const built = pendingOrderPayload || buildOrderMessage();
       if (!built) {
@@ -4874,10 +4933,7 @@
         closeOrderPrepareConfirmModal(true);
         if (typeof renderCartModal === "function") renderCartModal();
         safeRenderAll();
-        const parts = [];
-        if (stockIssues.length > 0) parts.push("تم تحديث المخزون للتو:\n" + stockIssues.join("\n"));
-        if (priceIssues.length > 0) parts.push("تم تحديث الأسعار للتو:\n" + priceIssues.join("\n"));
-        alert("عذراً، " + parts.join("\n\n") + "\n\nتم تحديث السلة، يرجى المراجعة ثم إعادة المحاولة.");
+        showLiveSyncAlertModal(stockIssues, priceIssues);
         return;
       }
 
