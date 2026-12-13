@@ -69,7 +69,7 @@
     body {
       background: var(--page-bg);
       color: #ffffff;
-      padding-bottom: 112px;
+      padding-bottom: 24px;
       min-height: 100vh;
       transition: background 0.25s ease;
     }
@@ -608,12 +608,12 @@
 
     .cat-icon-card {
       min-width: 86px;
-      min-height: 68px;
+      min-height: 76px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, var(--card-bg) 100%);
       color: var(--text-main);
       border: 1.5px solid var(--border-light);
       border-radius: 17px;
-      padding: 8px 7px;
+      padding: 9px 8px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -635,15 +635,15 @@
     }
 
     .cat-icon-bubble {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: var(--btn-grad);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 16px;
       box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.65), 0 2px 6px rgba(0, 0, 0, 0.2);
       border: 1px solid rgba(255, 255, 255, 0.8);
       flex-shrink: 0;
@@ -675,7 +675,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin: 10px 2px 8px;
+      margin: 6px 2px 5px;
       flex-wrap: wrap;
     }
 
@@ -724,7 +724,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 6px 2px 10px;
+      margin: 4px 2px 8px;
       gap: 8px;
     }
 
@@ -2969,6 +2969,289 @@
     .free-shipping-bar.unlocked .free-shipping-fill {
       background: linear-gradient(90deg, #10b981 0%, #059669 100%);
     }
+
+    .bottom-cart-bar.floating-cart-fab {
+      position: fixed;
+      left: 16px;
+      bottom: 18px;
+      right: auto;
+      top: auto;
+      width: 68px;
+      height: 68px;
+      margin: 0;
+      padding: 6px 4px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      z-index: 90;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .bottom-cart-bar.floating-cart-fab:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+    }
+    .floating-cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
+    .floating-cart-badge.show {
+      display: inline-flex;
+    }
+    .floating-cart-price {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fef08a;
+      line-height: 1.1;
+      max-width: 62px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Sleek & compact Cart Checkout layout */
+    #cartModal .delivery-info-box,
+    #cartModal .checkout-card,
+    #cartModal .wheel-cart-card,
+    #cartModal .cart-summary-box {
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(59, 7, 20, 0.05);
+    }
+    #cartModal .checkout-card-title {
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    #cartModal .order-type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card-bg);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border-light);
+    }
+    #cartModal .order-type-btn {
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      min-height: 0;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+    }
+    #cartModal .order-type-btn.active {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(59, 7, 20, 0.22);
+    }
+    #cartModal .order-type-sub {
+      display: none !important;
+    }
+    #cartModal .order-type-icon {
+      font-size: 15px;
+    }
+    #cartModal .delivery-fee-banner {
+      margin-top: 7px;
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 10px;
+    }
+    #cartModal .form-group {
+      margin-bottom: 8px;
+    }
+    #cartModal .form-group label {
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+    #cartModal .form-group input {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    #cartModal .cart-summary-box .summary-line {
+      font-size: 11.5px;
+      padding: 2px 0;
+    }
+    #cartModal .cart-summary-box .summary-line.grand {
+      font-size: 13.5px;
+      padding-top: 6px;
+      margin-top: 4px;
+    }
+    #cartCopyOrderBtn {
+      display: none !important;
+    }
+    #cartSubmitWhatsappBtn {
+      width: 100%;
+      flex: 1;
+      border-radius: 15px;
+      padding: 13px 16px;
+      font-size: 14px;
+    }
+
+    .banner-top-row {
+      left: 14px;
+      justify-content: space-between !important;
+    }
+    .top-orders-pill-btn {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      background: rgba(36, 3, 12, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+    }
+    .top-orders-pill-btn:active {
+      transform: scale(0.95);
+    }
+    .top-orders-count {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 900;
+      display: none;
+    }
+    .top-orders-count.show {
+      display: inline-block;
+    }
+
+    /* Clean header & interactive 4-step order tracker */
+    #pastOrdersModal .modal-header {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    #pastOrdersModal .modal-title {
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    #pastOrdersModal .refresh-orders-status-btn,
+    #pastOrdersModal .header-clear-btn {
+      white-space: nowrap;
+      padding: 6px 9px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .order-stepper {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin: 8px 0 6px;
+      padding: 8px 6px;
+      background: #fff7f8;
+      border: 1px solid #ffe4e6;
+      border-radius: 12px;
+      position: relative;
+    }
+    .order-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .order-step::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      right: -50%;
+      width: 100%;
+      height: 3px;
+      background: #e2e8f0;
+      z-index: -1;
+      transition: background 0.25s ease;
+    }
+    .order-step:first-child::before {
+      display: none;
+    }
+    .order-step.lit::before {
+      background: var(--primary);
+    }
+    .order-stepper.delivered .order-step.lit::before {
+      background: #16a34a;
+    }
+    .order-step-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #94a3b8;
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+      transition: all 0.25s ease;
+    }
+    .order-step.lit .order-step-dot {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.18);
+    }
+    .order-step.current .order-step-dot {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 4px rgba(159, 18, 57, 0.26);
+    }
+    .order-stepper.delivered .order-step.lit .order-step-dot {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    }
+    .order-step-lbl {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+    .order-step.lit .order-step-lbl {
+      color: var(--primary-dark);
+      font-weight: 900;
+    }
+    .order-stepper.delivered .order-step.lit .order-step-lbl {
+      color: #166534;
+    }
   </style>
 </head>
 <body>
@@ -2989,9 +3272,9 @@
   <div class="order-confirm-toast" id="orderConfirmToast" role="status" aria-live="polite">
     <div class="order-confirm-toast-text">
       <div class="order-confirm-toast-title" id="orderConfirmToastTitle">✅ تم تأكيد طلبك وفتح واتساب</div>
-      <div class="order-confirm-toast-sub" id="orderConfirmToastSub">تم حفظ الطلب في «الطلبات السابقة» وتفريغ السلة.</div>
+      <div class="order-confirm-toast-sub" id="orderConfirmToastSub">تم حفظ الطلب في «طلباتي» وتفريغ السلة.</div>
     </div>
-    <button type="button" class="order-confirm-toast-btn" onclick="openPastOrdersFromToast()">الطلبات السابقة</button>
+    <button type="button" class="order-confirm-toast-btn" onclick="openPastOrdersFromToast()">طلباتي</button>
   </div>
 
   <div class="auth-gate-overlay" id="wholesaleAuthGate" aria-modal="true" role="dialog">
@@ -3118,7 +3401,7 @@
         <button type="button" class="drawer-menu-item" onclick="openPastOrdersModal()">
           <span class="drawer-item-left">
             <span>📋</span>
-            <span>الطلبات السابقة</span>
+            <span>طلباتي</span>
             <span class="drawer-badge" id="drawerPastOrdersBadge">0</span>
           </span>
           <span class="drawer-arrow">‹</span>
@@ -3185,6 +3468,11 @@
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
+          </button>
+          <button type="button" class="top-orders-pill-btn" id="topPastOrdersBtn" onclick="openPastOrdersModal()" aria-label="طلباتي">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+            <span>طلباتي</span>
+            <span class="top-orders-count" id="topPastOrdersCount">0</span>
           </button>
         </div>
 
@@ -3290,21 +3578,11 @@
     </div>
   </div>
 
-  <div class="bottom-cart-bar">
-    <div class="cart-summary-info">
-      <span class="cart-big-icon">🛒</span>
-      <div class="cart-total-stack">
-        <span class="cart-total-caption">إجمالي السلة</span>
-        <span id="bottomCartText">0 ج</span>
-      </div>
-    </div>
-    <div class="bottom-cart-actions">
-      <button class="bottom-clear-cart-btn" id="bottomClearCartBtn" type="button" onclick="clearCart()" title="إفراغ السلة" aria-label="إفراغ السلة" disabled>🗑</button>
-      <button class="review-order-btn" type="button" onclick="openCartModal()">
-        <span>السلة</span>
-        <span>←</span>
-      </button>
-    </div>
+  <div class="bottom-cart-bar floating-cart-fab" id="floatingCartFab" role="button" tabindex="0" aria-label="سلة المشتريات">
+    <span class="floating-cart-badge" id="floatingCartCountBadge">0</span>
+    <span class="cart-big-icon" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.8l2-8H6.5"/></svg></span>
+    <span id="bottomCartText" class="floating-cart-price">0 ج</span>
+    <button id="bottomClearCartBtn" type="button" style="display:none;" disabled></button>
   </div>
 
   <div class="modal-overlay" id="cartModal" onclick="closeModalOnBg(event)">
@@ -3314,8 +3592,12 @@
           <div class="modal-title" id="cartModalTitle">🛒 سلة المشتريات</div>
           <span class="cart-count-pill" id="cartItemsCountBadge">0</span>
         </div>
-        <div class="modal-header-right">
-          <button class="header-clear-btn" id="cartHeaderClearBtn" type="button" onclick="clearCart()">🗑 حذف الكل</button>
+        <div class="modal-header-right" style="gap:6px;">
+          <button class="refresh-orders-status-btn" id="cartHeaderOrdersBtn" type="button" onclick="closeCartModal(false); openPastOrdersModal();" style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+            <span>طلباتي</span>
+          </button>
+          <button class="header-clear-btn" id="cartHeaderClearBtn" type="button" onclick="clearCart()" style="white-space:nowrap;padding:6px 9px;">🗑 حذف</button>
           <button class="close-modal" type="button" onclick="closeCartModal(true)">✕</button>
         </div>
       </div>
@@ -3447,7 +3729,7 @@
         <div class="confirm-dialog-icon" id="confirmDialogIcon">📦</div>
       </div>
       <div class="confirm-dialog-title" id="confirmPrepareTitle">هل أنت متأكد من إرسال الطلب لتجهيزه؟</div>
-      <div class="confirm-dialog-sub" id="confirmDialogSub">سيتم تسجيل الطلب في «الطلبات السابقة» وتفريغ السلة وإرساله للتجهيز.</div>
+      <div class="confirm-dialog-sub" id="confirmDialogSub">سيتم تسجيل الطلب في «طلباتي» وتفريغ السلة وإرساله للتجهيز.</div>
       <div id="confirmPrepareVisualBody"></div>
       <div class="confirm-dialog-actions">
         <button type="button" class="confirm-proceed-btn" id="confirmSendPrepareBtn" onclick="executeConfirmedAction()">نعم .. إرسال للتجهيز</button>
@@ -3475,12 +3757,12 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-header-right">
-          <div class="modal-title">🧾 الطلبات السابقة (المؤكدة على واتساب)</div>
+          <div class="modal-title">طلباتي</div>
           <span class="cart-count-pill" id="pastOrdersCountBadge">0</span>
         </div>
         <div class="modal-header-right">
-          <button class="refresh-orders-status-btn" type="button" id="refreshOrdersStatusBtn" onclick="syncPastOrdersStatuses(true)">🔄 تحديث الحالة</button>
-          <button class="header-clear-btn" type="button" onclick="clearPastOrdersHistory()">🗑 مسح السجل</button>
+          <button class="refresh-orders-status-btn" type="button" id="refreshOrdersStatusBtn" onclick="syncPastOrdersStatuses(true)">🔄 تحديث</button>
+          <button class="header-clear-btn" type="button" onclick="clearPastOrdersHistory()">🗑 مسح</button>
           <button class="close-modal" type="button" onclick="closePastOrdersModal(true)">✕</button>
         </div>
       </div>
@@ -4839,7 +5121,7 @@
       openConfirmDialog({
         icon: "✓",
         title: "هل أنت متأكد من إرسال الطلب لتجهيزه؟",
-        sub: "يمكنك تعديل أعداد الأصناف مباشرة، ثم الإرسال لتسجيل الطلب في «الطلبات السابقة».",
+        sub: "يمكنك تعديل أعداد الأصناف مباشرة، ثم الإرسال لتسجيل الطلب في «طلباتي».",
         visualHtml: renderPrepareAllItemsBody(),
         showClose: false,
         cancelText: "مراجعة / تراجع",
@@ -5046,7 +5328,7 @@
         titleEl.textContent = `✅ تم إرسال طلبك للتجهيز (${refPart}${formatPrice(totalAmount)} ج • ${orderTypeText})`;
       }
       if (subEl) {
-        subEl.textContent = "تم حفظ الطلب في «الطلبات السابقة» وتفريغ السلة.";
+        subEl.textContent = "تم حفظ الطلب في «طلباتي» وتفريغ السلة.";
       }
 
       toast.classList.add("show");
@@ -5241,6 +5523,12 @@
       const modalBadge = document.getElementById("pastOrdersCountBadge");
       if (badge) badge.textContent = String(orders.length);
       if (modalBadge) modalBadge.textContent = String(orders.length);
+      const topCntEl = document.getElementById("topPastOrdersCount");
+      if (topCntEl) {
+        const cnt = getPastOrders().length;
+        topCntEl.textContent = String(cnt);
+        topCntEl.classList.toggle("show", cnt > 0);
+      }
     }
 
     function recordConfirmedWhatsappOrder(items, total, orderTypeLabel, notes, orderRef = "", wheelGift = "") {
@@ -5333,7 +5621,7 @@
       if (refs.length === 0) return;
 
       const btn = document.getElementById("refreshOrdersStatusBtn");
-      if (btn) { btn.disabled = true; btn.textContent = "جاري التحديث..."; }
+      if (btn) { btn.disabled = true; btn.textContent = "جاري..."; }
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -5365,7 +5653,7 @@
       } catch (_) {
         if (showToastMsg) showAppToast("تعذر تحديث الحالة حالياً.", "warn", 1800);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "🔄 تحديث الحالة"; }
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 تحديث"; }
       }
     }
 
@@ -5415,8 +5703,24 @@
         head.className = "past-order-head";
         const refBadge = ord.orderRef ? `#${ord.orderRef} • ` : "";
         const stText = ord.orderStatus || "قيد المراجعة";
-        const stClass = stText === "جاري التجهيز" ? "st-prep" : stText === "خرج للتوصيل" ? "st-ship" : stText === "تم التسليم" ? "st-done" : stText === "ملغي" ? "st-cancel" : "st-pending";
-        head.innerHTML = `<div><span class="past-order-date">✅ ${escapeHtml(refBadge)}${escapeHtml(ord.createdAt)} • ${escapeHtml(ord.orderType || "توصيل")}</span><div><span class="order-track-pill ${stClass}">📌 ${escapeHtml(stText)}</span></div></div><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
+        head.innerHTML = `<span class="past-order-date">✅ ${escapeHtml(refBadge)}${escapeHtml(ord.createdAt)} • ${escapeHtml(ord.orderType || "توصيل")}</span><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
+
+        const stepsList = ["قيد المراجعة", "جاري التجهيز", "خرج للتوصيل", "تم التسليم"];
+        const activeIdx = stepsList.indexOf(stText);
+        let trackerEl = null;
+        if (stText === "ملغي") {
+          trackerEl = document.createElement("div");
+          trackerEl.innerHTML = `<span class="order-track-pill st-cancel">❌ تم إلغاء الطلب</span>`;
+        } else {
+          const stepPos = activeIdx >= 0 ? activeIdx : 0;
+          trackerEl = document.createElement("div");
+          trackerEl.className = "order-stepper" + (stepPos === 3 ? " delivered" : "");
+          trackerEl.innerHTML = stepsList.map((lbl, idx) => {
+            const isLit = idx <= stepPos;
+            const isCur = idx === stepPos;
+            return `<div class="order-step${isLit ? " lit" : ""}${isCur ? " current" : ""}"><div class="order-step-dot">${isLit ? "✓" : idx + 1}</div><div class="order-step-lbl">${lbl}</div></div>`;
+          }).join("");
+        }
 
         const itemsText = (ord.items || [])
           .map((it) => `• ${escapeHtml(it.name)}${it.unitLabel ? ` (${escapeHtml(cleanUnitLabel(it.unitLabel))})` : ""} × ${Number(it.qty) || 0}`)
@@ -5446,7 +5750,7 @@
         delBtn.onclick = () => deletePastOrder(ord.id);
 
         actions.append(reorderBtn, delBtn);
-        card.append(head, body, actions);
+        card.append(head, trackerEl, body, actions);
         container.appendChild(card);
       });
     }
@@ -5487,7 +5791,7 @@
       if (getPastOrders().length === 0) return;
       openConfirmDialog({
         icon: "🧾",
-        title: "هل تريد مسح سجل الطلبات السابقة بالكامل؟",
+        title: "هل تريد مسح سجل طلباتي بالكامل؟",
         sub: "لن تتمكن من استعادة الطلبات المحفوظة بعد المسح.",
         showClose: false,
         cancelText: "تراجع",
@@ -5498,7 +5802,7 @@
           savePastOrders([]);
           playRemoveSound();
           renderPastOrdersModal();
-          showAppToast("تم مسح سجل الطلبات السابقة.", "success");
+          showAppToast("تم مسح سجل طلباتي.", "success");
         }
       });
     }
@@ -6150,6 +6454,11 @@
       if (bottomEl) bottomEl.textContent = formattedFinal;
       if (modalEl) modalEl.textContent = formattedFinal;
       if (badgeEl) badgeEl.textContent = String(items.length);
+      const fabBadge = document.getElementById("floatingCartCountBadge");
+      if (fabBadge) {
+        fabBadge.textContent = String(items.length);
+        fabBadge.classList.toggle("show", items.length > 0);
+      }
       if (linesEl) linesEl.textContent = `${items.length} صنف`;
       if (unitsEl) unitsEl.textContent = breakdown.text;
       if (btnTotalEl) btnTotalEl.textContent = `• ${formattedFinal}`;
@@ -6255,7 +6564,7 @@
       if (items.length === 0) {
         const pastOrders = getPastOrders();
         const pastBtnHtml = pastOrders.length > 0
-          ? `<button type="button" class="repeat-order-btn" onclick="openPastOrdersModal()">الطلبات السابقة (${pastOrders.length})</button>`
+          ? `<button type="button" class="repeat-order-btn" onclick="openPastOrdersModal()">طلباتي (${pastOrders.length})</button>`
           : "";
         container.innerHTML = `
           <div class="repeat-order-banner">
@@ -8149,6 +8458,89 @@
       loadOffersFromSheet();
       loadWheelConfigFromSheet();
     });
+
+    (function initFloatingCartFab() {
+      const fab = document.getElementById("floatingCartFab");
+      if (!fab) return;
+      const POS_KEY = "frozen_smile_fab_pos_v1";
+      try {
+        const saved = JSON.parse(localStorage.getItem(POS_KEY) || "null");
+        if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+          const maxX = Math.max(8, window.innerWidth - fab.offsetWidth - 8);
+          const maxY = Math.max(8, window.innerHeight - fab.offsetHeight - 8);
+          fab.style.left = Math.min(Math.max(8, saved.x), maxX) + "px";
+          fab.style.top = Math.min(Math.max(8, saved.y), maxY) + "px";
+          fab.style.bottom = "auto";
+        }
+      } catch (_) {}
+
+      let dragging = false;
+      let moved = false;
+      let justDragged = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      const onStart = (cx, cy) => {
+        dragging = true;
+        moved = false;
+        const rect = fab.getBoundingClientRect();
+        startX = cx;
+        startY = cy;
+        origLeft = rect.left;
+        origTop = rect.top;
+      };
+
+      const onMove = (cx, cy) => {
+        if (!dragging) return;
+        const dx = cx - startX;
+        const dy = cy - startY;
+        if (Math.abs(dx) > 14 || Math.abs(dy) > 14) moved = true;
+        if (!moved) return;
+        const maxX = Math.max(8, window.innerWidth - fab.offsetWidth - 8);
+        const maxY = Math.max(8, window.innerHeight - fab.offsetHeight - 8);
+        fab.style.left = Math.min(Math.max(8, origLeft + dx), maxX) + "px";
+        fab.style.top = Math.min(Math.max(8, origTop + dy), maxY) + "px";
+        fab.style.bottom = "auto";
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) {
+          justDragged = true;
+          setTimeout(() => { justDragged = false; }, 180);
+          const rect = fab.getBoundingClientRect();
+          try { localStorage.setItem(POS_KEY, JSON.stringify({ x: rect.left, y: rect.top })); } catch (_) {}
+        }
+      };
+
+      fab.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      fab.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) {
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+          if (moved) e.preventDefault();
+        }
+      }, { passive: false });
+      fab.addEventListener("touchend", onEnd);
+      fab.addEventListener("mousedown", (e) => onStart(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener("mouseup", onEnd);
+
+      fab.addEventListener("click", (e) => {
+        if (justDragged) {
+          e.preventDefault();
+          return;
+        }
+        openCartModal();
+      });
+      fab.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openCartModal();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
