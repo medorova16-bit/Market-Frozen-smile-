@@ -2901,6 +2901,33 @@
       border: 1px solid var(--border-light);
       white-space: nowrap;
     }
+
+    .order-track-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      margin-top: 4px;
+    }
+    .order-track-pill.st-pending { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .order-track-pill.st-prep { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+    .order-track-pill.st-ship { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+    .order-track-pill.st-done { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .order-track-pill.st-cancel { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .refresh-orders-status-btn {
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -3406,6 +3433,7 @@
           <span class="cart-count-pill" id="pastOrdersCountBadge">0</span>
         </div>
         <div class="modal-header-right">
+          <button class="refresh-orders-status-btn" type="button" id="refreshOrdersStatusBtn" onclick="syncPastOrdersStatuses(true)">🔄 تحديث الحالة</button>
           <button class="header-clear-btn" type="button" onclick="clearPastOrdersHistory()">🗑 مسح السجل</button>
           <button class="close-modal" type="button" onclick="closePastOrdersModal(true)">✕</button>
         </div>
@@ -3518,6 +3546,8 @@
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
       WHEEL_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%A6%D8%B2",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx7mTbXas75Bwl40vX9BxHJ9QIjRrw5FDE1eWMM_lKZ1f16icBc5nSRH0LlhiCHIqJg7A/exec",
+      ORDERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec",
+      ORDER_SECTION: "retail",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 300000,
       WHATSAPP_NUMBER: "201065759613",
@@ -4944,6 +4974,7 @@
 
       playSuccessSound();
       recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes, built.orderRef, built.wheelGift || "");
+      saveOrderToTrackingSheet(built);
       markTodayWheelGiftConsumed();
       clearCartAndSelectionsAfterOrder();
       closeCartModal(false);
@@ -5180,6 +5211,8 @@
         orderRef: orderRef || generateOrderRefCode(),
         confirmedOnWhatsapp: true,
         createdAt: dateStr,
+        orderStatus: "قيد المراجعة",
+        orderStatusUpdatedAt: "",
         orderType: orderTypeLabel,
         notes: notes || "",
         wheelGift: wheelGift || "",
@@ -5202,9 +5235,83 @@
       renderCartItems();
     }
 
+    function saveOrderToTrackingSheet(built) {
+      const url = (CONFIG.ORDERS_SCRIPT_URL || "").trim();
+      if (!url || !built || !built.orderRef) return;
+      const profile = getCustomerProfile();
+      const itemsSummary = (built.items || [])
+        .map((it) => `${it.name}${it.unitLabel ? ` (${cleanUnitLabel(it.unitLabel)})` : ""} × ${it.qty} = ${formatPrice((Number(it.price) || 0) * (Number(it.qty) || 0))} ج`)
+        .join("\n");
+      const payload = {
+        action: "save_order",
+        section: CONFIG.ORDER_SECTION || "retail",
+        orderRef: built.orderRef,
+        customerName: (profile.name || "").trim(),
+        customerPhone: (profile.phone || "").trim(),
+        address: (profile.address || profile.place || "").trim(),
+        orderType: built.orderTypeLabel || "توصيل",
+        itemsSummary,
+        total: Number(built.total || 0),
+        notes: (built.notes || "").trim()
+      };
+      try {
+        fetch(url, {
+          method: "POST",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    async function syncPastOrdersStatuses(showToastMsg = false) {
+      const url = (CONFIG.ORDERS_SCRIPT_URL || "").trim();
+      if (!url) return;
+      const orders = getPastOrders();
+      const refs = orders.map((o) => String(o.orderRef || "").trim()).filter(Boolean);
+      if (refs.length === 0) return;
+
+      const btn = document.getElementById("refreshOrdersStatusBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "جاري التحديث..."; }
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "get_order_status",
+            section: CONFIG.ORDER_SECTION || "retail",
+            orderRefs: refs
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok === true && data.statuses) {
+          let changed = false;
+          const updated = orders.map((o) => {
+            const ref = String(o.orderRef || "").trim();
+            const info = ref ? data.statuses[ref] : null;
+            if (info && info.status && info.status !== o.orderStatus) {
+              changed = true;
+              return { ...o, orderStatus: info.status, orderStatusUpdatedAt: info.updatedAt || "" };
+            }
+            return o;
+          });
+          if (changed) {
+            savePastOrders(updated);
+            renderPastOrdersModal();
+          }
+          if (showToastMsg) showAppToast("تم تحديث حالات الطلبات.", "success", 1500);
+        }
+      } catch (_) {
+        if (showToastMsg) showAppToast("تعذر تحديث الحالة حالياً.", "warn", 1800);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 تحديث الحالة"; }
+      }
+    }
+
     function openPastOrdersModal() {
       closeSideDrawer(false);
       renderPastOrdersModal();
+      syncPastOrdersStatuses(false);
       const modalEl = document.getElementById("pastOrdersModal");
       if (modalEl) {
         modalEl.classList.add("open");
@@ -5246,7 +5353,9 @@
         const head = document.createElement("div");
         head.className = "past-order-head";
         const refBadge = ord.orderRef ? `#${ord.orderRef} • ` : "";
-        head.innerHTML = `<span class="past-order-date">✅ ${escapeHtml(refBadge)}${escapeHtml(ord.createdAt)} • ${escapeHtml(ord.orderType || "توصيل")}</span><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
+        const stText = ord.orderStatus || "قيد المراجعة";
+        const stClass = stText === "جاري التجهيز" ? "st-prep" : stText === "خرج للتوصيل" ? "st-ship" : stText === "تم التسليم" ? "st-done" : stText === "ملغي" ? "st-cancel" : "st-pending";
+        head.innerHTML = `<div><span class="past-order-date">✅ ${escapeHtml(refBadge)}${escapeHtml(ord.createdAt)} • ${escapeHtml(ord.orderType || "توصيل")}</span><div><span class="order-track-pill ${stClass}">📌 ${escapeHtml(stText)}</span></div></div><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
 
         const itemsText = (ord.items || [])
           .map((it) => `• ${escapeHtml(it.name)}${it.unitLabel ? ` (${escapeHtml(cleanUnitLabel(it.unitLabel))})` : ""} × ${Number(it.qty) || 0}`)
