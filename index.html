@@ -2844,6 +2844,92 @@
     .wheel-center-cap:active {
       transform: scale(0.93);
     }
+    .wheel-win-popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 3, 7, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 10050;
+    }
+    .wheel-win-popup-overlay.open {
+      display: flex;
+      animation: wheelFadeIn 0.22s ease;
+    }
+    .wheel-win-popup-card {
+      width: 100%;
+      max-width: 330px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
+      color: #4c0519;
+      border-radius: 26px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      border: 2px solid #fbbf24;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: wheelPopScale 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+    .wheel-win-popup-badge {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #3b0714;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+    .wheel-win-popup-media {
+      width: 136px;
+      height: 136px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 2px solid #fecdd3;
+      box-shadow: 0 10px 24px rgba(136, 19, 55, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 62px;
+    }
+    .wheel-win-popup-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .wheel-win-popup-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #881337;
+      line-height: 1.3;
+    }
+    .wheel-win-popup-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .wheel-win-popup-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 11px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      background: var(--btn-grad);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(76, 5, 25, 0.28);
+      margin-top: 4px;
+    }
+    @keyframes wheelFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes wheelPopScale { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
     .wheel-spin-btn {
       width: 100%;
       max-width: 300px;
@@ -3742,6 +3828,16 @@
         </button>
 
       </div>
+    </div>
+  </div>
+
+  <div class="wheel-win-popup-overlay" id="wheelWinPopup" onclick="if(event.target===this) closeWheelWinPopup()">
+    <div class="wheel-win-popup-card" role="dialog" aria-modal="true">
+      <div class="wheel-win-popup-badge" id="wheelWinPopupBadge">🎉 مبروك! كسبت اليوم</div>
+      <div class="wheel-win-popup-media" id="wheelWinPopupMedia">🎁</div>
+      <div class="wheel-win-popup-title" id="wheelWinPopupTitle">هديتك</div>
+      <div class="wheel-win-popup-sub" id="wheelWinPopupSub">تمت إضافتها تلقائياً لطلبك الحالي</div>
+      <button type="button" class="wheel-win-popup-btn" onclick="closeWheelWinPopup()">تمام، ممتاز ✅</button>
     </div>
   </div>
 
@@ -8083,6 +8179,7 @@
         const idxWeight = findCol(["وزن الاحتمال (%)", "الوزن", "النسبة", "الاحتمال", "weight"]);
         const idxStatus = findCol(["الحالة", "status", "active"]);
         const idxColor = findCol(["اللون", "color"]);
+        const idxImg = findCol(["صورة الهدية", "الصورة", "image", "img", "photo"]);
 
         if (idxGift < 0 && idxEnabled < 0) return;
 
@@ -8119,9 +8216,16 @@
             prizeType = "gift";
           }
           const wheelLabel = rawTitle;
-          const title = (prizeType === "gift" && prizeVal && !rawTitle.includes(prizeVal))
-            ? `${rawTitle}: ${prizeVal}`
-            : rawTitle;
+          let title = rawTitle;
+          if (prizeType === "gift" && prizeVal) {
+            title = prizeVal;
+          } else if (prizeType === "fixed" && prizeVal && /^\d+$/.test(prizeVal)) {
+            title = `خصم ${prizeVal} جنيه`;
+          } else if (prizeType === "percent" && prizeVal && /^\d+$/.test(prizeVal)) {
+            title = `خصم ${prizeVal}%`;
+          } else if (prizeVal && prizeType !== "none") {
+            title = prizeVal;
+          }
 
           const minOrder = idxMin >= 0 ? Math.max(0, parseAmountClean(r[idxMin])) : 0;
           const maxOrder = idxMax >= 0 ? Math.max(0, parseAmountClean(r[idxMax])) : 0;
@@ -8132,6 +8236,7 @@
             ? String(r[idxColor]).trim()
             : MODERN_WHEEL_PALETTE[(parsedGifts.length) % MODERN_WHEEL_PALETTE.length];
 
+          const imageUrl = idxImg >= 0 ? String(r[idxImg] || "").trim() : "";
           parsedGifts.push({
             id: `wg_${i}`,
             title,
@@ -8141,7 +8246,8 @@
             minOrder,
             maxOrder,
             weight,
-            color
+            color,
+            imageUrl
           });
         }
 
@@ -8367,6 +8473,82 @@
       const g = parseInt(m[1].slice(2, 4), 16);
       const b = parseInt(m[1].slice(4, 6), 16);
       return (r * 0.299 + g * 0.587 + b * 0.114) > 185;
+    }
+
+    function normalizeWheelProductText(str) {
+      return String(str || "")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function findMatchingProductForGift(gift) {
+      if (!Array.isArray(products) || products.length === 0 || !gift) return null;
+      const candidates = [gift.prizeVal, gift.title]
+        .map(v => normalizeWheelProductText(v))
+        .filter(Boolean);
+      for (const q of candidates) {
+        const exact = products.find(p => normalizeWheelProductText(p.name) === q || String(p.id).trim() === q);
+        if (exact) return exact;
+      }
+      for (const q of candidates) {
+        if (q.length < 3) continue;
+        const partial = products.find(p => {
+          const pn = normalizeWheelProductText(p.name);
+          return pn.includes(q) || q.includes(pn);
+        });
+        if (partial) return partial;
+      }
+      return null;
+    }
+
+    function openWheelWinPopup(gift) {
+      const overlay = document.getElementById("wheelWinPopup");
+      const badge = document.getElementById("wheelWinPopupBadge");
+      const media = document.getElementById("wheelWinPopupMedia");
+      const titleEl = document.getElementById("wheelWinPopupTitle");
+      const subEl = document.getElementById("wheelWinPopupSub");
+      if (!overlay || !gift) return;
+
+      const isLose = String(gift.prizeType || "").toLowerCase() === "none";
+      if (isLose) {
+        badge.textContent = "🍀 المرة الجاية أقرب!";
+        titleEl.textContent = gift.title || gift.wheelLabel || "حظ أوفر";
+        subEl.textContent = "حظ أوفر في اللفة القادمة";
+      } else {
+        badge.textContent = "🎉 مبروك! كسبت اليوم";
+        titleEl.textContent = gift.title || gift.wheelLabel || "هدية";
+        subEl.textContent = "تمت إضافتها تلقائياً لطلبك الحالي عند التأكيد على واتساب";
+      }
+
+      const sticker = getWheelSliceSticker(gift);
+      const matchedProduct = !isLose ? findMatchingProductForGift(gift) : null;
+
+      media.innerHTML = "";
+      if (gift.imageUrl && /^https?:\/\//i.test(gift.imageUrl)) {
+        const img = document.createElement("img");
+        img.alt = gift.title || "هدية";
+        img.src = gift.imageUrl;
+        img.onerror = () => { media.textContent = sticker; };
+        media.appendChild(img);
+      } else if (matchedProduct) {
+        const img = document.createElement("img");
+        img.alt = matchedProduct.name || gift.title || "هدية";
+        attachFallbackImageSrc(img, matchedProduct.id, matchedProduct.image);
+        media.appendChild(img);
+      } else {
+        media.textContent = sticker;
+      }
+
+      overlay.classList.add("open");
+    }
+
+    function closeWheelWinPopup() {
+      document.getElementById("wheelWinPopup")?.classList.remove("open");
     }
 
     function drawWheelCanvas(rotationRad = 0) {
@@ -8609,7 +8791,7 @@
           playSuccessSound();
           refreshWheelUISummaries();
           renderWheelModalContent();
-          showAppToast(`🎉 مبروك! كسبت: ${wonGift.title}`, "success", 3200);
+          openWheelWinPopup(wonGift);
         }
       }
 
