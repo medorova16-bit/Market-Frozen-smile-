@@ -2778,10 +2778,23 @@
       font-weight: 900;
       box-shadow: 0 2px 8px rgba(59, 7, 20, 0.06);
     }
+    #wheelModal .modal-sheet {
+      background: linear-gradient(180deg, #3b0714 0%, #4c0519 64%, #fff1f2 100%);
+      color: #ffffff;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.22);
+    }
+    #wheelModal .modal-title {
+      color: #ffffff;
+    }
+    #wheelModal .close-modal {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
     .wheel-stage {
       position: relative;
-      width: min(78vw, 310px);
-      height: min(78vw, 310px);
+      width: min(80vw, 316px);
+      height: min(80vw, 316px);
       margin: 6px auto 2px;
       display: flex;
       align-items: center;
@@ -2789,7 +2802,7 @@
     }
     .wheel-pointer {
       position: absolute;
-      top: -12px;
+      top: -10px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 5;
@@ -2797,32 +2810,39 @@
       height: 0;
       border-left: 14px solid transparent;
       border-right: 14px solid transparent;
-      border-top: 26px solid var(--primary-dark);
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+      border-top: 26px solid #fbbf24;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
     }
     .wheel-canvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      border: 5px solid #ffffff;
-      box-shadow: 0 0 0 3px var(--primary), 0 14px 30px rgba(36, 3, 12, 0.28);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
       display: block;
     }
     .wheel-center-cap {
       position: absolute;
-      width: 48px;
-      height: 48px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      background: var(--btn-grad);
+      background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%);
       color: #ffffff;
       border: 3px solid #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.6);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 13.5px;
+      font-weight: 900;
+      line-height: 1.1;
       z-index: 4;
-      pointer-events: none;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.15s ease;
+    }
+    .wheel-center-cap:active {
+      transform: scale(0.93);
     }
     .wheel-spin-btn {
       width: 100%;
@@ -3708,8 +3728,11 @@
       <div class="wheel-modal-body">
         <div class="wheel-stage">
           <div class="wheel-pointer"></div>
-          <canvas id="wheelCanvas" class="wheel-canvas" width="320" height="320"></canvas>
-          <div class="wheel-center-cap">🎁</div>
+          <canvas id="wheelCanvas" class="wheel-canvas" width="460" height="460"></canvas>
+          <button type="button" class="wheel-center-cap" onclick="spinLuckyWheel()" aria-label="لف العجلة">
+            <span style="font-size:17px;">🎁</span>
+            <span>لف</span>
+          </button>
         </div>
 
         <div class="wheel-result-box" id="wheelResultBox"></div>
@@ -8095,6 +8118,7 @@
           if ((!prizeType || prizeType === "percent" || prizeType === "fixed") && prizeVal && !/\d|[\u0660-\u0669]/.test(prizeVal) && !/توصيل/.test(prizeVal)) {
             prizeType = "gift";
           }
+          const wheelLabel = rawTitle;
           const title = (prizeType === "gift" && prizeVal && !rawTitle.includes(prizeVal))
             ? `${rawTitle}: ${prizeVal}`
             : rawTitle;
@@ -8103,13 +8127,15 @@
           const maxOrder = idxMax >= 0 ? Math.max(0, parseAmountClean(r[idxMax])) : 0;
           const weightRaw = idxWeight >= 0 ? parseAmountClean(r[idxWeight]) : 1;
           const weight = weightRaw > 0 ? weightRaw : 1;
+          const MODERN_WHEEL_PALETTE = ["#881337", "#fff1f2", "#0f766e", "#fce7f3", "#be123c", "#1e293b", "#b45309", "#f8fafc"];
           const color = idxColor >= 0 && String(r[idxColor] || "").trim()
             ? String(r[idxColor]).trim()
-            : WHEEL_PALETTE[(parsedGifts.length) % WHEEL_PALETTE.length];
+            : MODERN_WHEEL_PALETTE[(parsedGifts.length) % MODERN_WHEEL_PALETTE.length];
 
           parsedGifts.push({
             id: `wg_${i}`,
             title,
+            wheelLabel,
             prizeType,
             prizeVal,
             minOrder,
@@ -8322,6 +8348,27 @@
       }
     }
 
+    function getWheelSliceSticker(g) {
+      const lbl = String(g.wheelLabel || g.title || "");
+      const pt = String(g.prizeType || "").toLowerCase();
+      if (/توصيل|شحن|دليفري/.test(lbl) || pt === "free_shipping") return "🚚";
+      if (/حظ|اوفر|أوفر|المرة|مرة/.test(lbl) || pt === "none" || pt === "lose") return "🍀";
+      if (/%|خصم|جنيه|ج\b/.test(lbl) || pt === "percent" || pt === "fixed") return "💸";
+      if (/مفاج|سر|هدية|بونص/.test(lbl)) return "🎁";
+      return "✨";
+    }
+
+    function isLightWheelColor(hex) {
+      const c = String(hex || "").trim().toLowerCase();
+      if (c === "#fff1f2" || c === "#fce7f3" || c === "#f8fafc" || c === "#ffffff" || c === "#fef3c7" || c === "#fffbeb") return true;
+      const m = c.match(/^#([0-9a-f]{6})$/);
+      if (!m) return false;
+      const r = parseInt(m[1].slice(0, 2), 16);
+      const g = parseInt(m[1].slice(2, 4), 16);
+      const b = parseInt(m[1].slice(4, 6), 16);
+      return (r * 0.299 + g * 0.587 + b * 0.114) > 185;
+    }
+
     function drawWheelCanvas(rotationRad = 0) {
       const canvas = document.getElementById("wheelCanvas");
       if (!canvas) return;
@@ -8335,40 +8382,110 @@
       const size = canvas.width;
       const cx = size / 2;
       const cy = size / 2;
-      const radius = cx - 4;
+      const outerR = cx - 4;
+      const rimWidth = 22;
+      const radius = outerR - rimWidth;
       const arc = (2 * Math.PI) / count;
-      const orderTotal = getCurrentCartTotal();
+      const MODERN_WHEEL_PALETTE = ["#881337", "#fff1f2", "#0f766e", "#fce7f3", "#be123c", "#1e293b", "#b45309", "#f8fafc"];
 
       ctx.clearRect(0, 0, size, size);
+
+      // Modern metallic silver rim
+      const rimGrad = ctx.createLinearGradient(0, 0, size, size);
+      rimGrad.addColorStop(0, "#f8fafc");
+      rimGrad.addColorStop(0.5, "#cbd5e1");
+      rimGrad.addColorStop(1, "#94a3b8");
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, 2 * Math.PI);
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+
+      // LED bulbs around rim
+      const numBulbs = 24;
+      for (let b = 0; b < numBulbs; b++) {
+        const a = rotationRad * 0.5 + (b * 2 * Math.PI) / numBulbs;
+        const bx = cx + Math.cos(a) * (outerR - rimWidth / 2);
+        const by = cy + Math.sin(a) * (outerR - rimWidth / 2);
+        const isLit = b % 2 === 0;
+        ctx.beginPath();
+        ctx.arc(bx, by, 4.5, 0, 2 * Math.PI);
+        ctx.fillStyle = isLit ? "#ffffff" : "#fde047";
+        ctx.fill();
+      }
+
+      const stickerR = count >= 8 ? 17 : 20;
+      const fontSize = count >= 8 ? 14 : 15.5;
+      const stickerDist = radius * 0.81;
+      const textOuterEdge = radius * 0.67;
+      const maxTextWidth = radius * 0.41;
 
       for (let i = 0; i < count; i++) {
         const g = gifts[i];
         const startAngle = rotationRad + i * arc - Math.PI / 2;
         const endAngle = startAngle + arc;
-        const isEligible = orderTotal >= (Number(g.minOrder) || 0) && ((Number(g.maxOrder) || 0) <= 0 || orderTotal <= Number(g.maxOrder));
+        const midAngle = startAngle + arc / 2;
+        const fillCol = g.color || MODERN_WHEEL_PALETTE[i % MODERN_WHEEL_PALETTE.length];
 
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, radius, startAngle, endAngle);
         ctx.closePath();
-        ctx.fillStyle = g.color || WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+        ctx.fillStyle = fillCol;
         ctx.fill();
 
-
-
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = "#ffffff";
         ctx.stroke();
+
+        // Sticker badge near outer edge
+        const sx = cx + Math.cos(midAngle) * stickerDist;
+        const sy = cy + Math.sin(midAngle) * stickerDist;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(midAngle + Math.PI / 2);
+        ctx.beginPath();
+        ctx.arc(0, 0, stickerR, 0, 2 * Math.PI);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.fill();
+        ctx.font = `${count >= 8 ? 19 : 22}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(getWheelSliceSticker(g), 0, 1.5);
+        ctx.restore();
+
+        // Radial auto-oriented label strictly between center cap & sticker (never overlaps or flips upside down)
+        const rawLabel = String(g.wheelLabel || g.title || "").trim();
+        let lines = [rawLabel];
+        if (rawLabel.length > 11) {
+          const words = rawLabel.split(/\s+/);
+          if (words.length >= 2) {
+            const half = Math.ceil(words.length / 2);
+            const l1 = words.slice(0, half).join(" ");
+            const l2 = words.slice(half).join(" ");
+            lines = [l1, l2.length > 14 ? l2.slice(0, 13) + "…" : l2];
+          } else {
+            lines = [rawLabel.slice(0, 12) + "…"];
+          }
+        }
+
+        const normAngle = ((midAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const flipText = normAngle > Math.PI / 2 && normAngle < (3 * Math.PI) / 2;
 
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(startAngle + arc / 2);
-        ctx.textAlign = "right";
+        ctx.rotate(flipText ? midAngle + Math.PI : midAngle);
+        ctx.fillStyle = isLightWheelColor(fillCol) ? "#4c0519" : "#ffffff";
+        ctx.font = `900 ${fontSize}px Cairo, sans-serif`;
+        ctx.textAlign = flipText ? "left" : "right";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "900 12px Cairo, sans-serif";
-        const label = g.title.length > 16 ? g.title.slice(0, 15) + "…" : g.title;
-        ctx.fillText(label, radius - 14, 0);
+
+        const xPos = flipText ? -textOuterEdge : textOuterEdge;
+        if (lines.length === 1) {
+          ctx.fillText(lines[0], xPos, 0, maxTextWidth);
+        } else {
+          ctx.fillText(lines[0], xPos, -8.5, maxTextWidth);
+          ctx.fillText(lines[1], xPos, 8.5, maxTextWidth);
+        }
         ctx.restore();
       }
     }
