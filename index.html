@@ -3874,7 +3874,7 @@
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
       WHEEL_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%A6%D8%B2",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx7mTbXas75Bwl40vX9BxHJ9QIjRrw5FDE1eWMM_lKZ1f16icBc5nSRH0LlhiCHIqJg7A/exec",
-      ORDERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw65vIDFvFAhzfJN0ibPwm3YURatbEbu-RtVSfCk_3rD5THdzYzcYMxcDxPU2Id3sH9EQ/exec",
+      ORDERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec",
       ORDER_SECTION: "retail",
       FREE_SHIPPING_THRESHOLD: 1000,
       SINGLE_DEVICE_PER_CODE: true,
@@ -5638,9 +5638,14 @@
           const updated = orders.map((o) => {
             const ref = String(o.orderRef || "").trim();
             const info = ref ? data.statuses[ref] : null;
-            if (info && info.status && info.status !== o.orderStatus) {
+            if (info && ((info.status && info.status !== o.orderStatus) || ((info.driverPhone || "") !== (o.driverPhone || "")))) {
               changed = true;
-              return { ...o, orderStatus: info.status, orderStatusUpdatedAt: info.updatedAt || "" };
+              return {
+                ...o,
+                orderStatus: info.status || o.orderStatus,
+                orderStatusUpdatedAt: info.updatedAt || o.orderStatusUpdatedAt || "",
+                driverPhone: info.driverPhone || ""
+              };
             }
             return o;
           });
@@ -5656,6 +5661,44 @@
         if (btn) { btn.disabled = false; btn.textContent = "🔄 تحديث"; }
       }
     }
+
+    let pastOrdersAutoTimer = null;
+    let lastAutoOrderSyncAt = 0;
+    function hasActiveTrackingOrders() {
+      return getPastOrders().some((o) => {
+        const st = o.orderStatus || "قيد المراجعة";
+        return o.orderRef && st !== "تم التسليم" && st !== "ملغي";
+      });
+    }
+    function triggerSmartOrderSync() {
+      const now = Date.now();
+      if (now - lastAutoOrderSyncAt < 10000) return;
+      lastAutoOrderSyncAt = now;
+      syncPastOrdersStatuses(false);
+    }
+    function startPastOrdersAutoSync() {
+      if (pastOrdersAutoTimer) clearInterval(pastOrdersAutoTimer);
+      pastOrdersAutoTimer = setInterval(() => {
+        if (document.hidden) return;
+        const modalEl = document.getElementById("pastOrdersModal");
+        const isOpen = modalEl && modalEl.classList.contains("open");
+        if (isOpen && hasActiveTrackingOrders()) {
+          triggerSmartOrderSync();
+        }
+      }, 60000);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && hasActiveTrackingOrders()) {
+        triggerSmartOrderSync();
+      }
+    });
+    window.addEventListener("focus", () => {
+      if (hasActiveTrackingOrders()) triggerSmartOrderSync();
+    });
+    setTimeout(() => {
+      if (hasActiveTrackingOrders()) syncPastOrdersStatuses(false);
+      startPastOrdersAutoSync();
+    }, 1500);
 
     function openPastOrdersModal() {
       closeSideDrawer(false);
@@ -5703,9 +5746,12 @@
         head.className = "past-order-head";
         const refBadge = ord.orderRef ? `#${ord.orderRef} • ` : "";
         const stText = ord.orderStatus || "قيد المراجعة";
-        head.innerHTML = `<span class="past-order-date">✅ ${escapeHtml(refBadge)}${escapeHtml(ord.createdAt)} • ${escapeHtml(ord.orderType || "توصيل")}</span><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
+        head.innerHTML = `<span class="past-order-date">✅ ${escapeHtml(refBadge)}${escapeHtml(ord.createdAt)} • ${escapeHtml(ord.orderType || "توصيل")}</span><span class="past-order-total" style="white-space:nowrap;flex-shrink:0;">${formatPrice(ord.total)} ج</span>`;
 
-        const stepsList = ["قيد المراجعة", "جاري التجهيز", "خرج للتوصيل", "تم التسليم"];
+        const isPickupOrder = String(ord.orderType || "").includes("استلام") || String(ord.orderType || "").includes("الفرع");
+        const stepsList = isPickupOrder
+          ? ["قيد المراجعة", "جاري التجهيز", "تم التسليم"]
+          : ["قيد المراجعة", "جاري التجهيز", "خرج للتوصيل", "تم التسليم"];
         const activeIdx = stepsList.indexOf(stText);
         let trackerEl = null;
         if (stText === "ملغي") {
@@ -5714,7 +5760,7 @@
         } else {
           const stepPos = activeIdx >= 0 ? activeIdx : 0;
           trackerEl = document.createElement("div");
-          trackerEl.className = "order-stepper" + (stepPos === 3 ? " delivered" : "");
+          trackerEl.className = "order-stepper" + (stepPos === stepsList.length - 1 ? " delivered" : "");
           trackerEl.innerHTML = stepsList.map((lbl, idx) => {
             const isLit = idx <= stepPos;
             const isCur = idx === stepPos;
@@ -5750,7 +5796,16 @@
         delBtn.onclick = () => deletePastOrder(ord.id);
 
         actions.append(reorderBtn, delBtn);
-        card.append(head, trackerEl, body, actions);
+        let driverBox = null;
+        if (ord.driverPhone && stText !== "ملغي") {
+          driverBox = document.createElement("div");
+          driverBox.style.cssText = "margin:4px 0 2px;padding:7px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;display:flex;align-items:center;justify-content:space-between;gap:8px;";
+          const cleanTel = String(ord.driverPhone).replace(/[^+\d]/g, "");
+          driverBox.innerHTML = `<span style="font-size:11.5px;font-weight:900;color:#166534;">🛵 الدليفري: ${escapeHtml(ord.driverPhone)}</span>` +
+            `<a href="tel:${escapeHtml(cleanTel || ord.driverPhone)}" style="background:#16a34a;color:#ffffff;text-decoration:none;padding:4px 12px;border-radius:8px;font-size:11px;font-weight:900;white-space:nowrap;">📞 تواصل مع الدليفري</a>`;
+        }
+        if (driverBox) card.append(head, trackerEl, driverBox, body, actions);
+        else card.append(head, trackerEl, body, actions);
         container.appendChild(card);
       });
     }
