@@ -2928,6 +2928,47 @@
       font-weight: 800;
       cursor: pointer;
     }
+
+    .free-shipping-bar {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .free-shipping-bar.unlocked {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #6ee7b7;
+    }
+    .free-shipping-text {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-align: center;
+    }
+    .free-shipping-bar.unlocked .free-shipping-text {
+      color: #065f46;
+    }
+    .free-shipping-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(0, 0, 0, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .free-shipping-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .free-shipping-bar.unlocked .free-shipping-fill {
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+    }
   </style>
 </head>
 <body>
@@ -3281,6 +3322,11 @@
 
       <div id="cartItemsContainer" class="cart-items-container"></div>
 
+      <div id="freeShippingBar" class="free-shipping-bar">
+        <div id="freeShippingText" class="free-shipping-text"></div>
+        <div class="free-shipping-track"><div id="freeShippingFill" class="free-shipping-fill"></div></div>
+      </div>
+
       <div class="delivery-info-box" id="cartDeliveryInfoBox">
         <div class="delivery-info-head">
           <span class="delivery-info-title">📍 بيانات التوصيل</span>
@@ -3546,8 +3592,9 @@
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
       WHEEL_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%A6%D8%B2",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx7mTbXas75Bwl40vX9BxHJ9QIjRrw5FDE1eWMM_lKZ1f16icBc5nSRH0LlhiCHIqJg7A/exec",
-      ORDERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec",
+      ORDERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec",
       ORDER_SECTION: "retail",
+      FREE_SHIPPING_THRESHOLD: 1000,
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 300000,
       WHATSAPP_NUMBER: "201065759613",
@@ -5242,6 +5289,19 @@
       const itemsSummary = (built.items || [])
         .map((it) => `${it.name}${it.unitLabel ? ` (${cleanUnitLabel(it.unitLabel)})` : ""} × ${it.qty} = ${formatPrice((Number(it.price) || 0) * (Number(it.qty) || 0))} ج`)
         .join("\n");
+      const structuredItems = (built.items || []).map((it) => {
+        const prod = allProducts.find((p) => String(p.id) === String(it.id));
+        return {
+          id: it.id,
+          name: it.name,
+          unit: it.unit || "unit",
+          unitLabel: cleanUnitLabel(it.unitLabel || "قطعة"),
+          qty: Number(it.qty || 0),
+          price: Number(it.price || 0),
+          cartonQty: prod ? Number(prod.cartonQty || 1) : 1,
+          isOffer: isOfferCartItem(it)
+        };
+      });
       const payload = {
         action: "save_order",
         section: CONFIG.ORDER_SECTION || "retail",
@@ -5251,6 +5311,7 @@
         address: (profile.address || profile.place || "").trim(),
         orderType: built.orderTypeLabel || "توصيل",
         itemsSummary,
+        items: structuredItems,
         total: Number(built.total || 0),
         notes: (built.notes || "").trim()
       };
@@ -5460,6 +5521,7 @@
       saveCustomerProfile({ orderType: selectedOrderType });
       refreshCartDeliveryInfoBox();
       refreshDeliveryFeeNotices();
+      updateFreeShippingBar(getOrderTotalsSummary(Object.values(cart).reduce((acc, item) => acc + item.price * item.qty, 0)).finalTotal);
     }
 
     function getCategoryIcon(catName) {
@@ -6093,6 +6155,7 @@
       if (btnTotalEl) btnTotalEl.textContent = `• ${formattedFinal}`;
       syncCartActionButtonsState();
       refreshWheelUISummaries();
+      updateFreeShippingBar(summary.finalTotal);
     }
 
     function openCartModal() {
@@ -6160,6 +6223,28 @@
         unitPrice: item.price,
         available: true
       };
+    }
+
+    function updateFreeShippingBar(cartTotal) {
+      const bar = document.getElementById("freeShippingBar");
+      const txt = document.getElementById("freeShippingText");
+      const fill = document.getElementById("freeShippingFill");
+      const threshold = Number(CONFIG.FREE_SHIPPING_THRESHOLD || 0);
+      if (!bar || !txt || !fill || threshold <= 0 || selectedOrderType !== "delivery" || cartTotal <= 0) {
+        if (bar) bar.style.display = "none";
+        return;
+      }
+      bar.style.display = "flex";
+      const pct = Math.min(100, Math.round((cartTotal / threshold) * 100));
+      fill.style.width = `${pct}%`;
+      if (cartTotal >= threshold) {
+        bar.classList.add("unlocked");
+        txt.textContent = "🎉 مبروك! حصلت على توصيل مجاني لهذا الطلب";
+      } else {
+        bar.classList.remove("unlocked");
+        const rem = threshold - cartTotal;
+        txt.textContent = `🚚 أضف ${formatPrice(rem)} ج للحصول على توصيل مجاني`;
+      }
     }
 
     function renderCartItems() {
