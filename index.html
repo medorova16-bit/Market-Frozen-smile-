@@ -499,8 +499,8 @@
     }
 
     .offer-deal-img {
-      width: 82px;
-      height: 82px;
+      width: 86px;
+      height: 86px;
       border-radius: 15px;
       object-fit: cover;
       border: 1px solid var(--border-light);
@@ -3082,11 +3082,11 @@
       bottom: 18px;
       right: auto;
       top: auto;
-      width: 68px;
-      height: 68px;
+      width: 86px;
+      height: 86px;
       margin: 0;
-      padding: 6px 4px;
-      border-radius: 20px;
+      padding: 8px 6px;
+      border-radius: 24px;
       background: linear-gradient(165deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.42);
@@ -3107,18 +3107,22 @@
       cursor: grabbing;
       transform: scale(0.96);
     }
+    .bottom-cart-bar.floating-cart-fab svg {
+      width: 28px;
+      height: 28px;
+    }
     .floating-cart-badge {
       position: absolute;
-      top: -6px;
-      right: -6px;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 5px;
+      top: -7px;
+      right: -7px;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
       border-radius: 999px;
       background: #16a34a;
       color: #ffffff;
       border: 2px solid #ffffff;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 900;
       display: none;
       align-items: center;
@@ -3129,11 +3133,11 @@
       display: inline-flex;
     }
     .floating-cart-price {
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 900;
       color: #fef08a;
       line-height: 1.1;
-      max-width: 62px;
+      max-width: 74px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -3686,7 +3690,8 @@
 
   <div class="bottom-cart-bar floating-cart-fab" id="floatingCartFab" role="button" tabindex="0" aria-label="سلة المشتريات">
     <span class="floating-cart-badge" id="floatingCartCountBadge">0</span>
-    <span class="cart-big-icon" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.8l2-8H6.5"/></svg></span>
+    <span class="cart-big-icon" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11h10.8l2-8H6.5"/></svg></span>
+    <span style="font-size:11.5px;font-weight:900;color:#ffffff;line-height:1.1;">سلتي</span>
     <span id="bottomCartText" class="floating-cart-price">0 ج</span>
     <button id="bottomClearCartBtn" type="button" style="display:none;" disabled></button>
   </div>
