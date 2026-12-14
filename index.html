@@ -1334,15 +1334,21 @@
       position: fixed;
       inset: 0;
       background: rgba(20, 4, 9, 0.78);
-      display: none;
+      display: flex;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 220;
+      transform: translateZ(0);
     }
 
     .confirm-modal-overlay.open {
-      display: flex;
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .confirm-dialog-card {
@@ -1351,7 +1357,8 @@
       max-width: 440px;
       max-height: 90vh;
       overflow-y: auto;
-      background: linear-gradient(180deg, #ffffff 0%, #fff7f9 100%);
+      background-color: #ffffff;
+      background-image: linear-gradient(180deg, #ffffff 0%, #fff7f9 100%);
       color: var(--text-main);
       border: 1.5px solid var(--border-light);
       border-radius: 26px;
@@ -1361,6 +1368,8 @@
       flex-direction: column;
       gap: 11px;
       text-align: center;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
 
     .confirm-dialog-card::before {
@@ -4944,7 +4953,8 @@
       cancelText = "تراجع",
       proceedText = "تأكيد",
       danger = false,
-      onProceed = null
+      onProceed = null,
+      onBeforeOpen = null
     }) {
       playAlertSound();
       pendingConfirmAction = typeof onProceed === "function" ? onProceed : null;
@@ -4972,6 +4982,10 @@
       }
       if (cancelBtn) cancelBtn.textContent = cancelText;
       if (proceedBtn) proceedBtn.textContent = proceedText;
+
+      if (typeof onBeforeOpen === "function") {
+        onBeforeOpen();
+      }
 
       const modal = document.getElementById("orderPrepareConfirmModal");
       if (modal && !modal.classList.contains("open")) {
@@ -5260,10 +5274,11 @@
           localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
           pendingOrderPayload = buildOrderMessage(draftItems);
           confirmAndDispatchOrder();
+        },
+        onBeforeOpen: () => {
+          bindPrepareListEvents();
         }
       });
-
-      bindPrepareListEvents();
     }
 
     function closeOrderPrepareConfirmModal(fromUserAction = true) {
