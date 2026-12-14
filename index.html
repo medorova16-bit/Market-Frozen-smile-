@@ -3375,6 +3375,8 @@
       color: #166534;
     }
   </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 
@@ -3907,6 +3909,28 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="liveTrackModal" style="z-index:160;" onclick="if(event.target.id==='liveTrackModal') closeLiveTrackingModal(true)">
+    <div class="modal-sheet" style="max-width:520px;">
+      <div class="modal-header">
+        <div class="modal-header-right">
+          <div class="modal-title">📍 تتبع المندوب مباشرة</div>
+        </div>
+        <div class="modal-header-right">
+          <button class="close-modal" type="button" onclick="closeLiveTrackingModal(true)">✕</button>
+        </div>
+      </div>
+      <div id="liveTrackDriverCard" style="background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div id="liveTrackDriverName" style="font-size:13px;font-weight:900;color:#166534;">🛵 المندوب</div>
+          <div id="liveTrackStatusText" style="font-size:11.5px;font-weight:700;color:#15803d;margin-top:2px;">جاري الاتصال بـ GPS المندوب...</div>
+        </div>
+        <a id="liveTrackCallBtn" href="#" style="background:#16a34a;color:#fff;text-decoration:none;padding:6px 12px;border-radius:9px;font-size:11.5px;font-weight:900;white-space:nowrap;">📞 اتصال</a>
+      </div>
+      <div id="liveTrackMap" style="width:100%;height:330px;border-radius:14px;overflow:hidden;border:1px solid #cbd5e1;background:#e2e8f0;"></div>
+      <div id="liveTrackEtaBar" style="margin-top:8px;font-size:11.5px;font-weight:800;color:#334155;text-align:center;"></div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="profileModal" onclick="closeProfileModalOnBg(event)">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -4010,7 +4034,7 @@
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
       WHEEL_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%A6%D8%B2",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx7mTbXas75Bwl40vX9BxHJ9QIjRrw5FDE1eWMM_lKZ1f16icBc5nSRH0LlhiCHIqJg7A/exec",
-      ORDERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec",
+      ORDERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxt8W42A9WTecoph4QVL3Xo4w7jaSxCPT1AYRXAOaO8GRyDfnyjumPvfOVxgGFrkchgqw/exec",
       ORDER_SECTION: "retail",
       FREE_SHIPPING_THRESHOLD: 1000,
       SINGLE_DEVICE_PER_CODE: true,
@@ -5505,6 +5529,7 @@
         document.getElementById("wheelModal")?.classList.contains("open") ||
         document.getElementById("offersModal")?.classList.contains("open") ||
         document.getElementById("profileModal")?.classList.contains("open") ||
+        document.getElementById("liveTrackModal")?.classList.contains("open") ||
         document.getElementById("pastOrdersModal")?.classList.contains("open") ||
         document.getElementById("settingsModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
@@ -5533,6 +5558,10 @@
     }
 
     function closeTopmostOpenOverlayFromBack() {
+      if (document.getElementById("liveTrackModal")?.classList.contains("open")) {
+        closeLiveTrackingModal(false);
+        return true;
+      }
       if (document.getElementById("wholesaleBanGate")?.classList.contains("active")) {
         syncBodyScrollLock();
         return true;
@@ -5743,7 +5772,17 @@
         itemsSummary,
         items: structuredItems,
         total: Number(built.total || 0),
-        notes: (built.notes || "").trim()
+        notes: (built.notes || "").trim(),
+        customerLat: (() => {
+          if (Number.isFinite(Number(profile.customerLat)) && Number(profile.customerLat) !== 0) return Number(profile.customerLat);
+          const m = String(profile.locationUrl || "").match(/[?&]q=([-\d.]+),([-\d.]+)/);
+          return m ? Number(m[1]) : "";
+        })(),
+        customerLng: (() => {
+          if (Number.isFinite(Number(profile.customerLng)) && Number(profile.customerLng) !== 0) return Number(profile.customerLng);
+          const m = String(profile.locationUrl || "").match(/[?&]q=([-\d.]+),([-\d.]+)/);
+          return m ? Number(m[2]) : "";
+        })()
       };
       try {
         fetch(url, {
@@ -5780,13 +5819,22 @@
           const updated = orders.map((o) => {
             const ref = String(o.orderRef || "").trim();
             const info = ref ? data.statuses[ref] : null;
-            if (info && ((info.status && info.status !== o.orderStatus) || ((info.driverPhone || "") !== (o.driverPhone || "")))) {
+            if (info && (
+              (info.status && info.status !== o.orderStatus) ||
+              ((info.driverPhone || "") !== (o.driverPhone || "")) ||
+              ((info.driverName || "") !== (o.driverName || "")) ||
+              ((info.driverVehicle || "") !== (o.driverVehicle || ""))
+            )) {
               changed = true;
               return {
                 ...o,
                 orderStatus: info.status || o.orderStatus,
                 orderStatusUpdatedAt: info.updatedAt || o.orderStatusUpdatedAt || "",
-                driverPhone: info.driverPhone || ""
+                driverPhone: info.driverPhone || "",
+                driverName: info.driverName || "",
+                driverVehicle: info.driverVehicle || "",
+                customerLat: info.customerLat !== undefined && info.customerLat !== null ? info.customerLat : o.customerLat,
+                customerLng: info.customerLng !== undefined && info.customerLng !== null ? info.customerLng : o.customerLng
               };
             }
             return o;
@@ -5868,6 +5916,173 @@
       if (e.target.id === "pastOrdersModal") closePastOrdersModal(true);
     }
 
+
+    // ===== Smiley Live Map Tracking =====
+    const SMILEY_FIREBASE_URL = "https://smiley-delivery-default-rtdb.firebaseio.com";
+    let liveTrackTimer = null;
+    let liveTrackMapObj = null;
+    let liveTrackDriverMarker = null;
+    let liveTrackCustomerMarker = null;
+    let liveTrackOrderObj = null;
+    let liveTrackFirstFit = true;
+
+    function normalizeDriverKey10(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      return digits.length > 10 ? digits.slice(-10) : digits;
+    }
+
+    function getVehicleEmoji(v) {
+      if (v === "car") return "🚗";
+      if (v === "tricycle") return "🛺";
+      return "🛵";
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (x) => (x * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function openLiveTrackingModal(ord) {
+      if (!ord || !ord.driverPhone) return;
+      liveTrackOrderObj = ord;
+      liveTrackFirstFit = true;
+
+      const modal = document.getElementById("liveTrackModal");
+      if (!modal) return;
+      const cleanTel = String(ord.driverPhone).replace(/[^+\d]/g, "");
+      const vEmoji = getVehicleEmoji(ord.driverVehicle);
+      document.getElementById("liveTrackDriverName").textContent = `${vEmoji} ${ord.driverName || "مندوب التوصيل"} • ${ord.driverPhone}`;
+      document.getElementById("liveTrackCallBtn").href = `tel:${cleanTel || ord.driverPhone}`;
+      document.getElementById("liveTrackStatusText").textContent = "جاري الاتصال بـ GPS المندوب...";
+      document.getElementById("liveTrackEtaBar").textContent = "";
+
+      modal.classList.add("open");
+      pushOverlayHistoryState();
+      syncBodyScrollLock();
+
+      setTimeout(() => {
+        initLiveTrackLeafletMap(ord);
+        pollLiveDriverLocation();
+      }, 120);
+
+      if (liveTrackTimer) clearInterval(liveTrackTimer);
+      liveTrackTimer = setInterval(pollLiveDriverLocation, 3000);
+    }
+
+    function closeLiveTrackingModal(fromUserAction = true) {
+      if (liveTrackTimer) {
+        clearInterval(liveTrackTimer);
+        liveTrackTimer = null;
+      }
+      const modal = document.getElementById("liveTrackModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      modal.classList.remove("open");
+      syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
+    }
+
+    function initLiveTrackLeafletMap(ord) {
+      const mapEl = document.getElementById("liveTrackMap");
+      if (!mapEl || typeof L === "undefined") return;
+      if (liveTrackMapObj) {
+        try { liveTrackMapObj.remove(); } catch (_) {}
+        liveTrackMapObj = null;
+      }
+      liveTrackDriverMarker = null;
+      liveTrackCustomerMarker = null;
+
+      const custLat = Number(ord.customerLat);
+      const custLng = Number(ord.customerLng);
+      const hasCust = Number.isFinite(custLat) && Number.isFinite(custLng) && custLat !== 0 && custLng !== 0;
+      const startCenter = hasCust ? [custLat, custLng] : [26.235, 32.0];
+
+      liveTrackMapObj = L.map(mapEl, { zoomControl: true }).setView(startCenter, 14);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "Esri"
+      }).addTo(liveTrackMapObj);
+
+      if (hasCust) {
+        const custIcon = L.divIcon({
+          html: '<div style="font-size:24px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.35));">🏠</div>',
+          className: "",
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        liveTrackCustomerMarker = L.marker([custLat, custLng], { icon: custIcon }).addTo(liveTrackMapObj).bindPopup("موقعك");
+      }
+    }
+
+    async function pollLiveDriverLocation() {
+      if (!liveTrackOrderObj || !liveTrackOrderObj.driverPhone) return;
+      const key = normalizeDriverKey10(liveTrackOrderObj.driverPhone);
+      if (!key) return;
+      const statusEl = document.getElementById("liveTrackStatusText");
+      const etaEl = document.getElementById("liveTrackEtaBar");
+      try {
+        const res = await fetch(`${SMILEY_FIREBASE_URL}/tracking/${key}.json?_t=${Date.now()}`);
+        const data = await res.json();
+        if (!data || !Number.isFinite(Number(data.lat)) || !Number.isFinite(Number(data.lng))) {
+          if (statusEl) statusEl.textContent = "في انتظار إشارة GPS من المندوب...";
+          return;
+        }
+        const lat = Number(data.lat);
+        const lng = Number(data.lng);
+        const ageSec = data.ts ? Math.max(0, Math.round((Date.now() - Number(data.ts)) / 1000)) : 0;
+        const vEmoji = getVehicleEmoji(data.vehicle || liveTrackOrderObj.driverVehicle);
+
+        if (statusEl) {
+          statusEl.textContent = ageSec <= 15
+            ? `🟢 متصل الآن (تحديث منذ ${ageSec} ث)`
+            : `🟡 آخر ظهور منذ ${ageSec} ثانية`;
+        }
+
+        if (liveTrackMapObj && typeof L !== "undefined") {
+          const drvIcon = L.divIcon({
+            html: `<div style="font-size:26px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.4));">${vEmoji}</div>`,
+            className: "",
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+          });
+          if (!liveTrackDriverMarker) {
+            liveTrackDriverMarker = L.marker([lat, lng], { icon: drvIcon }).addTo(liveTrackMapObj).bindPopup(liveTrackOrderObj.driverName || "المندوب");
+          } else {
+            liveTrackDriverMarker.setLatLng([lat, lng]);
+            liveTrackDriverMarker.setIcon(drvIcon);
+          }
+
+          const custLat = Number(liveTrackOrderObj.customerLat);
+          const custLng = Number(liveTrackOrderObj.customerLng);
+          const hasCust = Number.isFinite(custLat) && Number.isFinite(custLng) && custLat !== 0 && custLng !== 0;
+
+          if (liveTrackFirstFit) {
+            liveTrackFirstFit = false;
+            if (hasCust) {
+              liveTrackMapObj.fitBounds([[lat, lng], [custLat, custLng]], { padding: [45, 45], maxZoom: 16 });
+            } else {
+              liveTrackMapObj.setView([lat, lng], 15);
+            }
+          }
+
+          if (hasCust && etaEl) {
+            const km = haversineKm(lat, lng, custLat, custLng);
+            const mins = Math.max(1, Math.round((km / 30) * 60));
+            etaEl.textContent = km < 1
+              ? `📏 المسافة المتبقية: ${Math.round(km * 1000)} متر • الوصول خلال ~${mins} دقيقة`
+              : `📏 المسافة المتبقية: ${km.toFixed(1)} كم • الوصول خلال ~${mins} دقيقة`;
+          } else if (etaEl) {
+            etaEl.textContent = "📍 يتم عرض موقع المندوب المباشر على الخريطة";
+          }
+        }
+      } catch (_) {
+        if (statusEl) statusEl.textContent = "تعذر تحديث الخريطة حالياً، جاري إعادة المحاولة...";
+      }
+    }
+
     function renderPastOrdersModal() {
       updatePastOrdersBadge();
       const container = document.getElementById("pastOrdersListContainer");
@@ -5899,6 +6114,9 @@
         if (stText === "ملغي") {
           trackerEl = document.createElement("div");
           trackerEl.innerHTML = `<span class="order-track-pill st-cancel">❌ تم إلغاء الطلب</span>`;
+        } else if (stText === "تعذر التسليم") {
+          trackerEl = document.createElement("div");
+          trackerEl.innerHTML = `<span class="order-track-pill st-cancel">⚠️ تعذر التسليم — يرجى التواصل مع المندوب</span>`;
         } else {
           const stepPos = activeIdx >= 0 ? activeIdx : 0;
           trackerEl = document.createElement("div");
@@ -5941,10 +6159,29 @@
         let driverBox = null;
         if (ord.driverPhone && stText !== "ملغي") {
           driverBox = document.createElement("div");
-          driverBox.style.cssText = "margin:4px 0 2px;padding:7px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;display:flex;align-items:center;justify-content:space-between;gap:8px;";
+          driverBox.style.cssText = "margin:4px 0 2px;padding:7px 10px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;";
           const cleanTel = String(ord.driverPhone).replace(/[^+\d]/g, "");
-          driverBox.innerHTML = `<span style="font-size:11.5px;font-weight:900;color:#166534;">🛵 الدليفري: ${escapeHtml(ord.driverPhone)}</span>` +
-            `<a href="tel:${escapeHtml(cleanTel || ord.driverPhone)}" style="background:#16a34a;color:#ffffff;text-decoration:none;padding:4px 12px;border-radius:8px;font-size:11px;font-weight:900;white-space:nowrap;">📞 تواصل مع الدليفري</a>`;
+          const vIcon = getVehicleEmoji(ord.driverVehicle);
+          const drvLabel = ord.driverName ? `${escapeHtml(ord.driverName)} (${escapeHtml(ord.driverPhone)})` : escapeHtml(ord.driverPhone);
+          const infoSpan = document.createElement("span");
+          infoSpan.style.cssText = "font-size:11.5px;font-weight:900;color:#166534;";
+          infoSpan.textContent = `${vIcon} المندوب: ${ord.driverName ? ord.driverName + " • " : ""}${ord.driverPhone}`;
+          const btnGroup = document.createElement("div");
+          btnGroup.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;";
+          if (stText === "خرج للتوصيل") {
+            const trackBtn = document.createElement("button");
+            trackBtn.type = "button";
+            trackBtn.style.cssText = "border:none;background:#0284c7;color:#ffffff;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:900;cursor:pointer;white-space:nowrap;";
+            trackBtn.textContent = "📍 تتبع المندوب مباشرة";
+            trackBtn.onclick = () => openLiveTrackingModal(ord);
+            btnGroup.appendChild(trackBtn);
+          }
+          const callLink = document.createElement("a");
+          callLink.href = `tel:${cleanTel || ord.driverPhone}`;
+          callLink.style.cssText = "background:#16a34a;color:#ffffff;text-decoration:none;padding:4px 12px;border-radius:8px;font-size:11px;font-weight:900;white-space:nowrap;";
+          callLink.textContent = "📞 اتصال";
+          btnGroup.appendChild(callLink);
+          driverBox.append(infoSpan, btnGroup);
         }
         if (driverBox) card.append(head, trackerEl, driverBox, body, actions);
         else card.append(head, trackerEl, body, actions);
@@ -6991,7 +7228,7 @@
           const lat = pos.coords.latitude.toFixed(6);
           const lng = pos.coords.longitude.toFixed(6);
           const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
-          saveCustomerProfile({ locationUrl: mapsUrl });
+          saveCustomerProfile({ locationUrl: mapsUrl, customerLat: Number(lat), customerLng: Number(lng) });
           updateLocationStatusUI("تم تحديد الموقع", false, mapsUrl, "all");
           showAppToast("تم تحديد موقعك الجغرافي بنجاح.", "success");
           if (btn) {
