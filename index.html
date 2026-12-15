@@ -3377,6 +3377,8 @@
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 </head>
 <body>
 
@@ -5473,13 +5475,41 @@
       markTodayWheelGiftConsumed();
       clearCartAndSelectionsAfterOrder();
       closeCartModal(false);
-      syncBodyScrollLock();
-      popOverlayHistoryStateIfNeeded(true);
+      openPastOrdersModal();
       showOrderConfirmToast(built.total, built.orderTypeLabel, built.orderRef);
-      const waUrl = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(built.text)}`;
-      const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+      launchWhatsappOrderUrl(CONFIG.WHATSAPP_NUMBER, built.text);
+    }
+
+    function launchWhatsappOrderUrl(waPhone, text) {
+      const cleanPhone = String(waPhone || "").replace(/\D/g, "");
+      const encoded = encodeURIComponent(text || "");
+      const webUrl = `https://wa.me/${cleanPhone}?text=${encoded}`;
+      const isAndroid = /Android/i.test(navigator.userAgent || "");
+      if (isAndroid) {
+        let leftPage = false;
+        const markHidden = () => {
+          if (document.hidden) leftPage = true;
+        };
+        document.addEventListener("visibilitychange", markHidden, { once: true });
+        window.addEventListener("pagehide", () => { leftPage = true; }, { once: true });
+        window.location.href = `whatsapp://send?phone=${cleanPhone}&text=${encoded}`;
+        setTimeout(() => {
+          document.removeEventListener("visibilitychange", markHidden);
+          if (!leftPage && !document.hidden) {
+            window.open(webUrl, "_blank", "noopener,noreferrer");
+          }
+        }, 1200);
+        return;
+      }
+      const win = window.open(webUrl, "_blank", "noopener,noreferrer");
       if (!win) {
-        window.location.href = waUrl;
+        const a = document.createElement("a");
+        a.href = webUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
       }
     }
 
@@ -5794,6 +5824,100 @@
       } catch (_) {}
     }
 
+    const FS_FCM_CONFIG = {
+      apiKey: "AIzaSyBcmKnSWZzGg4G4FQITOvCK__aIO1k4l3o",
+      authDomain: "smiley-delivery.firebaseapp.com",
+      databaseURL: "https://smiley-delivery-default-rtdb.firebaseio.com",
+      projectId: "smiley-delivery",
+      storageBucket: "smiley-delivery.firebasestorage.app",
+      messagingSenderId: "17514692149",
+      appId: "1:17514692149:web:d0f5f5e97ca32347dabb7c"
+    };
+    const FS_FCM_VAPID_KEY = "BNn846gjTBmc6UtZKuFtBnsIfcX19e0JMYGzX_0nxaAFYF4gZPPpl3g4CwfFzfip8Bbypoxo4ABLLp8ObTcbTIo";
+    const FS_FCM_TOKEN_KEY = "fs_fcm_token_v1";
+
+    function getSavedFcmToken() {
+      try { return localStorage.getItem(FS_FCM_TOKEN_KEY) || ""; } catch (_) { return ""; }
+    }
+
+    async function registerCustomerFcmToken(orderRefsList) {
+      try {
+        if (!("Notification" in window) || Notification.permission !== "granted") return "";
+        if (!("serviceWorker" in navigator) || typeof firebase === "undefined" || !firebase.messaging) return "";
+        if (!firebase.apps || !firebase.apps.length) {
+          firebase.initializeApp(FS_FCM_CONFIG);
+        }
+        const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        const messaging = firebase.messaging();
+        const token = await messaging.getToken({ vapidKey: FS_FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+        if (token) {
+          try { localStorage.setItem(FS_FCM_TOKEN_KEY, token); } catch (_) {}
+          const refs = Array.isArray(orderRefsList) && orderRefsList.length
+            ? orderRefsList
+            : getPastOrders().map((o) => String(o.orderRef || "").trim()).filter(Boolean);
+          const url = (CONFIG.ORDERS_SCRIPT_URL || "").trim();
+          if (url && refs.length > 0) {
+            fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "save_customer_fcm_token",
+                section: CONFIG.ORDER_SECTION || "retail",
+                token,
+                orderRefs: refs
+              })
+            }).catch(() => {});
+          }
+          return token;
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function notifyCustomerOrderStatusChange(orderRef, newStatus, driverName) {
+      if (newStatus !== "جاري التجهيز" && newStatus !== "خرج للتوصيل") return;
+      try {
+        if (typeof playSuccessSound === "function") playSuccessSound();
+      } catch (_) {}
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const isOut = newStatus === "خرج للتوصيل";
+        const title = isOut
+          ? "🚚 مندوب التوصيل في طريقه إليك!"
+          : "⏳ جاري تجهيز طلبك الآن";
+        const drvPart = driverName ? ` مع المندوب ${driverName}` : "";
+        const body = isOut
+          ? `طلبك #${orderRef} خرج للتوصيل${drvPart}. اضغط لمتابعة المندوب على الخريطة.`
+          : `طلبك #${orderRef} بدأ تجهيزه الآن في فروزن سمايل.`;
+        const notif = new Notification(title, {
+          body,
+          tag: `fs-order-${orderRef}-${newStatus}`
+        });
+        notif.onclick = () => {
+          try { window.focus(); } catch (_) {}
+          try { openPastOrdersModal(); } catch (_) {}
+          notif.close();
+        };
+      } catch (_) {}
+    }
+
+    async function requestCustomerOrderNotifications() {
+      if (!("Notification" in window)) {
+        showAppToast("المتصفح لا يدعم إشعارات الويب على هذا الجهاز.", "warn");
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          await registerCustomerFcmToken();
+          showAppToast("✅ تم تفعيل إشعارات حالة الطلب بنجاح!", "success");
+        } else {
+          showAppToast("لم يتم تفعيل الإشعارات، يمكنك تفعيلها من إعدادات المتصفح.", "warn");
+        }
+      } catch (_) {}
+      renderPastOrdersModal();
+    }
+
     async function syncPastOrdersStatuses(showToastMsg = false) {
       const url = (CONFIG.ORDERS_SCRIPT_URL || "").trim();
       if (!url) return;
@@ -5826,6 +5950,9 @@
               ((info.driverVehicle || "") !== (o.driverVehicle || ""))
             )) {
               changed = true;
+              if (info.status && info.status !== o.orderStatus) {
+                notifyCustomerOrderStatusChange(ref, info.status, info.driverName || o.driverName || "");
+              }
               return {
                 ...o,
                 orderStatus: info.status || o.orderStatus,
@@ -5888,6 +6015,13 @@
     setTimeout(() => {
       if (hasActiveTrackingOrders()) syncPastOrdersStatuses(false);
       startPastOrdersAutoSync();
+      if ("Notification" in window && Notification.permission === "granted") { registerCustomerFcmToken(); }
+      try {
+        const sp = new URLSearchParams(window.location.search || "");
+        if (sp.get("track") || sp.get("myorders")) {
+          openPastOrdersModal();
+        }
+      } catch (_) {}
     }, 1500);
 
     function openPastOrdersModal() {
@@ -6032,7 +6166,7 @@
         }
         const lat = Number(data.lat);
         const lng = Number(data.lng);
-        const ageSec = data.ts ? Math.max(0, Math.round((Date.now() - Number(data.ts)) / 1000)) : 0;
+        const ageSec = (data.updatedAt || data.ts) ? Math.max(0, Math.round((Date.now() - Number(data.updatedAt || data.ts)) / 1000)) : 0;
         const vEmoji = getVehicleEmoji(data.vehicle || liveTrackOrderObj.driverVehicle);
 
         if (statusEl) {
@@ -6095,6 +6229,12 @@
       }
 
       container.innerHTML = "";
+      if ("Notification" in window && Notification.permission === "default") {
+        const nBanner = document.createElement("div");
+        nBanner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#1e3a8a;";
+        nBanner.innerHTML = `<span>🔔 فعّل الإشعارات ليصلك تنبيه فور خروج المندوب إليك</span><button type="button" onclick="requestCustomerOrderNotifications()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">تفعيل الآن</button>`;
+        container.appendChild(nBanner);
+      }
       orders.forEach((ord) => {
         const card = document.createElement("div");
         card.className = "past-order-card";
