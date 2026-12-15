@@ -6244,10 +6244,20 @@
       }
 
       container.innerHTML = "";
-      if ("Notification" in window && Notification.permission === "default") {
+      if ("Notification" in window) {
+        const perm = Notification.permission;
+        const hasTok = Boolean(getSavedFcmToken());
         const nBanner = document.createElement("div");
-        nBanner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#1e3a8a;";
-        nBanner.innerHTML = `<span>🔔 فعّل الإشعارات ليصلك تنبيه فور خروج المندوب إليك</span><button type="button" onclick="requestCustomerOrderNotifications()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">تفعيل الآن</button>`;
+        if (perm === "denied") {
+          nBanner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:11.5px;color:#991b1b;font-weight:700;";
+          nBanner.innerHTML = `<span>🔕 الإشعارات محظورة — فعّلها من إعدادات الموقع (أيقونة القفل بجانب الرابط)</span>`;
+        } else if (perm === "granted" && hasTok) {
+          nBanner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:11.5px;color:#166534;font-weight:700;";
+          nBanner.innerHTML = `<span>🔔 إشعارات حالة الطلب مفعّلة</span><button type="button" onclick="requestCustomerOrderNotifications()" style="background:#15803d;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">تحديث الربط</button>`;
+        } else {
+          nBanner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#1e3a8a;font-weight:700;";
+          nBanner.innerHTML = `<span>🔔 فعّل الإشعارات ليصلك تنبيه فور خروج المندوب إليك</span><button type="button" onclick="requestCustomerOrderNotifications()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">${perm === "granted" ? "ربط الإشعارات الآن" : "تفعيل الآن"}</button>`;
+        }
         container.appendChild(nBanner);
       }
       orders.forEach((ord) => {
