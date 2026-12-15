@@ -5799,6 +5799,7 @@
         customerPhone: (profile.phone || "").trim(),
         address: (profile.address || profile.place || "").trim(),
         orderType: built.orderTypeLabel || "توصيل",
+        fcmToken: getSavedFcmToken(),
         itemsSummary,
         items: structuredItems,
         total: Number(built.total || 0),
@@ -5840,6 +5841,7 @@
       try { return localStorage.getItem(FS_FCM_TOKEN_KEY) || ""; } catch (_) { return ""; }
     }
 
+    let fsCustomerFcmBound = false;
     async function registerCustomerFcmToken(orderRefsList) {
       try {
         if (!("Notification" in window) || Notification.permission !== "granted") return "";
@@ -5847,9 +5849,18 @@
         if (!firebase.apps || !firebase.apps.length) {
           firebase.initializeApp(FS_FCM_CONFIG);
         }
-        const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./" });
+        const readyReg = await navigator.serviceWorker.ready;
         const messaging = firebase.messaging();
-        const token = await messaging.getToken({ vapidKey: FS_FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+        if (!fsCustomerFcmBound) {
+          fsCustomerFcmBound = true;
+          messaging.onMessage((payload) => {
+            const n = (payload && payload.notification) || {};
+            if (n.title) showAppToast(n.title, "success");
+            try { syncPastOrdersStatuses(false); } catch (_) {}
+          });
+        }
+        const token = await messaging.getToken({ vapidKey: FS_FCM_VAPID_KEY, serviceWorkerRegistration: readyReg });
         if (token) {
           try { localStorage.setItem(FS_FCM_TOKEN_KEY, token); } catch (_) {}
           const refs = Array.isArray(orderRefsList) && orderRefsList.length
@@ -5909,8 +5920,12 @@
       try {
         const perm = await Notification.requestPermission();
         if (perm === "granted") {
-          await registerCustomerFcmToken();
-          showAppToast("✅ تم تفعيل إشعارات حالة الطلب بنجاح!", "success");
+          const tok = await registerCustomerFcmToken();
+          if (tok) {
+            showAppToast("✅ تم تفعيل إشعارات حالة الطلب بنجاح!", "success");
+          } else {
+            showAppToast("⚠️ تم السماح بالإشعارات — أعد تحديث الصفحة لربط الجهاز", "warn");
+          }
         } else {
           showAppToast("لم يتم تفعيل الإشعارات، يمكنك تفعيلها من إعدادات المتصفح.", "warn");
         }
