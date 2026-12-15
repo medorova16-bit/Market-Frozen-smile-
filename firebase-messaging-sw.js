@@ -21,6 +21,10 @@ messaging.onBackgroundMessage((payload) => {
   const trackUrl = data.trackUrl || "./?myorders=1";
   return self.registration.showNotification(title, {
     body,
+    vibrate: [300, 120, 300],
+    renotify: true,
+    requireInteraction: true,
+    silent: false,
     data: { trackUrl },
     tag: data.orderRef ? `fs-order-${data.orderRef}` : "fs-order-update"
   });
