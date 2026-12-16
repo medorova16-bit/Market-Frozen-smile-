@@ -6292,6 +6292,7 @@
       container.innerHTML = "";
       if ("Notification" in window) {
         const perm = Notification.permission;
+        if (perm === "granted") { try { registerCustomerFcmToken(orders.map((o) => o && o.orderRef).filter(Boolean)); } catch (_) {} }
         const hasTok = Boolean(getSavedFcmToken());
         const nBanner = document.createElement("div");
         if (perm === "denied") {
@@ -6299,7 +6300,7 @@
           nBanner.innerHTML = `<span>🔕 الإشعارات محظورة — فعّلها من إعدادات الموقع (أيقونة القفل بجانب الرابط)</span>`;
         } else if (perm === "granted" && hasTok) {
           nBanner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:11.5px;color:#166534;font-weight:700;";
-          nBanner.innerHTML = `<span>🔔 إشعارات حالة الطلب مفعّلة</span><button type="button" onclick="requestCustomerOrderNotifications()" style="background:#15803d;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">تحديث الربط</button>`;
+          nBanner.innerHTML = `<span>🔔 إشعارات حالة الطلب مفعّلة تلقائياً لجميع طلباتك</span>`;
         } else {
           nBanner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#1e3a8a;font-weight:700;";
           nBanner.innerHTML = `<span>🔔 فعّل الإشعارات ليصلك تنبيه فور خروج المندوب إليك</span><button type="button" onclick="requestCustomerOrderNotifications()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">${perm === "granted" ? "ربط الإشعارات الآن" : "تفعيل الآن"}</button>`;
@@ -9379,5 +9380,16 @@
       </div>
     </div>
   </div>
+<script>
+    window.addEventListener("load", () => {
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          const refs = (typeof getPastOrders === "function" ? getPastOrders() : []).map((o) => o && o.orderRef).filter(Boolean);
+          setTimeout(() => { try { registerCustomerFcmToken(refs); } catch (_) {} }, 1200);
+        }
+      } catch (_) {}
+    });
+    const fsAutoSyncFcmOnLoad = true;
+</script>
 </body>
 </html>
