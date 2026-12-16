@@ -24,7 +24,7 @@ messaging.onBackgroundMessage((payload) => {
   const trackUrl = data.trackUrl || "./?myorders=1";
   return self.registration.showNotification(title, {
     body,
-    vibrate: [300, 120, 300],
+    vibrate: [600, 150, 600, 150, 600, 150, 800],
     renotify: true,
     requireInteraction: true,
     silent: false,
