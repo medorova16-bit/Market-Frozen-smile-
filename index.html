@@ -5541,13 +5541,15 @@
       openPastOrdersModal();
     }
 
-    function ensureAppBaseHistoryTrap() {
+    function ensureAppBaseHistoryTrap(force = false) {
+      if (allowAppExit) return;
+      if (!force && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       try {
         if (!history.state || !history.state.frozenSmileRoot) {
-          history.replaceState({ frozenSmileRoot: true, depth: 0 }, "", window.location.href);
+          history.replaceState({ frozenSmileRoot: true, depth: 0 }, "", window.location.href.split("#")[0]);
         }
         if (navHistoryDepth === 0) {
-          history.pushState({ frozenSmileGuard: true, depth: 1 }, "", window.location.href);
+          history.pushState({ frozenSmileGuard: true, depth: 1 }, "", "#app");
           navHistoryDepth = 1;
         }
       } catch (_) {}
@@ -5642,16 +5644,52 @@
       return false;
     }
 
+    let allowAppExit = false;
+    function showExitConfirmModal() {
+      const m = document.getElementById("exitConfirmModal");
+      if (m) m.style.display = "flex";
+    }
+    function hideExitConfirmModal() {
+      const m = document.getElementById("exitConfirmModal");
+      if (m) m.style.display = "none";
+    }
+    function stayInAppFromExitModal() {
+      hideExitConfirmModal();
+      navHistoryDepth = 0;
+      ensureAppBaseHistoryTrap(true);
+    }
+    function confirmExitAppFromModal() {
+      allowAppExit = true;
+      hideExitConfirmModal();
+      try { window.close(); } catch (_) {}
+      try { history.go(-2); } catch (_) { try { history.back(); } catch (_) {} }
+    }
+    ["click", "touchend", "keydown"].forEach((ev) => {
+      document.addEventListener(ev, () => ensureAppBaseHistoryTrap(false), { capture: true, passive: true });
+    });
     window.addEventListener("popstate", () => {
+      if (allowAppExit) return;
       if (suppressNextPopState) {
         suppressNextPopState = false;
         return;
       }
-      navHistoryDepth = 1;
-      closeTopmostOpenOverlayFromBack();
-      if (isAnyModalOverlayOpen()) {
-        pushOverlayHistoryState();
+      const exitEl = document.getElementById("exitConfirmModal");
+      if (exitEl && exitEl.style.display === "flex") {
+        stayInAppFromExitModal();
+        return;
       }
+      if (closeTopmostOpenOverlayFromBack()) {
+        navHistoryDepth = 1;
+        if (isAnyModalOverlayOpen()) {
+          pushOverlayHistoryState();
+        } else {
+          ensureAppBaseHistoryTrap(true);
+        }
+        return;
+      }
+      navHistoryDepth = 0;
+      showExitConfirmModal();
+      ensureAppBaseHistoryTrap(true);
     });
 
     function syncBodyScrollLock() {
@@ -5849,8 +5887,15 @@
         if (!firebase.apps || !firebase.apps.length) {
           firebase.initializeApp(FS_FCM_CONFIG);
         }
-        await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./" });
-        const readyReg = await navigator.serviceWorker.ready;
+        const fcmReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./firebase-cloud-messaging-push-scope" });
+        const waitSw = fcmReg.installing || fcmReg.waiting;
+        if (waitSw && !fcmReg.active) {
+          await new Promise((resolve) => {
+            const done = () => resolve();
+            waitSw.addEventListener("statechange", () => { if (waitSw.state === "activated") done(); });
+            setTimeout(done, 2500);
+          });
+        }
         const messaging = firebase.messaging();
         if (!fsCustomerFcmBound) {
           fsCustomerFcmBound = true;
@@ -5860,7 +5905,7 @@
             try { syncPastOrdersStatuses(false); } catch (_) {}
           });
         }
-        const token = await messaging.getToken({ vapidKey: FS_FCM_VAPID_KEY, serviceWorkerRegistration: readyReg });
+        const token = await messaging.getToken({ vapidKey: FS_FCM_VAPID_KEY, serviceWorkerRegistration: fcmReg });
         if (token) {
           try { localStorage.setItem(FS_FCM_TOKEN_KEY, token); } catch (_) {}
           const refs = Array.isArray(orderRefsList) && orderRefsList.length
@@ -9321,5 +9366,17 @@
       });
     })();
   </script>
+
+  <div id="exitConfirmModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:18px;">
+    <div style="width:100%;max-width:340px;background:#fff;border-radius:20px;padding:20px 18px;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,.28);border:1px solid #e2e8f0;">
+      <div style="font-size:34px;line-height:1;margin-bottom:8px;">🚪</div>
+      <div style="font-size:17px;font-weight:900;color:#0f172a;margin-bottom:6px;">هل تريد الخروج من التطبيق؟</div>
+      <div style="font-size:12.5px;font-weight:700;color:#64748b;margin-bottom:16px;">يمكنك البقاء لمتابعة طلباتك أو الخروج الآن</div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="stayInAppFromExitModal()" style="flex:1;border:none;border-radius:12px;padding:11px 10px;background:#0f766e;color:#fff;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;">البقاء في التطبيق</button>
+        <button type="button" onclick="confirmExitAppFromModal()" style="flex:1;border:none;border-radius:12px;padding:11px 10px;background:#dc2626;color:#fff;font-family:inherit;font-size:13.5px;font-weight:900;cursor:pointer;">خروج</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
