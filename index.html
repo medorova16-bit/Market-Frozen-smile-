@@ -5886,6 +5886,25 @@
           fsCustomerFcmBound = true;
           messaging.onMessage((payload) => {
             const n = (payload && payload.notification) || {};
+            try { if (navigator.vibrate) navigator.vibrate([400, 120, 400, 120, 500]); } catch (_) {}
+            try {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) {
+                const ctx = new AC();
+                [880, 1174, 1567].forEach((freq, i) => {
+                  const osc = ctx.createOscillator();
+                  const g = ctx.createGain();
+                  osc.type = "triangle";
+                  osc.frequency.value = freq;
+                  g.gain.setValueAtTime(0.01, ctx.currentTime + i * 0.14);
+                  g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + i * 0.14 + 0.03);
+                  g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.14 + 0.18);
+                  osc.connect(g); g.connect(ctx.destination);
+                  osc.start(ctx.currentTime + i * 0.14);
+                  osc.stop(ctx.currentTime + i * 0.14 + 0.20);
+                });
+              }
+            } catch (_) {}
             if (n.title) showAppToast(n.title, "success");
             try { syncPastOrdersStatuses(false); } catch (_) {}
           });
