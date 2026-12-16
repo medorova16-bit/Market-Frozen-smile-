@@ -6863,6 +6863,8 @@
         filtered.sort((a, b) => getSortPrice(b) - getSortPrice(a));
       } else if (sortMode === "name-asc") {
         filtered.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      } else {
+        filtered.sort((a, b) => (a.available !== false ? 0 : 1) - (b.available !== false ? 0 : 1));
       }
 
       const labelCat = favoritesOnly
