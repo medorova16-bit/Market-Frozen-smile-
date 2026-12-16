@@ -5484,8 +5484,9 @@
       const cleanPhone = String(waPhone || "").replace(/\D/g, "");
       const encoded = encodeURIComponent(text || "");
       const webUrl = `https://wa.me/${cleanPhone}?text=${encoded}`;
-      const isAndroid = /Android/i.test(navigator.userAgent || "");
-      if (isAndroid) {
+      const ua = navigator.userAgent || "";
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isMobile) {
         let leftPage = false;
         const markHidden = () => {
           if (document.hidden) leftPage = true;
@@ -5496,9 +5497,9 @@
         setTimeout(() => {
           document.removeEventListener("visibilitychange", markHidden);
           if (!leftPage && !document.hidden) {
-            window.open(webUrl, "_blank", "noopener,noreferrer");
+            window.location.href = webUrl;
           }
-        }, 1200);
+        }, 1400);
         return;
       }
       const win = window.open(webUrl, "_blank", "noopener,noreferrer");
