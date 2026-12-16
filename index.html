@@ -4032,9 +4032,7 @@
 
   <script>
     const CONFIG = {
-      SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/export?format=csv&gid=0",
-      OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/149pv3xKSW_z8LnOLR_--Mhq2k7R8VvWZJRfizvFWn-g/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
-      WHEEL_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1RW20VkbSsamSpk2ILaZ2TKGvqSubFxyUEMJll1SzB64/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%AC%D9%88%D8%A7%D8%A6%D8%B2",
+      USE_SCRIPT_CATALOG: true,
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbx7mTbXas75Bwl40vX9BxHJ9QIjRrw5FDE1eWMM_lKZ1f16icBc5nSRH0LlhiCHIqJg7A/exec",
       ORDERS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzyrvvNKbylW0aLivyQfxk6F7nXvpmcd8OAfrSHwMsURg8s3m-Fgtz8vhUDAeXmCAoLhQ/exec",
       ORDER_SECTION: "retail",
@@ -4422,23 +4420,9 @@
       const badgeEl = document.getElementById("offersModalCountBadge");
       if (badgeEl) badgeEl.textContent = String(activeOffers.length);
 
-      const url = String(CONFIG.OFFERS_SHEET_CSV_URL || "").trim();
-      if (!url || !/\/pub\b|output=csv|format=csv|out:csv/i.test(url)) {
-        return;
-      }
-
       try {
-        const sep = url.includes("?") ? "&" : "?";
-        const bustUrl = `${url}${sep}_t=${Date.now()}&_r=${Math.random().toString(36).slice(2, 7)}`;
-        const res = await fetch(bustUrl, {
-          cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache"
-          }
-        });
-        if (!res.ok) throw new Error("Offers fetch failed");
-        const csvText = await res.text();
+        const cat = await fetchPublicCatalogFromScript(false);
+        const csvText = String((cat && cat.offersCsv) || "");
         if (!csvText || /^\s*<!doctype html/i.test(csvText) || /^\s*<html/i.test(csvText)) {
           throw new Error("Offers CSV returned HTML");
         }
@@ -6664,6 +6648,32 @@
     }
 
     let lastProductsFetchAt = 0;
+    let _pubCatalogPromise = null;
+    let _pubCatalogAt = 0;
+    async function fetchPublicCatalogFromScript(forceFresh = false) {
+      if (!forceFresh && _pubCatalogPromise && (Date.now() - _pubCatalogAt < 15000)) {
+        return _pubCatalogPromise;
+      }
+      _pubCatalogAt = Date.now();
+      _pubCatalogPromise = (async () => {
+        const res = await fetch(CONFIG.ORDERS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "get_public_catalog", section: CONFIG.ORDER_SECTION || "retail" })
+        });
+        if (!res.ok) throw new Error("Catalog fetch failed");
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error("Catalog error");
+        return data;
+      })();
+      try {
+        return await _pubCatalogPromise;
+      } catch (e) {
+        _pubCatalogPromise = null;
+        throw e;
+      }
+    }
+
     async function loadProducts() {
       lastProductsFetchAt = Date.now();
       const cached = loadCachedProducts();
@@ -6672,17 +6682,9 @@
         safeRenderAll();
       }
 
-      if (!CONFIG.SHEET_CSV_URL) {
-        safeRenderAll();
-        return;
-      }
-
       try {
-        const sep = CONFIG.SHEET_CSV_URL.includes("?") ? "&" : "?";
-        const bustUrl = `${CONFIG.SHEET_CSV_URL}${sep}_t=${Date.now()}`;
-        const res = await fetch(bustUrl, { cache: "no-store" });
-        if (!res.ok) throw new Error("Network response was not ok");
-        const text = await res.text();
+        const cat = await fetchPublicCatalogFromScript(false);
+        const text = String((cat && cat.productsCsv) || "");
         if (!text || /^\s*<!doctype html/i.test(text) || /^\s*<html/i.test(text)) {
           throw new Error("CSV response is HTML");
         }
@@ -8579,23 +8581,9 @@
       }
       refreshWheelUISummaries();
 
-      const url = String(CONFIG.WHEEL_SHEET_CSV_URL || "").trim();
-      if (!url || !/\/pub\b|output=csv|format=csv|out:csv/i.test(url)) {
-        return;
-      }
-
       try {
-        const sep = url.includes("?") ? "&" : "?";
-        const bustUrl = `${url}${sep}_t=${Date.now()}&_r=${Math.random().toString(36).slice(2, 7)}`;
-        const res = await fetch(bustUrl, {
-          cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache"
-          }
-        });
-        if (!res.ok) throw new Error("Wheel CSV fetch failed");
-        const csvText = await res.text();
+        const cat = await fetchPublicCatalogFromScript(false);
+        const csvText = String((cat && cat.wheelCsv) || "");
         if (!csvText || /^\s*<!doctype html/i.test(csvText) || /^\s*<html/i.test(csvText)) {
           throw new Error("Wheel CSV returned HTML");
         }
