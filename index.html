@@ -3374,6 +3374,65 @@
     .order-stepper.delivered .order-step.lit .order-step-lbl {
       color: #166534;
     }
+
+    .missing-req-card {
+      margin: 18px 0 96px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
+      border: 1.5px solid #fecdd3;
+      border-radius: 18px;
+      padding: 16px 14px;
+      box-shadow: 0 6px 20px rgba(136, 19, 55, 0.08);
+      text-align: center;
+    }
+    .missing-req-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #881337;
+      margin: 0 0 4px;
+    }
+    .missing-req-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+    .missing-req-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .missing-req-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+    }
+    .missing-req-input:focus {
+      border-color: #881337;
+      box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.12);
+    }
+    .missing-req-btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+    .missing-req-btn:active { transform: scale(0.97); }
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -3662,7 +3721,7 @@
 
     <div class="controls-toolbar">
       <div class="toolbar-left-group">
-        <button type="button" class="avail-only-chip" id="availOnlyBtn" onclick="toggleAvailableOnly()">
+        <button type="button" class="avail-only-chip" id="availOnlyBtn" style="display:none;" onclick="toggleAvailableOnly()">
           <span>✓</span>
           <span>المتاح فقط</span>
         </button>
@@ -3686,6 +3745,15 @@
 
     <div class="products-list" id="productsList">
       <div class="status-msg">جاري تحميل الأصناف...</div>
+    </div>
+
+    <div class="missing-req-card" id="missingProductCard">
+      <div class="missing-req-title">🔍 تبحث عن صنف غير ظاهر حالياً؟</div>
+      <div class="missing-req-sub">اكتب اسم الصنف المطلوب وسنعمل على توفيره لك في أقرب وقت بإذن الله.</div>
+      <div class="missing-req-row">
+        <input type="text" id="requestProductInput" class="missing-req-input" placeholder="مثال: استربس حار، موتزاريلا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMissingProductRequest();}" />
+        <button type="button" class="missing-req-btn" onclick="sendMissingProductRequest()">📲 اطلبه الآن</button>
+      </div>
     </div>
   </div>
 
@@ -6850,7 +6918,7 @@
       const filtered = allProducts.filter((p) => {
         const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
         const matchSearch = matchesSmartSearch(p, query);
-        const matchAvail = !availableOnly || p.available !== false;
+        const matchAvail = p.available !== false;
         const matchFav = !favoritesOnly || isFavoriteProduct(p.id);
         return matchCat && matchSearch && matchAvail && matchFav;
       });
@@ -9376,6 +9444,20 @@
         }
       });
     })();
+
+    function sendMissingProductRequest() {
+      const inp = document.getElementById("requestProductInput");
+      const val = (inp ? inp.value : "").trim();
+      if (!val) {
+        if (typeof showAppToast === "function") showAppToast("من فضلك اكتب اسم الصنف المطلوب أولاً.", "warn", 2200);
+        if (inp) inp.focus();
+        return;
+      }
+      const num = ((typeof CONFIG !== "undefined" && (CONFIG.WHATSAPP_NUMBER || CONFIG.SUPPORT_WHATSAPP_NUMBER)) || "201065759613").replace(/\D/g, "");
+      const msg = "السلام عليكم،\nأرغب في الاستفسار عن توفر أو توفير الصنف التالي في متجر FROZEN SMILE (القطاعي):\n• " + val + "\nشكراً لكم.";
+      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+      if (inp) inp.value = "";
+    }
   </script>
 
   <div id="exitConfirmModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:18px;">
