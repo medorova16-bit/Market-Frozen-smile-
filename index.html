@@ -9496,7 +9496,7 @@
         return;
       }
       const num = ((typeof CONFIG !== "undefined" && (CONFIG.WHATSAPP_NUMBER || CONFIG.SUPPORT_WHATSAPP_NUMBER)) || "201065759613").replace(/\D/g, "");
-      const msg = "السلام عليكم،\nأرغب في الاستفسار عن توفر أو توفير الصنف التالي في متجر FROZEN SMILE (القطاعي):\n• " + val + "\nشكراً لكم.";
+      const msg = "السلام عليكم،\nأرغب في الاستفسار عن توفر أو توفير الصنف التالي في متجر FROZEN SMILE (القطاعي):\n" + val.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(s => "• " + s).join("\n") + "\nشكراً لكم.";
       window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
       if (inp) inp.value = "";
       closeMissingProductModal();
@@ -9544,7 +9544,7 @@
     <div class="missing-req-modal">
       <div class="missing-req-title">🔍 اطلب صنفاً غير متوفر</div>
       <div class="missing-req-sub">اكتب اسم الصنف المطلوب وسنعمل على توفيره لك في أقرب وقت بإذن الله.</div>
-      <input type="text" id="requestProductInput" class="missing-req-input" placeholder="مثال: استربس حار، جبنة موتزاريلا..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMissingProductRequest();}" />
+      <textarea id="requestProductInput" class="missing-req-input" rows="4" style="resize:vertical;min-height:96px;line-height:1.55;" placeholder="اكتب كل صنف في سطر...&#10;مثال:&#10;استربس حار&#10;جبنة موتزاريلا"></textarea>
       <div class="missing-req-actions">
         <button type="button" class="missing-req-btn" onclick="sendMissingProductRequest()">📲 إرسال عبر واتساب</button>
         <button type="button" class="missing-req-cancel" onclick="closeMissingProductModal()">إلغاء</button>
