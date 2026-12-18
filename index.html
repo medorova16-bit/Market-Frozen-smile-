@@ -3483,7 +3483,16 @@
       font-weight: 800;
       cursor: pointer;
     }
-  </style>
+  
+  /* === FROZEN SMILE v6.1 RETAIL UI POLISH (PURE CSS) === */
+  .product-card, .item-card, .card { border-radius: 18px !important; box-shadow: 0 6px 18px rgba(15,23,42,.08) !important; transition: transform .15s ease, box-shadow .18s ease !important; }
+  .product-card:active, .item-card:active, .card:active { transform: scale(.982); }
+  .category-btn, .cat-btn, .cat-pill { border-radius: 999px !important; transition: all .18s ease !important; }
+  header, .header, .top-bar { box-shadow: 0 4px 16px rgba(15,23,42,.08) !important; }
+  .cart-bar, .floating-cart, .checkout-btn { border-radius: 16px !important; box-shadow: 0 10px 26px rgba(136,19,55,.22) !important; }
+  input, select, textarea { border-radius: 12px !important; }
+
+</style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
