@@ -9560,5 +9560,56 @@
       </div>
     </div>
   </div>
+
+<!-- FROZEN SMILE Maintenance Mode Overlay (v6.0) -->
+<div id="fsMaintOverlay" style="display:none;position:fixed;inset:0;z-index:999999;background:linear-gradient(160deg,#0f172a 0%,#1e1b4b 60%,#4c0519 100%);color:#f8fafc;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:inherit;direction:rtl;">
+  <div style="max-width:420px;width:100%;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:32px 24px;box-shadow:0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(12px);">
+    <div style="font-size:52px;line-height:1;margin-bottom:14px;">🚧</div>
+    <h2 style="margin:0 0 10px;font-size:22px;font-weight:900;color:#ffffff;">المتجر مغلق مؤقتاً</h2>
+    <p id="fsMaintMsg" style="margin:0 0 22px;font-size:15px;line-height:1.7;color:#cbd5e1;">المتجر مغلق مؤقتاً للصيانة أو تحديث الأسعار. نعود إليكم قريباً.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button type="button" onclick="window.fsCheckMaintenance && window.fsCheckMaintenance()" style="width:100%;padding:12px 16px;border:none;border-radius:14px;background:#e11d48;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">🔄 إعادة المحاولة</button>
+      <a href="https://wa.me/201065759613" target="_blank" rel="noopener" style="display:block;width:100%;box-sizing:border-box;padding:11px 16px;border:1px solid rgba(255,255,255,.25);border-radius:14px;color:#f8fafc;text-decoration:none;font-size:14px;font-weight:700;">💬 تواصل معنا على واتساب</a>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var FS_STATUS_URL = "https://script.google.com/macros/s/AKfycbyZO5_9d6ih-n7yCqKVb24OabmBo1tDywwZfLqt3MMTXS6Wk0Wd-qcrhj73BTWAhS0Dyw/exec";
+  function setMaintUI(on, msg) {
+    var ov = document.getElementById("fsMaintOverlay");
+    if (!ov) return;
+    if (on) {
+      var m = document.getElementById("fsMaintMsg");
+      if (m && msg && String(msg).trim()) m.textContent = String(msg).trim();
+      ov.style.display = "flex";
+      document.documentElement.style.overflow = "hidden";
+      if (document.body) document.body.style.overflow = "hidden";
+    } else {
+      ov.style.display = "none";
+      document.documentElement.style.overflow = "";
+      if (document.body) document.body.style.overflow = "";
+    }
+  }
+  window.fsCheckMaintenance = function () {
+    fetch(FS_STATUS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "get_store_status" })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok === true && d.maintenanceMode === true) {
+          setMaintUI(true, d.message || "");
+        } else if (d && d.ok === true) {
+          setMaintUI(false, "");
+        }
+      })
+      .catch(function () {});
+  };
+  window.fsCheckMaintenance();
+  setInterval(window.fsCheckMaintenance, 60000);
+})();
+</script>
 </body>
 </html>
