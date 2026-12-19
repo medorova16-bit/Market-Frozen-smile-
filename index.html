@@ -3892,6 +3892,16 @@
         <label for="custNotes">ملاحظات على الطلب (اختياري)</label>
         <input type="text" id="custNotes" placeholder="مثال: التوصيل بعد المغرب..." oninput="saveOrderNotesOnly()" />
       </div>
+        <div id="fsPromoWrap" style="margin:10px 0;padding:10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
+          <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:6px;">🎟️ هل لديك كوبون خصم؟</div>
+          <div style="display:flex;gap:6px;">
+            <input id="fsPromoInput" type="text" placeholder="اكتب كود الكوبون (مثال: SMILE10)" style="flex:1;min-width:0;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;background:#fff;color:#0f172a;text-transform:uppercase;">
+            <button type="button" onclick="window.fsApplyPromo && window.fsApplyPromo()" style="padding:9px 14px;border:none;border-radius:10px;background:#9f1239;color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">تطبيق</button>
+          </div>
+          <div id="fsPromoStatus" style="font-size:12px;margin-top:6px;color:#475569;"></div>
+          <div style="font-size:11.5px;margin-top:6px;color:#0f766e;font-weight:700;">⭐ نقاط الولاء تُحسب تلقائياً برقم موبايلك — اسأل الكاشير عن رصيدك.</div>
+        </div>
+
 
       <div class="wheel-cart-card" id="cartWheelCard">
         <div class="wheel-cart-head">
@@ -9609,6 +9619,59 @@
   };
   window.fsCheckMaintenance();
   setInterval(window.fsCheckMaintenance, 60000);
+})();
+</script>
+
+<script>
+(function () {
+  var FS_PROMO_URL = "https://script.google.com/macros/s/AKfycbyZO5_9d6ih-n7yCqKVb24OabmBo1tDywwZfLqt3MMTXS6Wk0Wd-qcrhj73BTWAhS0Dyw/exec";
+  window.fsAppliedPromo = null;
+  function getDisplayedTotal() {
+    var el = document.getElementById("modalTotalAmount");
+    if (!el) return 0;
+    var num = parseFloat(String(el.textContent || "").replace(/[^0-9.]/g, ""));
+    return isNaN(num) ? 0 : num;
+  }
+  window.fsApplyPromo = function () {
+    var inp = document.getElementById("fsPromoInput");
+    var st = document.getElementById("fsPromoStatus");
+    if (!inp || !st) return;
+    var code = String(inp.value || "").trim().toUpperCase();
+    if (!code) {
+      st.style.color = "#b91c1c";
+      st.textContent = "اكتب كود الكوبون أولاً.";
+      return;
+    }
+    var total = getDisplayedTotal();
+    st.style.color = "#475569";
+    st.textContent = "جاري فحص الكوبون...";
+    fetch(FS_PROMO_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "validate_promo", code: code, total: total })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) {
+          window.fsAppliedPromo = null;
+          st.style.color = "#b91c1c";
+          st.textContent = (d && d.message) || "الكوبون غير صالح أو غير مفعّل حالياً.";
+          return;
+        }
+        window.fsAppliedPromo = d;
+        st.style.color = "#047857";
+        st.innerHTML = "✅ تم تطبيق <b>" + code + "</b> — خصم <b>" + d.discount + " ج</b> • الصافي بعد الخصم: <b>" + d.finalTotal + " ج</b>";
+        var notes = document.getElementById("custNotes");
+        if (notes) {
+          var cleaned = String(notes.value || "").replace(/\s*\[كوبون:[^\]]*\]/g, "").trim();
+          notes.value = (cleaned ? cleaned + " " : "") + "[كوبون: " + code + " | خصم: " + d.discount + " ج | الصافي: " + d.finalTotal + " ج]";
+        }
+      })
+      .catch(function () {
+        st.style.color = "#b91c1c";
+        st.textContent = "تعذر الاتصال بالسيرفر، حاول مرة أخرى.";
+      });
+  };
 })();
 </script>
 </body>
